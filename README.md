@@ -38,6 +38,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Assassin's Creed II | 50 | 1,000 |
 | Bionic Commando | 49 | 1,000 |
 | Tomb Raider: Legend | 23 | 1,000 |
+| Tomb Raider: Underworld | 16 | 1,000 |
 
 ## Install
 

@@ -1,0 +1,342 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 8140,
+  "game": "Tomb Raider: Underworld",
+  "description": "Join Lara Croft on a globe-trotting expedition through ancient ruins and sunken temples to uncover the secrets of Norse mythology.",
+  "note": "16 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "prologue",
+      "title": "Prologue",
+      "description": "Complete the Prologue.",
+      "points": 30,
+      "category": "Progression",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/8140/prologue.png",
+      "lockedIcon": "icons/8140/locked/prologue.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 4,
+        "live_transition": [
+          "l3_main_hall",
+          "l1_seatop"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "mediterranean-sea-expedition",
+      "title": "Mediterranean Sea Expedition",
+      "description": "Complete the Mediterranean Sea Expedition.",
+      "points": 55,
+      "category": "Progression",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/8140/mediterranean-sea-expedition.png",
+      "lockedIcon": "icons/8140/locked/mediterranean-sea-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 3,
+        "live_transition": [
+          "l1_cine_ship_sinking",
+          "l2_cliffclimb"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "coastal-thailand-expedition",
+      "title": "Coastal Thailand Expedition",
+      "description": "Complete the Coastal Thailand Expedition.",
+      "points": 85,
+      "category": "Progression",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/8140/coastal-thailand-expedition.png",
+      "lockedIcon": "icons/8140/locked/coastal-thailand-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 5,
+        "live_transition": [
+          "l2_cliffclimb",
+          "l3_caverns_start"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "croft-manor-expedition",
+      "title": "Croft Manor Expedition",
+      "description": "Complete the Croft Manor Expedition.",
+      "points": 30,
+      "category": "Progression",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/8140/croft-manor-expedition.png",
+      "lockedIcon": "icons/8140/locked/croft-manor-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 6,
+        "live_transition": [
+          "l3_mansion_exterior_afterburn",
+          "l4_trailstart"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "southern-mexico-expedition",
+      "title": "Southern Mexico Expedition",
+      "description": "Complete the Southern Mexico Expedition.",
+      "points": 110,
+      "category": "Progression",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/8140/southern-mexico-expedition.png",
+      "lockedIcon": "icons/8140/locked/southern-mexico-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 7,
+        "live_transition": [
+          "l4_ballcourt",
+          "l5_startsnow"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "jan-mayen-island-expedition",
+      "title": "Jan Mayen Island Expedition",
+      "description": "Complete the Jan Mayen Island Expedition.",
+      "points": 55,
+      "category": "Progression",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/8140/jan-mayen-island-expedition.png",
+      "lockedIcon": "icons/8140/locked/jan-mayen-island-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 8,
+        "live_transition": [
+          "l5_valaskjalf",
+          "l6_ship_exterior"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "andaman-sea-expedition",
+      "title": "Andaman Sea Expedition",
+      "description": "Complete the Andaman Sea Expedition.",
+      "points": 30,
+      "category": "Progression",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/8140/andaman-sea-expedition.png",
+      "lockedIcon": "icons/8140/locked/andaman-sea-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 9,
+        "live_transition": [
+          "l6_ship_natla_room",
+          "l7_thin_ice"
+        ],
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "arctic-sea-expedition",
+      "title": "Arctic Sea Expedition",
+      "description": "Complete the Arctic Sea Expedition.",
+      "points": 115,
+      "category": "Progression",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/8140/arctic-sea-expedition.png",
+      "lockedIcon": "icons/8140/locked/arctic-sea-expedition.png",
+      "trigger_rule": {
+        "type": "save_or_live",
+        "save_flag_bit": 10,
+        "live_final_split": "l7_yggdrasil_end",
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10"
+      }
+    },
+    {
+      "slug": "master-survivalist",
+      "title": "Master Survivalist",
+      "description": "Complete the game on the hardest possible difficulty setting.",
+      "points": 120,
+      "category": "Challenge",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/8140/master-survivalist.png",
+      "lockedIcon": "icons/8140/locked/master-survivalist.png",
+      "trigger_rule": {
+        "type": "save_flag_or_hardest_completion",
+        "save_flag_bit": 11,
+        "difficulty_offset": "0x03efc0",
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_progress_offset": "0x0003ee10",
+        "live_difficulty_offset": "0x0003ef98"
+      }
+    },
+    {
+      "slug": "treasure-collector",
+      "title": "Treasure Collector",
+      "description": "Find 10 Treasures.",
+      "points": 35,
+      "category": "Collectibles",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/8140/treasure-collector.png",
+      "lockedIcon": "icons/8140/locked/treasure-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "treasures_total",
+        "offset": "0x03eef8",
+        "min": 10,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003eed0"
+      }
+    },
+    {
+      "slug": "skilled-treasure-collector",
+      "title": "Skilled Treasure Collector",
+      "description": "Find 50 Treasures.",
+      "points": 45,
+      "category": "Collectibles",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/8140/skilled-treasure-collector.png",
+      "lockedIcon": "icons/8140/locked/skilled-treasure-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "treasures_total",
+        "offset": "0x03eef8",
+        "min": 50,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003eed0"
+      }
+    },
+    {
+      "slug": "dedicated-treasure-collector",
+      "title": "Dedicated Treasure Collector",
+      "description": "Find 100 Treasures.",
+      "points": 55,
+      "category": "Collectibles",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/8140/dedicated-treasure-collector.png",
+      "lockedIcon": "icons/8140/locked/dedicated-treasure-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "treasures_total",
+        "offset": "0x03eef8",
+        "min": 100,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003eed0"
+      }
+    },
+    {
+      "slug": "master-treasure-collector",
+      "title": "Master Treasure Collector",
+      "description": "Find all 179 Treasures.",
+      "points": 70,
+      "category": "Collectibles",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/8140/master-treasure-collector.png",
+      "lockedIcon": "icons/8140/locked/master-treasure-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "treasures_total",
+        "offset": "0x03eef8",
+        "min": 179,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003eed0"
+      }
+    },
+    {
+      "slug": "relic-collector",
+      "title": "Relic Collector",
+      "description": "Find a Relic.",
+      "points": 35,
+      "category": "Collectibles",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/8140/relic-collector.png",
+      "lockedIcon": "icons/8140/locked/relic-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "relics_total",
+        "offset": "0x03ef38",
+        "min": 1,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003ef10"
+      }
+    },
+    {
+      "slug": "dedicated-relic-collector",
+      "title": "Dedicated Relic Collector",
+      "description": "Find 3 Relics.",
+      "points": 55,
+      "category": "Collectibles",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/8140/dedicated-relic-collector.png",
+      "lockedIcon": "icons/8140/locked/dedicated-relic-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "relics_total",
+        "offset": "0x03ef38",
+        "min": 3,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003ef10"
+      }
+    },
+    {
+      "slug": "master-relic-collector",
+      "title": "Master Relic Collector",
+      "description": "Find all 6 Relics.",
+      "points": 75,
+      "category": "Collectibles",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/8140/master-relic-collector.png",
+      "lockedIcon": "icons/8140/locked/master-relic-collector.png",
+      "trigger_rule": {
+        "type": "save_counter",
+        "field": "relics_total",
+        "offset": "0x03ef38",
+        "min": 6,
+        "live_bridge": "tru_live_state.json",
+        "live_pointer_rva": "0x00859264",
+        "live_offset": "0x0003ef10"
+      }
+    }
+  ]
+}
