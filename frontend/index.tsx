@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.25.0";
+const VERSION = "0.26.0";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -519,7 +519,8 @@ function currentSteamId(): string | undefined {
 type Verdict = "unknown" | "eligible" | "steam-owned";
 const verdicts = new Map<number, Verdict>();
 const firstSeen = new Map<number, number>();
-const DECISION_WAIT_MS = 4000;
+const DECISION_WAIT_MS = 1500;
+const MAX_DECISION_WAIT_MS = 2000;
 
 /**
  * Raw achievements Steam holds for the app in appDetailsStore, read straight from the map so our
@@ -622,9 +623,10 @@ function eligibility(appid: number): Verdict {
         return "steam-owned";
     }
 
-    if (!firstSeen.has(appid)) firstSeen.set(appid, Date.now());
-    const waited = Date.now() - (firstSeen.get(appid) ?? Date.now());
-    if ((fetching || (!sawSchemaQuery && waited < DECISION_WAIT_MS)) && waited < DECISION_WAIT_MS * 2) return "unknown";
+    const now = Date.now();
+    if (!firstSeen.has(appid) || now < (firstSeen.get(appid) ?? now)) firstSeen.set(appid, now);
+    const waited = now - (firstSeen.get(appid) ?? now);
+    if (prev !== "eligible" && ((fetching && waited < MAX_DECISION_WAIT_MS) || (!sawSchemaQuery && waited < DECISION_WAIT_MS))) return "unknown";
 
     if (prev !== "eligible") {
         verdicts.set(appid, "eligible");
@@ -1042,24 +1044,9 @@ function appIdFromLocation(): number | undefined {
 const FALLBACK_ATTR = "data-legacyachievements-card";
 const nativeSeen = new Map<number, number>();
 const pageEntered = new Map<number, number>();
-const FALLBACK_DELAY_MS = 5000;
+const FALLBACK_DELAY_MS = 2500;
 
-const MAX_SCAN_ELEMENTS = 4000;
 const classTokenCache = new Map<string, string[]>();
-
-/** Elements matching a selector, capped so a huge DOM can never make a tick expensive. */
-function scanElements(doc: Document, selector: string): Element[] {
-    let list: NodeListOf<Element>;
-    try {
-        list = doc.querySelectorAll(selector);
-    } catch {
-        return [];
-    }
-    const n = Math.min(list.length, MAX_SCAN_ELEMENTS);
-    const out: Element[] = [];
-    for (let i = 0; i < n; i++) out.push(list[i]);
-    return out;
-}
 
 function classTokens(part: string): string[] {
     const cached = classTokenCache.get(part);
@@ -1090,14 +1077,14 @@ function isVisible(el: Element): boolean {
 
 /** Steam's own Achievements section on the page (not our fallback card). */
 function findNativeSection(doc: Document): Element | undefined {
-    for (const el of scanElements(doc, "div, section")) {
+    for (const el of Array.from(doc.querySelectorAll("div, section"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         if (hasClassPart(el, "AchievementList") || hasClassPart(el, "AchievementsSection") || hasClassPart(el, "AchievementsContainer")) {
             if (isVisible(el)) return el;
         }
     }
     // Heading text fallback: a visible "Achievements" heading with achievement tiles near it.
-    for (const el of scanElements(doc, "div, span, h1, h2, h3")) {
+    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         if (el.children.length > 2) continue;
         const text = (el.textContent ?? "").trim();
@@ -1111,10 +1098,149 @@ function findNativeSection(doc: Document): Element | undefined {
     return undefined;
 }
 
+const SIDEBAR_HEADINGS = new Set([
+    "CONTROLLER",
+    "FRIENDS WHO PLAY",
+    "ADDITIONAL CONTENT",
+    "NOTES",
+    "TRADING CARDS",
+    "DLC",
+    "LINKS",
+    "WORKSHOP",
+    "SCREENSHOTS",
+    "RECORDINGS AND SCREENSHOTS",
+]);
+
+function sidebarHeading(text: string): string | undefined {
+    if (text.length > 100) return undefined;
+    const normal = text.replace(/\s+/g, " ").trim().toUpperCase();
+    if (SIDEBAR_HEADINGS.has(normal)) return normal;
+    const withoutCount = normal.replace(/\s*(?:\(\d+\)|\d+)$/, "").trim();
+    return SIDEBAR_HEADINGS.has(withoutCount) ? withoutCount : undefined;
+}
+
+/** Steam's right-hand sidebar, located by its section titles rather than hashed CSS classes. */
+function findRightColumnByHeadings(doc: Document): Element | undefined {
+    if (!doc.body) return undefined;
+    const view = doc.defaultView;
+    const headings = new Map<Element, string>();
+    const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+        const title = sidebarHeading(node.nodeValue ?? "");
+        if (!title) continue;
+        const el = node.parentElement;
+        if (!el || !isVisible(el)) continue;
+        if (el.closest("[" + FALLBACK_ATTR + '], [hidden], script, style, textarea, input, select, [contenteditable="true"]')) continue;
+        const style = view?.getComputedStyle(el);
+        if (style && (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse")) continue;
+        headings.set(el, title);
+    }
+    if (headings.size === 0) return undefined;
+
+    const isRightSidebar = (column: Element): boolean => {
+        if (column === doc.body || column === doc.documentElement || !isVisible(column)) return false;
+        const r = column.getBoundingClientRect();
+        if (r.width < 120) return false;
+        const children = Array.from(column.children).filter(isVisible);
+        if (children.length < 2) return false;
+
+        // Sidebar sections are stacked vertically and aligned with one another.
+        const sections = children.filter((c) => {
+            const cr = c.getBoundingClientRect();
+            return cr.width >= r.width * 0.5;
+        });
+        if (sections.length < 2) return false;
+        for (let i = 0; i < sections.length; i++) {
+            const a = sections[i].getBoundingClientRect();
+            if (a.left < r.left - 8 || a.right > r.right + 8) return false;
+            for (let j = i + 1; j < sections.length; j++) {
+                const b = sections[j].getBoundingClientRect();
+                const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+                if (overlap > 8) return false;
+            }
+        }
+
+        // Find a wider content area to the left, allowing for wrapper elements around the sidebar.
+        let branch: Element = column;
+        while (branch.parentElement && branch !== doc.body) {
+            const parent: Element = branch.parentElement;
+            for (const sibling of Array.from(parent.children)) {
+                if (sibling === branch || sibling.closest("[" + FALLBACK_ATTR + "]") || !isVisible(sibling)) continue;
+                const s = sibling.getBoundingClientRect();
+                const verticalOverlap = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
+                if (s.width > r.width && s.left < r.left && s.right <= r.left + 8 && verticalOverlap > 0) return true;
+            }
+            branch = parent;
+        }
+        return false;
+    };
+
+    const titlesIn = (column: Element): Set<string> => {
+        const titles = new Set<string>();
+        for (const [el, title] of headings) if (column.contains(el)) titles.add(title);
+        return titles;
+    };
+
+    for (const heading of headings.keys()) {
+        let section: Element = heading;
+        let column = section.parentElement;
+        while (column && column !== doc.body && column !== doc.documentElement) {
+            const titles = titlesIn(column);
+            if (titles.size >= 2) {
+                if (isRightSidebar(column)) {
+                    // Prefer the outer sidebar when Steam groups some sections in nested wrappers.
+                    let outer: Element = column;
+                    let parent: Element | null = outer.parentElement;
+                    while (parent && parent !== doc.body && parent !== doc.documentElement) {
+                        const a = outer.getBoundingClientRect();
+                        const b = parent.getBoundingClientRect();
+                        if (Math.abs(a.width - b.width) > 32 || Math.abs(a.left - b.left) > 32) break;
+                        if (titlesIn(parent).size > titlesIn(outer).size && isRightSidebar(parent)) outer = parent;
+                        else if (parent.children.length !== 1) break;
+                        parent = parent.parentElement;
+                    }
+                    return outer;
+                }
+                break;
+            }
+            section = column;
+            column = section.parentElement;
+        }
+    }
+
+    // A sidebar may show only one of the known headings. Use a full-width section card
+    // with sibling cards, without inserting into the heading's own card.
+    for (const heading of headings.keys()) {
+        let column = heading.parentElement;
+        while (column && column !== doc.body && column !== doc.documentElement) {
+            if (isRightSidebar(column)) {
+                const r = column.getBoundingClientRect();
+                const cards = Array.from(column.children).filter((c) => {
+                    if (!isVisible(c)) return false;
+                    const cr = c.getBoundingClientRect();
+                    return cr.width >= r.width * 0.8 && cr.height >= 40 && c.children.length > 0;
+                });
+                const ownCard = cards.find((c) => c.contains(heading) && c !== heading);
+                if (ownCard && cards.length >= 2) {
+                    // Require another card that looks like a separate section, not just heading + content.
+                    const others = cards.filter((c) => c !== ownCard);
+                    const ownChildren = Array.from(ownCard.children);
+                    if (ownChildren.length >= 2 && others.some((c) => c.children.length >= 2)) return column;
+                }
+            }
+            column = column.parentElement;
+        }
+    }
+    return undefined;
+}
+
 function findRightColumn(doc: Document): Element | undefined {
+    const anchored = findRightColumnByHeadings(doc);
+    if (anchored) return anchored;
     for (const part of ["RightColumn", "AppDetailsRightColumn", "DetailsColumn"]) {
-        for (const el of scanElements(doc, "div")) {
-            if (hasClassPart(el, part) && isVisible(el)) return el;
+        for (const el of Array.from(doc.querySelectorAll("div"))) {
+            if (!el.closest("[" + FALLBACK_ATTR + "]") && hasClassPart(el, part) && isVisible(el)) return el;
         }
     }
     // Structural: a narrow column on the right half holding "Activity"-style side panels.
@@ -1122,7 +1248,7 @@ function findRightColumn(doc: Document): Element | undefined {
     if (native?.parentElement) return native.parentElement;
     const w = doc.defaultView?.innerWidth ?? 1280;
     let best: Element | undefined;
-    for (const el of scanElements(doc, "div")) {
+    for (const el of Array.from(doc.querySelectorAll("div"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         const kids = Array.from(el.children);
         if (kids.length < 2) continue;
@@ -1215,16 +1341,21 @@ function updateFallback(appid: number): void {
         const existing = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]') as HTMLElement | null;
         if (native) {
             if (!nativeSeen.has(appid)) {
-                nativeSeen.set(appid, Date.now());
                 log("Steam's native Achievements section is mounted for appid", appid, "(fallback card not needed)");
             }
+            nativeSeen.set(appid, Date.now());
             attachNativeSettingsButton(doc, native, appid);
             existing?.remove();
             continue;
         }
         if (!pageEntered.has(appid)) pageEntered.set(appid, Date.now());
         if (Date.now() - (pageEntered.get(appid) ?? Date.now()) < FALLBACK_DELAY_MS) continue;
-        if (nativeSeen.has(appid)) continue;
+        const seen = nativeSeen.get(appid);
+        if (seen !== undefined) {
+            // Allow brief native re-renders, but recover if Steam removes the native section.
+            if (Date.now() - seen < FALLBACK_DELAY_MS) continue;
+            nativeSeen.delete(appid);
+        }
         const rev = (revisions.get(appid) ?? "") + "|" + d.source;
         if (existing) {
             if (existing.getAttribute("data-rev") !== rev) {
@@ -1479,6 +1610,35 @@ void callWatcherStatus;
 let lastApp: number | undefined;
 let ticking = false;
 
+let pageGeneration = 0;
+const pageTimers: ReturnType<typeof setTimeout>[] = [];
+
+function scheduleFallbackChecks(appid: number): void {
+    for (const timer of pageTimers) clearTimeout(timer);
+    pageTimers.length = 0;
+    const generation = ++pageGeneration;
+    for (const delay of [1600, 2100, 2600, 3600, 5100]) {
+        pageTimers.push(setTimeout(() => {
+            try {
+                if (generation !== pageGeneration || lastApp !== appid || appIdFromLocation() !== appid || !supported.has(appid)) return;
+                if (!data.has(appid)) return;
+                const v = eligibility(appid);
+                if (v !== "eligible") return;
+                if (!applied.has(appid)) {
+                    try {
+                        applyApp(appid);
+                    } catch (e) {
+                        error("could not apply achievements for", appid, e);
+                    }
+                }
+                updateFallback(appid);
+            } catch (e) {
+                error("fallback check failed:", e);
+            }
+        }, delay));
+    }
+}
+
 async function tick(): Promise<void> {
     if (ticking) return;
     ticking = true;
@@ -1490,18 +1650,42 @@ async function tick(): Promise<void> {
             if (lastApp !== undefined) {
                 removeFallback(lastApp);
                 pageEntered.delete(lastApp);
+                nativeSeen.delete(lastApp);
             }
             lastApp = appid;
+            if (appid !== undefined) {
+                const now = Date.now();
+                pageEntered.set(appid, now);
+                nativeSeen.delete(appid);
+                if (!firstSeen.has(appid)) firstSeen.set(appid, now);
+                scheduleFallbackChecks(appid);
+            } else {
+                for (const timer of pageTimers) clearTimeout(timer);
+                pageTimers.length = 0;
+                pageGeneration++;
+            }
         }
+        // Update the visible game before refreshing previously visited games.
+        const ids = appid !== undefined && supported.has(appid)
+            ? [appid, ...Array.from(supported).filter((id) => id !== appid)]
+            : Array.from(supported);
         // Keep already-applied apps fresh too (full achievements page can be open).
-        for (const id of supported) {
+        for (const id of ids) {
             if (id !== appid && !applied.has(id)) continue;
-            const changed = await refreshData(id, true);
-            const v = eligibility(id);
-            if (v !== "eligible") continue;
-            if (changed || !applied.has(id)) applyApp(id);
-            else repairApp(id);
-            if (id === appid) updateFallback(id);
+            try {
+                const changed = await refreshData(id, true);
+                const v = eligibility(id);
+                if (v !== "eligible") continue;
+                try {
+                    if (changed || !applied.has(id)) applyApp(id);
+                    else repairApp(id);
+                } catch (e) {
+                    error("could not update Steam achievements for", id, e);
+                }
+                if (id === appid && appIdFromLocation() === id) updateFallback(id);
+            } catch (e) {
+                error("tick failed for", id, e);
+            }
         }
     } catch (e) {
         error("tick failed:", e);
