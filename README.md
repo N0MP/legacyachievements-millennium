@@ -31,6 +31,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Assassin's Creed: Director's Cut Edition | 44 | 1,000 |
 | Alice: Madness Returns | 44 | 1,000 |
 | Far Cry | 21 | 1,000 |
+| Call of Duty: World at War | 58 | 1,000 |
 
 ## Install
 
