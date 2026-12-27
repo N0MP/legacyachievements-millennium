@@ -63,6 +63,10 @@ OFF_M_DESTRUCTIBLEFLAGS = OFF_M_DAMAGE + 0x88  # 0x6F0 (u8)
 
 OFF_M_ARSENAL = 0x780
 OFF_M_PAMMO = OFF_M_ARSENAL + 0x2C             # 0x7AC (u32* -> 35 x u32)
+OFF_M_HCURWEAPON = OFF_M_ARSENAL + 0x24        # 0x7A4 (HRECORD)
+OFF_M_PWEAPONS = OFF_M_ARSENAL + 0x28          # 0x7A8 (CWeapon**)
+OFF_DW_NUM_SHOTS_FIRED = 0x2454                # MissionStats.dwNumShotsFired
+OFF_DW_NUM_ENEMY_KILLS = 0x2468                # MissionStats.dwNumEnemyKills
 AMMO_ARRAY_COUNT = 35
 
 OFF_M_EPLAYERSTATE = 0xA94                     # i32 (1=PS_ALIVE, 2=PS_DYING, 3=PS_DEAD)
@@ -146,119 +150,210 @@ RELOAD_ENTRY_INTERVAL: dict[str, str] = {
     "alma": "secret-facility",
 }
 
-# Official 15-achievement F.E.A.R. catalog (EXACTLY 1,000 points, 1:1 with Turso & data/21090.json)
+# Official 29-achievement F.E.A.R. catalog (EXACTLY 1,000 points, 1:1 with Turso & data/21090.json)
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
-    "initiation": {
-        "title": "Initiation",
-        "description": "Completed Interval 2 in the Campaign.",
-        "points": 30,
-        "category": "Progression",
-        "hidden": False,
+    'initiation': {
+        'title': 'Initiation',
+        'description': 'Completed Interval 2 in the Campaign.',
+        'points': 20,
+        'category': 'Progression',
+        'hidden': False,
     },
-    "water-treatment-facility": {
-        "title": "Water Treatment Facility",
-        "description": "Completed Interval 3 in the Campaign.",
-        "points": 30,
-        "category": "Progression",
-        "hidden": False,
+    'water-treatment-facility': {
+        'title': 'Water Treatment Facility',
+        'description': 'Completed Interval 3 in the Campaign.',
+        'points': 20,
+        'category': 'Progression',
+        'hidden': False,
     },
-    "armacham": {
-        "title": "Armacham",
-        "description": "Completed Interval 7 in the Campaign.",
-        "points": 30,
-        "category": "Progression",
-        "hidden": False,
+    'armacham': {
+        'title': 'Armacham',
+        'description': 'Completed Interval 7 in the Campaign.',
+        'points': 20,
+        'category': 'Progression',
+        'hidden': False,
     },
-    "slums": {
-        "title": "Slums",
-        "description": "Completed Interval 8 in the Campaign.",
-        "points": 30,
-        "category": "Progression",
-        "hidden": False,
+    'slums': {
+        'title': 'Slums',
+        'description': 'Completed Interval 8 in the Campaign.',
+        'points': 20,
+        'category': 'Progression',
+        'hidden': False,
     },
-    "secret-facility": {
-        "title": "Secret Facility",
-        "description": "Completed Interval 10 in the Campaign.",
-        "points": 30,
-        "category": "Progression",
-        "hidden": False,
+    'secret-facility': {
+        'title': 'Secret Facility',
+        'description': 'Completed Interval 10 in the Campaign.',
+        'points': 20,
+        'category': 'Progression',
+        'hidden': False,
     },
-    "fearless": {
-        "title": "Fearless",
-        "description": "Win the Campaign on any difficulty except Low.",
-        "points": 70,
-        "category": "Completion",
-        "hidden": False,
+    'fearless': {
+        'title': 'Fearless',
+        'description': 'Win the Campaign on any difficulty except Low.',
+        'points': 50,
+        'category': 'Completion',
+        'hidden': False,
     },
-    "fearsome": {
-        "title": "Fearsome",
-        "description": "Complete the Campaign on Extreme difficulty.",
-        "points": 130,
-        "category": "Mastery",
-        "hidden": False,
+    'fearsome': {
+        'title': 'Fearsome',
+        'description': 'Complete the Campaign on Extreme difficulty.',
+        'points': 90,
+        'category': 'Mastery',
+        'hidden': False,
     },
-    "explorer": {
-        "title": "Explorer",
-        "description": "Find every Health Booster and Reflex Booster in the single player campaign.",
-        "points": 70,
-        "category": "Collection",
-        "hidden": False,
+    'explorer': {
+        'title': 'Explorer',
+        'description': 'Find every Health Booster and Reflex Booster in the single player campaign.',
+        'points': 50,
+        'category': 'Collection',
+        'hidden': False,
     },
-    "intel": {
-        "title": "Intel",
-        "description": "Gather every phone message and laptop in the campaign.",
-        "points": 80,
-        "category": "Collection",
-        "hidden": False,
+    'intel': {
+        'title': 'Intel',
+        'description': 'Gather every phone message and laptop in the campaign.',
+        'points': 60,
+        'category': 'Collection',
+        'hidden': False,
     },
-    "no-juice": {
-        "title": "No Juice",
-        "description": "Complete the Campaign on any difficulty without using any boosters.",
-        "points": 80,
-        "category": "Challenge",
-        "hidden": False,
+    'no-juice': {
+        'title': 'No Juice',
+        'description': 'Complete the Campaign on any difficulty without using any boosters.',
+        'points': 55,
+        'category': 'Challenge',
+        'hidden': False,
     },
-    "ammo-hog": {
-        "title": "Ammo Hog",
-        "description": "Won the Campaign using less than 500 rounds of ammo.",
-        "points": 70,
-        "category": "Challenge",
-        "hidden": False,
+    'ammo-hog': {
+        'title': 'Ammo Hog',
+        'description': 'Won the Campaign using less than 500 rounds of ammo.',
+        'points': 50,
+        'category': 'Challenge',
+        'hidden': False,
     },
-    "real-time": {
-        "title": "Real Time",
-        "description": "Complete the Campaign on any difficulty without using SlowMo.",
-        "points": 80,
-        "category": "Challenge",
-        "hidden": False,
+    'real-time': {
+        'title': 'Real Time',
+        'description': 'Complete the Campaign on any difficulty without using SlowMo.',
+        'points': 55,
+        'category': 'Challenge',
+        'hidden': False,
     },
-    "survivalist": {
-        "title": "Survivalist",
-        "description": "Complete the Campaign on any difficulty without dying.",
-        "points": 170,
-        "category": "Mastery",
-        "hidden": False,
+    'survivalist': {
+        'title': 'Survivalist',
+        'description': 'Complete the Campaign on any difficulty without dying.',
+        'points': 120,
+        'category': 'Mastery',
+        'hidden': False,
     },
-    "suicide-king": {
-        "title": "Suicide King",
-        "description": "Kill yourself 5 times in the Campaign.",
-        "points": 0,
-        "category": "Combat",
-        "hidden": True,
+    'suicide-king': {
+        'title': 'Suicide King',
+        'description': 'Kill yourself 5 times in the Campaign.',
+        'points': 0,
+        'category': 'Combat',
+        'hidden': True,
     },
-    "medic": {
-        "title": "Medic!",
-        "description": "Use 50 Medkits in the Campaign.",
-        "points": 50,
-        "category": "Combat",
-        "hidden": False,
+    'medic': {
+        'title': 'Medic!',
+        'description': 'Use 50 Medkits in the Campaign.',
+        'points': 35,
+        'category': 'Combat',
+        'hidden': False,
     },
-    "bullet-sponge": {
-        "title": "Bullet Sponge",
-        "description": "Use 50 armor vests in the Campaign.",
-        "points": 50,
-        "category": "Combat",
-        "hidden": False,
+    'bullet-sponge': {
+        'title': 'Bullet Sponge',
+        'description': 'Use 50 armor vests in the Campaign.',
+        'points': 35,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'pistoleer': {
+        'title': 'Pistoleer',
+        'description': 'Kill 50 enemies with the AT-14 Pistol or Dual Pistols in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'sub-jugator': {
+        'title': 'Sub-Jugator',
+        'description': 'Kill 50 enemies with the RPL Submachine Gun in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'assaulter': {
+        'title': 'Assaulter',
+        'description': 'Kill 50 enemies with the G2A2 Assault Rifle in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'pumpshotty-ownage': {
+        'title': 'PumpShotty Ownage',
+        'description': 'Kill 50 enemies with the VK-12 Combat Shotgun in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'perforator': {
+        'title': 'Perforator',
+        'description': 'Kill 50 enemies with the 10mm HV Penetrator in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'sniper': {
+        'title': 'Sniper',
+        'description': 'Kill 50 enemies with the ASP Rifle in the single-player campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'repeating-offender': {
+        'title': 'Repeating Offender',
+        'description': 'Kill 25 enemies with the MP-50 Repeating Cannon in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'disintegrator': {
+        'title': 'Disintegrator',
+        'description': 'Kill 25 enemies with the Type-7 Particle Weapon in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'rocketman': {
+        'title': 'Rocketman',
+        'description': 'Kill 25 enemies with the MOD-3 Multi-Rocket Launcher in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'grenadier': {
+        'title': 'Grenadier',
+        'description': 'Kill 25 enemies with the N6A3 Fragmentation Grenade in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'trap-layer': {
+        'title': 'Trap Layer',
+        'description': 'Kill 25 enemies with the AT-S Proximity Mine in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'sapper': {
+        'title': 'Sapper',
+        'description': 'Kill 25 enemies with the M77 Remote Bomb in the single-player campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'demolitions-expert': {
+        'title': 'Demolitions Expert',
+        'description': 'Kill 50 enemies with the N6A3, AT-S, or M77 in the single-player campaign.',
+        'points': 30,
+        'category': 'Combat',
+        'hidden': False,
     },
 }
 
@@ -805,6 +900,11 @@ class FearRamSnapshot:
     slowmo_charge: float = 10.0
     slowmo_player_controlled: bool = False
     slowmo_max_charge: float = 10.0
+    cur_weapon_handle: int = 0
+    cur_weapon_name: str = ""
+    weapons_ptr: int = 0
+    shots_fired: int | None = None
+    enemy_kills: int | None = None
 
     @property
     def is_dead(self) -> bool:
@@ -836,6 +936,7 @@ def _default_persistent_state() -> dict[str, Any]:
         "save_last_world": "",
         "endgame_seen": False,
         "collected_intel": [],
+        "weapon_kills": {},
         "unlocked": [],
     }
 
@@ -854,6 +955,10 @@ class FearAchievementTracker:
         self._prev_dead: bool = False
         self._prev_killed_count: int | None = None
         self._current_difficulty: int | None = None
+        self._weapon_attributor = WeaponKillAttributor(BASE_AMMO_INDEX_TO_WEAPON)
+        self._weapon_prev: FearRamSnapshot | None = None
+        if not isinstance(self.state.get("weapon_kills"), dict):
+            self.state["weapon_kills"] = {}
 
     def _load_state(self) -> None:
         if not self.state_path.is_file():
@@ -880,6 +985,93 @@ class FearAchievementTracker:
         self._prev_snap = None
         self._prev_dead = False
         self._prev_killed_count = None
+        self._reset_weapon_baseline()
+
+    def _reset_weapon_baseline(self) -> None:
+        self._weapon_attributor.reset()
+        self._weapon_attributor._handle_to_weapon.clear()
+        self._weapon_prev = None
+
+    def process_ram_snapshot(self, snap: FearRamSnapshot) -> list[tuple[str, str]]:
+        """Process one live RAM snapshot and return any newly triggered (slug, reason) unlocks."""
+        out = self._process_campaign_snapshot(snap)
+        if self._process_weapon_kills(snap, out):
+            self.save_state()
+        return out
+
+    def _process_weapon_kills(self, snap: FearRamSnapshot, out: list[tuple[str, str]]) -> bool:
+        world = normalize_world_name(snap.world)
+        raw_world = (snap.world or "").strip().replace("/", "\\").lower()
+        campaign = world in CAMPAIGN_WORLDS and (
+            "\\" not in raw_world or raw_world.startswith("worlds\\release\\")
+        )
+        if (
+            snap.loading or not campaign or not valid_ptr(snap.player_ptr)
+            or snap.is_dead or snap.player_state == 4
+            or snap.enemy_kills is None or snap.shots_fired is None
+            or len(snap.ammo) != AMMO_ARRAY_COUNT
+        ):
+            self._reset_weapon_baseline()
+            return False
+
+        prev = self._weapon_prev
+        self._weapon_prev = snap
+        reset = prev is None or (
+            prev.player_ptr != snap.player_ptr
+            or prev.m_hobject != snap.m_hobject
+            or prev.ammo_ptr != snap.ammo_ptr
+            or prev.weapons_ptr != snap.weapons_ptr
+            or normalize_world_name(prev.world) != world
+            or snap.enemy_kills < prev.enemy_kills
+            or snap.shots_fired < prev.shots_fired
+            or snap.num_times_killed != prev.num_times_killed
+            or snap.enemy_kills - prev.enemy_kills > 20
+        )
+        if reset:
+            self._weapon_attributor.reset()
+            self._weapon_attributor._handle_to_weapon.clear()
+
+        name = snap.cur_weapon_name or ""
+        turret = "turret" in name.lower()
+        # Use exact base-game records so NPC/vehicle weapons cannot credit campaign guns.
+        if name:
+            name = BASE_WEAPON_RECORD_TO_KEY.get(name.strip().lower(), "")
+            if not name:
+                # A resolved but unrelated weapon (melee, NPC weapon) is not a target gun.
+                name = "unsupported_base_weapon"
+        attributed = self._weapon_attributor.process_sample(
+            player_ptr=snap.player_ptr,
+            cur_weapon_handle=snap.cur_weapon_handle,
+            cur_weapon_name=name,
+            ammo=snap.ammo[:AMMO_ARRAY_COUNT],
+            shots_fired=snap.shots_fired,
+            enemy_kills=snap.enemy_kills,
+        )
+        if reset or not attributed:
+            return False
+
+        wkills = self.state.setdefault("weapon_kills", {})
+        changed = False
+        for key, delta in attributed:
+            # The mounted turret shares assault-rifle ammo index 1 with the G2A2.
+            if key == "assault_rifle" and (
+                turret or (prev is not None and "turret" in (prev.cur_weapon_name or "").lower())
+            ):
+                continue
+            if key not in BASE_TRACKED_WEAPONS:
+                continue
+            wkills[key] = int(wkills.get(key) or 0) + int(delta)
+            changed = True
+        if changed:
+            unlocked = self.state.setdefault("unlocked", [])
+            for slug, key, target in BASE_WEAPON_KILL_TARGETS:
+                if key == "explosives":
+                    count = sum(int(wkills.get(k) or 0) for k in BASE_THROWABLE_EXPLOSIVES)
+                else:
+                    count = int(wkills.get(key) or 0)
+                if count >= target and slug not in unlocked:
+                    self._mark_unlocked(out, slug, f"{count}/{target} kills: {ACHIEVEMENT_CATALOG[slug]['title']}")
+        return changed
 
     def _mark_unlocked(self, out: list[tuple[str, str]], slug: str, reason: str) -> None:
         unlocked = self.state.setdefault("unlocked", [])
@@ -944,8 +1136,8 @@ class FearAchievementTracker:
             if int(self.state.get("run_deaths") or 0) == 0:
                 self._mark_unlocked(out, "survivalist", f"Campaign completed with 0 deaths ({source_label})")
 
-    def process_ram_snapshot(self, snap: FearRamSnapshot) -> list[tuple[str, str]]:
-        """Process one live RAM snapshot and return any newly triggered (slug, reason) unlocks."""
+    def _process_campaign_snapshot(self, snap: FearRamSnapshot) -> list[tuple[str, str]]:
+        """Process existing campaign achievements for one live RAM snapshot."""
         out: list[tuple[str, str]] = []
         dirty = False
 
@@ -1458,6 +1650,12 @@ class FearMemoryReader:
                 snap.ammo_ptr = ammo_ptr
                 snap.ammo = struct.unpack("<" + "I" * AMMO_ARRAY_COUNT, abuf)
 
+        snap.cur_weapon_handle = struct.unpack_from("<I", pbuf, OFF_M_HCURWEAPON)[0]
+        snap.cur_weapon_name = read_hrecord_name(self.backend, snap.cur_weapon_handle)
+        snap.weapons_ptr = struct.unpack_from("<I", pbuf, OFF_M_PWEAPONS)[0]
+        snap.shots_fired = struct.unpack_from("<I", pbuf, OFF_DW_NUM_SHOTS_FIRED)[0]
+        snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
+
         # 5. Re-resolve heap gear vector [player+0x24CC..0x24D0]
         gear_begin = struct.unpack_from("<I", pbuf, OFF_M_VEC_GEAR_BEGIN)[0]
         gear_end = struct.unpack_from("<I", pbuf, OFF_M_VEC_GEAR_END)[0]
@@ -1524,6 +1722,10 @@ def canonicalize_fear_weapon_name(raw_name: str | None) -> str | None:
     norm = "".join(ch for ch in raw_name.lower() if ch.isalnum())
     if not norm:
         return None
+    if norm == "unsupportedbaseweapon":
+        return None
+    if norm == "turret":
+        return "deployable_turret"
     if "grenadelauncher" in norm or "k3bt" in norm:
         return "grenade_launcher"
     if "lasercarbine" in norm or "type12" in norm or "laser" in norm:
@@ -1682,6 +1884,8 @@ class WeaponKillAttributor:
             chosen = decremented_throwables[-1]
         elif not shots_inc and self._active_ordnance:
             chosen = self._active_ordnance[-1][0]
+        elif cur_weapon_name == "unsupported_base_weapon":
+            chosen = None
         else:
             chosen = canon_cur
             if chosen is None and decremented_guns:
@@ -1692,3 +1896,57 @@ class WeaponKillAttributor:
         if not chosen:
             return []
         return [(chosen, dk)]
+
+# Base F.E.A.R. (21090) weapon tracking; indices differ from both expansions.
+BASE_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
+    1: "assault_rifle",
+    4: "repeating_cannon",
+    6: "frag_grenade",
+    19: "rocket_launcher",
+    20: "penetrator",
+    23: "pistol",
+    24: "particle_weapon",
+    25: "proximity_mine",
+    26: "remote_bomb",
+    28: "asp_rifle",
+    30: "shotgun",
+    31: "submachine_gun"
+}
+BASE_WEAPON_RECORD_TO_KEY: dict[str, str] = {
+    "pistol": "pistol",
+    "dual pistols": "pistol",
+    "submachinegun": "submachine_gun",
+    "assault rifle": "assault_rifle",
+    "shotgun": "shotgun",
+    "nail gun": "penetrator",
+    "semi-auto rifle": "asp_rifle",
+    "cannon": "repeating_cannon",
+    "plasma weapon": "particle_weapon",
+    "missile launcher": "rocket_launcher",
+    "frag grenade": "frag_grenade",
+    "proximity": "proximity_mine",
+    "remote charge": "remote_bomb",
+    "remote detonator": "remote_bomb",
+    "turret": "turret",
+    "turret_ceiling": "turret",
+    "turret_helicopter": "turret",
+    "turret_remote": "turret",
+    "turret_street": "turret"
+}
+BASE_TRACKED_WEAPONS = frozenset(BASE_AMMO_INDEX_TO_WEAPON.values())
+BASE_THROWABLE_EXPLOSIVES = ("frag_grenade", "proximity_mine", "remote_bomb")
+BASE_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int], ...] = (
+    ('pistoleer', 'pistol', 50),
+    ('sub-jugator', 'submachine_gun', 50),
+    ('assaulter', 'assault_rifle', 50),
+    ('pumpshotty-ownage', 'shotgun', 50),
+    ('perforator', 'penetrator', 50),
+    ('sniper', 'asp_rifle', 50),
+    ('repeating-offender', 'repeating_cannon', 25),
+    ('disintegrator', 'particle_weapon', 25),
+    ('rocketman', 'rocket_launcher', 25),
+    ('grenadier', 'frag_grenade', 25),
+    ('trap-layer', 'proximity_mine', 25),
+    ('sapper', 'remote_bomb', 25),
+    ('demolitions-expert', 'explosives', 50),
+)
