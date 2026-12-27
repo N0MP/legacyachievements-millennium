@@ -1,0 +1,3912 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 33230,
+  "game": "Assassin's Creed II",
+  "description": "Ezio Auditore seeks revenge against the conspirators who destroyed his family across Renaissance Italy.",
+  "note": "50 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "01_the_birth_of_an_assassin",
+      "title": "The Birth of an Assassin",
+      "description": "Be reborn as Ezio Auditore Da Firenze.",
+      "points": 20,
+      "category": "Progression",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/33230/01_the_birth_of_an_assassin.png",
+      "lockedIcon": "icons/33230/locked/01_the_birth_of_an_assassin.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "01_the_birth_of_an_assassin",
+        "internal_id": 0,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x0D4A26D0",
+              "name": "Sequence 13 - Florentine Fiasco"
+            },
+            {
+              "id": "0x0D4A2712",
+              "name": "Sequence 13 - Still Life"
+            },
+            {
+              "id": "0x0D4A274F",
+              "name": "Sequence 13 - Doomsday"
+            },
+            {
+              "id": "0x0D4A2785",
+              "name": "Sequence 13 - Arch Nemesis"
+            },
+            {
+              "id": "0x0D4A27BE",
+              "name": "Sequence 13 - Port Authority"
+            },
+            {
+              "id": "0x0D4A27E8",
+              "name": "Sequence 13 - Upward Mobility"
+            },
+            {
+              "id": "0x0D4A280F",
+              "name": "Sequence 13 - Surgical Strike"
+            },
+            {
+              "id": "0x0D4A2851",
+              "name": "Sequence 13 - Last Rites"
+            },
+            {
+              "id": "0x0D4A2889",
+              "name": "Sequence 13 - Hitting the Hay"
+            },
+            {
+              "id": "0x0D4A28CF",
+              "name": "Sequence 13 - Climbing the Ranks"
+            },
+            {
+              "id": "0x0D4A291C",
+              "name": "Sequence 13 - Power to the People"
+            },
+            {
+              "id": "0x0D4A2942",
+              "name": "Sequence 13 - Mob Justice"
+            },
+            {
+              "id": "0x0DB13BF3",
+              "name": "SQ07_M10"
+            },
+            {
+              "id": "0x0E553CCF",
+              "name": "SQ07_M01"
+            },
+            {
+              "id": "0x0FBED01F",
+              "name": "SQ07_M05"
+            },
+            {
+              "id": "0x1594A6F1",
+              "name": "SQ07_M02"
+            },
+            {
+              "id": "0x15B3D7A0",
+              "name": "SQ07_M08"
+            },
+            {
+              "id": "0x15DF90C1",
+              "name": "SQ07_M07"
+            },
+            {
+              "id": "0x161B79EE",
+              "name": "SQ07_M09"
+            },
+            {
+              "id": "0x16C116C9",
+              "name": "SQ07_M06"
+            },
+            {
+              "id": "0x1CA10BB1",
+              "name": "SQ07_M03"
+            },
+            {
+              "id": "0x2532C038",
+              "name": "Sequence 14 - X Marks the Spot"
+            },
+            {
+              "id": "0x385B98EB",
+              "name": "SQ01_M01"
+            },
+            {
+              "id": "0x38EA7247",
+              "name": "SQ04_M01"
+            },
+            {
+              "id": "0x38EA724A",
+              "name": "SQ04_M02"
+            },
+            {
+              "id": "0x38EA724D",
+              "name": "SQ04_M03"
+            },
+            {
+              "id": "0x38EA7253",
+              "name": "SQ04_M05"
+            },
+            {
+              "id": "0x38EA7256",
+              "name": "SQ04_M06"
+            },
+            {
+              "id": "0x3904C2E5",
+              "name": "SQ01_M02"
+            },
+            {
+              "id": "0x3904EBE9",
+              "name": "SQ01_M03"
+            },
+            {
+              "id": "0x3904EBEC",
+              "name": "SQ01_M04"
+            },
+            {
+              "id": "0x3904EBEF",
+              "name": "SQ01_M05"
+            },
+            {
+              "id": "0x3904EBF2",
+              "name": "SQ01_M06"
+            },
+            {
+              "id": "0x3904EBF5",
+              "name": "SQ01_M07"
+            },
+            {
+              "id": "0x3904EC40",
+              "name": "SQ01_M08"
+            },
+            {
+              "id": "0x3904EC44",
+              "name": "SQ01_M09"
+            },
+            {
+              "id": "0x3904EC47",
+              "name": "SQ01_M10"
+            },
+            {
+              "id": "0x3904EC4A",
+              "name": "SQ01_M11"
+            },
+            {
+              "id": "0x3904EC4D",
+              "name": "SQ01_M12"
+            },
+            {
+              "id": "0x397E179C",
+              "name": "SQ02_M01"
+            },
+            {
+              "id": "0x397E179F",
+              "name": "SQ02_M02"
+            },
+            {
+              "id": "0x39E0A284",
+              "name": "SQ02_M06"
+            },
+            {
+              "id": "0x39E0A287",
+              "name": "SQ02_M05"
+            },
+            {
+              "id": "0x39E0A28A",
+              "name": "SQ02_M04"
+            },
+            {
+              "id": "0x39E0A28D",
+              "name": "SQ02_M03"
+            },
+            {
+              "id": "0x44C119BD",
+              "name": "SQ08_M01"
+            },
+            {
+              "id": "0x44C119C0",
+              "name": "SQ08_M04"
+            },
+            {
+              "id": "0x44C119C3",
+              "name": "SQ08_M03"
+            },
+            {
+              "id": "0x44C119C6",
+              "name": "SQ08_M02"
+            },
+            {
+              "id": "0x44C119C9",
+              "name": "SQ08_M05"
+            },
+            {
+              "id": "0x44F3E3CF",
+              "name": "SQ05_M01_A"
+            },
+            {
+              "id": "0x44F3E3D2",
+              "name": "SQ05_M02"
+            },
+            {
+              "id": "0x44F3E3D5",
+              "name": "SQ05_M03"
+            },
+            {
+              "id": "0x44F3E3D8",
+              "name": "SQ05_M04"
+            },
+            {
+              "id": "0x44F3E3DB",
+              "name": "SQ05_M05"
+            },
+            {
+              "id": "0x44F3E3DE",
+              "name": "SQ05_M06"
+            },
+            {
+              "id": "0x44F3E3E1",
+              "name": "SQ05_M07"
+            },
+            {
+              "id": "0x45112AA2",
+              "name": "SQ06_M01"
+            },
+            {
+              "id": "0x45112AA8",
+              "name": "SQ06_M03"
+            },
+            {
+              "id": "0x53AC7948",
+              "name": "SQ06_M02"
+            },
+            {
+              "id": "0x53E662CA",
+              "name": "SQ03_M01"
+            },
+            {
+              "id": "0x53E662E4",
+              "name": "SQ03_M02"
+            },
+            {
+              "id": "0x53E662E7",
+              "name": "SQ03_M03"
+            },
+            {
+              "id": "0x53E662EA",
+              "name": "SQ03_M04"
+            },
+            {
+              "id": "0x53E662ED",
+              "name": "SQ03_M05"
+            },
+            {
+              "id": "0x635BC901",
+              "name": "SQ09_M01"
+            },
+            {
+              "id": "0x635BC904",
+              "name": "SQ09_M02"
+            },
+            {
+              "id": "0x635BC907",
+              "name": "SQ09_M03"
+            },
+            {
+              "id": "0x635BC90A",
+              "name": "SQ09_M04"
+            },
+            {
+              "id": "0x635BC90D",
+              "name": "SQ09_M07"
+            },
+            {
+              "id": "0x635BC910",
+              "name": "SQ09_M06"
+            },
+            {
+              "id": "0x635BC913",
+              "name": "SQ09_M05"
+            },
+            {
+              "id": "0x635BC916",
+              "name": "SQ09_M08"
+            },
+            {
+              "id": "0x635BC9A6",
+              "name": "SQ10_M01"
+            },
+            {
+              "id": "0x635BC9A9",
+              "name": "SQ10_M03"
+            },
+            {
+              "id": "0x635BC9AC",
+              "name": "SQ10_M04"
+            },
+            {
+              "id": "0x635BC9AF",
+              "name": "SQ10_M05"
+            },
+            {
+              "id": "0x635BC9B2",
+              "name": "SQ10_M06"
+            },
+            {
+              "id": "0x63904392",
+              "name": "SQ11_M01_M02"
+            },
+            {
+              "id": "0x63904398",
+              "name": "SQ11_M03_M04_M05"
+            },
+            {
+              "id": "0x6697F883",
+              "name": "P01_M01-03"
+            },
+            {
+              "id": "0x747EB081",
+              "name": "SQ04_M99_Outro"
+            },
+            {
+              "id": "0x900AFDA9",
+              "name": "SQ05_M01_B"
+            },
+            {
+              "id": "0x9AF3C2C1",
+              "name": "Sequence 12 - A Warm Welcome"
+            },
+            {
+              "id": "0x9AF3C2C4",
+              "name": "Sequence 12 - Bodyguard"
+            },
+            {
+              "id": "0x9AF3C2C7",
+              "name": "Sequence 12 - Holding the Fort"
+            },
+            {
+              "id": "0x9AF3C2CA",
+              "name": "Sequence 12 - Godfather"
+            },
+            {
+              "id": "0x9AF3C2CD",
+              "name": "Sequence 12 - Checcomate"
+            },
+            {
+              "id": "0x9C1E07D6",
+              "name": "P01_M04"
+            },
+            {
+              "id": "0xABB3E6A6",
+              "name": "Sequence 12 - Far From the Tree"
+            },
+            {
+              "id": "0xD2365A19",
+              "name": "Sequence 14 - In Bocca al Lupo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "02_arrivederci_abstergo",
+      "title": "Arrivederci Abstergo",
+      "description": "Break out of Abstergo.",
+      "points": 20,
+      "category": "Progression",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/33230/02_arrivederci_abstergo.png",
+      "lockedIcon": "icons/33230/locked/02_arrivederci_abstergo.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "02_arrivederci_abstergo",
+        "internal_id": 1,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x0D4A26D0",
+              "name": "Sequence 13 - Florentine Fiasco"
+            },
+            {
+              "id": "0x0D4A2712",
+              "name": "Sequence 13 - Still Life"
+            },
+            {
+              "id": "0x0D4A274F",
+              "name": "Sequence 13 - Doomsday"
+            },
+            {
+              "id": "0x0D4A2785",
+              "name": "Sequence 13 - Arch Nemesis"
+            },
+            {
+              "id": "0x0D4A27BE",
+              "name": "Sequence 13 - Port Authority"
+            },
+            {
+              "id": "0x0D4A27E8",
+              "name": "Sequence 13 - Upward Mobility"
+            },
+            {
+              "id": "0x0D4A280F",
+              "name": "Sequence 13 - Surgical Strike"
+            },
+            {
+              "id": "0x0D4A2851",
+              "name": "Sequence 13 - Last Rites"
+            },
+            {
+              "id": "0x0D4A2889",
+              "name": "Sequence 13 - Hitting the Hay"
+            },
+            {
+              "id": "0x0D4A28CF",
+              "name": "Sequence 13 - Climbing the Ranks"
+            },
+            {
+              "id": "0x0D4A291C",
+              "name": "Sequence 13 - Power to the People"
+            },
+            {
+              "id": "0x0D4A2942",
+              "name": "Sequence 13 - Mob Justice"
+            },
+            {
+              "id": "0x0DB13BF3",
+              "name": "SQ07_M10"
+            },
+            {
+              "id": "0x0E553CCF",
+              "name": "SQ07_M01"
+            },
+            {
+              "id": "0x0FBED01F",
+              "name": "SQ07_M05"
+            },
+            {
+              "id": "0x1594A6F1",
+              "name": "SQ07_M02"
+            },
+            {
+              "id": "0x15B3D7A0",
+              "name": "SQ07_M08"
+            },
+            {
+              "id": "0x15DF90C1",
+              "name": "SQ07_M07"
+            },
+            {
+              "id": "0x161B79EE",
+              "name": "SQ07_M09"
+            },
+            {
+              "id": "0x16C116C9",
+              "name": "SQ07_M06"
+            },
+            {
+              "id": "0x1CA10BB1",
+              "name": "SQ07_M03"
+            },
+            {
+              "id": "0x2532C038",
+              "name": "Sequence 14 - X Marks the Spot"
+            },
+            {
+              "id": "0x385B98EB",
+              "name": "SQ01_M01"
+            },
+            {
+              "id": "0x38EA7247",
+              "name": "SQ04_M01"
+            },
+            {
+              "id": "0x38EA724A",
+              "name": "SQ04_M02"
+            },
+            {
+              "id": "0x38EA724D",
+              "name": "SQ04_M03"
+            },
+            {
+              "id": "0x38EA7253",
+              "name": "SQ04_M05"
+            },
+            {
+              "id": "0x38EA7256",
+              "name": "SQ04_M06"
+            },
+            {
+              "id": "0x3904C2E5",
+              "name": "SQ01_M02"
+            },
+            {
+              "id": "0x3904EBE9",
+              "name": "SQ01_M03"
+            },
+            {
+              "id": "0x3904EBEC",
+              "name": "SQ01_M04"
+            },
+            {
+              "id": "0x3904EBEF",
+              "name": "SQ01_M05"
+            },
+            {
+              "id": "0x3904EBF2",
+              "name": "SQ01_M06"
+            },
+            {
+              "id": "0x3904EBF5",
+              "name": "SQ01_M07"
+            },
+            {
+              "id": "0x3904EC40",
+              "name": "SQ01_M08"
+            },
+            {
+              "id": "0x3904EC44",
+              "name": "SQ01_M09"
+            },
+            {
+              "id": "0x3904EC47",
+              "name": "SQ01_M10"
+            },
+            {
+              "id": "0x3904EC4A",
+              "name": "SQ01_M11"
+            },
+            {
+              "id": "0x3904EC4D",
+              "name": "SQ01_M12"
+            },
+            {
+              "id": "0x397E179C",
+              "name": "SQ02_M01"
+            },
+            {
+              "id": "0x397E179F",
+              "name": "SQ02_M02"
+            },
+            {
+              "id": "0x39E0A284",
+              "name": "SQ02_M06"
+            },
+            {
+              "id": "0x39E0A287",
+              "name": "SQ02_M05"
+            },
+            {
+              "id": "0x39E0A28A",
+              "name": "SQ02_M04"
+            },
+            {
+              "id": "0x39E0A28D",
+              "name": "SQ02_M03"
+            },
+            {
+              "id": "0x44C119BD",
+              "name": "SQ08_M01"
+            },
+            {
+              "id": "0x44C119C0",
+              "name": "SQ08_M04"
+            },
+            {
+              "id": "0x44C119C3",
+              "name": "SQ08_M03"
+            },
+            {
+              "id": "0x44C119C6",
+              "name": "SQ08_M02"
+            },
+            {
+              "id": "0x44C119C9",
+              "name": "SQ08_M05"
+            },
+            {
+              "id": "0x44F3E3CF",
+              "name": "SQ05_M01_A"
+            },
+            {
+              "id": "0x44F3E3D2",
+              "name": "SQ05_M02"
+            },
+            {
+              "id": "0x44F3E3D5",
+              "name": "SQ05_M03"
+            },
+            {
+              "id": "0x44F3E3D8",
+              "name": "SQ05_M04"
+            },
+            {
+              "id": "0x44F3E3DB",
+              "name": "SQ05_M05"
+            },
+            {
+              "id": "0x44F3E3DE",
+              "name": "SQ05_M06"
+            },
+            {
+              "id": "0x44F3E3E1",
+              "name": "SQ05_M07"
+            },
+            {
+              "id": "0x45112AA2",
+              "name": "SQ06_M01"
+            },
+            {
+              "id": "0x45112AA8",
+              "name": "SQ06_M03"
+            },
+            {
+              "id": "0x53AC7948",
+              "name": "SQ06_M02"
+            },
+            {
+              "id": "0x53E662CA",
+              "name": "SQ03_M01"
+            },
+            {
+              "id": "0x53E662E4",
+              "name": "SQ03_M02"
+            },
+            {
+              "id": "0x53E662E7",
+              "name": "SQ03_M03"
+            },
+            {
+              "id": "0x53E662EA",
+              "name": "SQ03_M04"
+            },
+            {
+              "id": "0x53E662ED",
+              "name": "SQ03_M05"
+            },
+            {
+              "id": "0x635BC901",
+              "name": "SQ09_M01"
+            },
+            {
+              "id": "0x635BC904",
+              "name": "SQ09_M02"
+            },
+            {
+              "id": "0x635BC907",
+              "name": "SQ09_M03"
+            },
+            {
+              "id": "0x635BC90A",
+              "name": "SQ09_M04"
+            },
+            {
+              "id": "0x635BC90D",
+              "name": "SQ09_M07"
+            },
+            {
+              "id": "0x635BC910",
+              "name": "SQ09_M06"
+            },
+            {
+              "id": "0x635BC913",
+              "name": "SQ09_M05"
+            },
+            {
+              "id": "0x635BC916",
+              "name": "SQ09_M08"
+            },
+            {
+              "id": "0x635BC9A6",
+              "name": "SQ10_M01"
+            },
+            {
+              "id": "0x635BC9A9",
+              "name": "SQ10_M03"
+            },
+            {
+              "id": "0x635BC9AC",
+              "name": "SQ10_M04"
+            },
+            {
+              "id": "0x635BC9AF",
+              "name": "SQ10_M05"
+            },
+            {
+              "id": "0x635BC9B2",
+              "name": "SQ10_M06"
+            },
+            {
+              "id": "0x63904392",
+              "name": "SQ11_M01_M02"
+            },
+            {
+              "id": "0x63904398",
+              "name": "SQ11_M03_M04_M05"
+            },
+            {
+              "id": "0x6697F883",
+              "name": "P01_M01-03"
+            },
+            {
+              "id": "0x747EB081",
+              "name": "SQ04_M99_Outro"
+            },
+            {
+              "id": "0x900AFDA9",
+              "name": "SQ05_M01_B"
+            },
+            {
+              "id": "0x9AF3C2C1",
+              "name": "Sequence 12 - A Warm Welcome"
+            },
+            {
+              "id": "0x9AF3C2C4",
+              "name": "Sequence 12 - Bodyguard"
+            },
+            {
+              "id": "0x9AF3C2C7",
+              "name": "Sequence 12 - Holding the Fort"
+            },
+            {
+              "id": "0x9AF3C2CA",
+              "name": "Sequence 12 - Godfather"
+            },
+            {
+              "id": "0x9AF3C2CD",
+              "name": "Sequence 12 - Checcomate"
+            },
+            {
+              "id": "0x9C1E07D6",
+              "name": "P01_M04"
+            },
+            {
+              "id": "0xABB3E6A6",
+              "name": "Sequence 12 - Far From the Tree"
+            },
+            {
+              "id": "0xD2365A19",
+              "name": "Sequence 14 - In Bocca al Lupo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "03_welcome_to_the_animus_2_0",
+      "title": "Welcome to the Animus 2.0",
+      "description": "Enter the Animus 2.0.",
+      "points": 20,
+      "category": "Progression",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/33230/03_welcome_to_the_animus_2_0.png",
+      "lockedIcon": "icons/33230/locked/03_welcome_to_the_animus_2_0.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "03_welcome_to_the_animus_2_0",
+        "internal_id": 2,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x0D4A26D0",
+              "name": "Sequence 13 - Florentine Fiasco"
+            },
+            {
+              "id": "0x0D4A2712",
+              "name": "Sequence 13 - Still Life"
+            },
+            {
+              "id": "0x0D4A274F",
+              "name": "Sequence 13 - Doomsday"
+            },
+            {
+              "id": "0x0D4A2785",
+              "name": "Sequence 13 - Arch Nemesis"
+            },
+            {
+              "id": "0x0D4A27BE",
+              "name": "Sequence 13 - Port Authority"
+            },
+            {
+              "id": "0x0D4A27E8",
+              "name": "Sequence 13 - Upward Mobility"
+            },
+            {
+              "id": "0x0D4A280F",
+              "name": "Sequence 13 - Surgical Strike"
+            },
+            {
+              "id": "0x0D4A2851",
+              "name": "Sequence 13 - Last Rites"
+            },
+            {
+              "id": "0x0D4A2889",
+              "name": "Sequence 13 - Hitting the Hay"
+            },
+            {
+              "id": "0x0D4A28CF",
+              "name": "Sequence 13 - Climbing the Ranks"
+            },
+            {
+              "id": "0x0D4A291C",
+              "name": "Sequence 13 - Power to the People"
+            },
+            {
+              "id": "0x0D4A2942",
+              "name": "Sequence 13 - Mob Justice"
+            },
+            {
+              "id": "0x0DB13BF3",
+              "name": "SQ07_M10"
+            },
+            {
+              "id": "0x0E553CCF",
+              "name": "SQ07_M01"
+            },
+            {
+              "id": "0x0FBED01F",
+              "name": "SQ07_M05"
+            },
+            {
+              "id": "0x1594A6F1",
+              "name": "SQ07_M02"
+            },
+            {
+              "id": "0x15B3D7A0",
+              "name": "SQ07_M08"
+            },
+            {
+              "id": "0x15DF90C1",
+              "name": "SQ07_M07"
+            },
+            {
+              "id": "0x161B79EE",
+              "name": "SQ07_M09"
+            },
+            {
+              "id": "0x16C116C9",
+              "name": "SQ07_M06"
+            },
+            {
+              "id": "0x1CA10BB1",
+              "name": "SQ07_M03"
+            },
+            {
+              "id": "0x2532C038",
+              "name": "Sequence 14 - X Marks the Spot"
+            },
+            {
+              "id": "0x385B98EB",
+              "name": "SQ01_M01"
+            },
+            {
+              "id": "0x38EA7247",
+              "name": "SQ04_M01"
+            },
+            {
+              "id": "0x38EA724A",
+              "name": "SQ04_M02"
+            },
+            {
+              "id": "0x38EA724D",
+              "name": "SQ04_M03"
+            },
+            {
+              "id": "0x38EA7253",
+              "name": "SQ04_M05"
+            },
+            {
+              "id": "0x38EA7256",
+              "name": "SQ04_M06"
+            },
+            {
+              "id": "0x3904C2E5",
+              "name": "SQ01_M02"
+            },
+            {
+              "id": "0x3904EBE9",
+              "name": "SQ01_M03"
+            },
+            {
+              "id": "0x3904EBEC",
+              "name": "SQ01_M04"
+            },
+            {
+              "id": "0x3904EBEF",
+              "name": "SQ01_M05"
+            },
+            {
+              "id": "0x3904EBF2",
+              "name": "SQ01_M06"
+            },
+            {
+              "id": "0x3904EBF5",
+              "name": "SQ01_M07"
+            },
+            {
+              "id": "0x3904EC40",
+              "name": "SQ01_M08"
+            },
+            {
+              "id": "0x3904EC44",
+              "name": "SQ01_M09"
+            },
+            {
+              "id": "0x3904EC47",
+              "name": "SQ01_M10"
+            },
+            {
+              "id": "0x3904EC4A",
+              "name": "SQ01_M11"
+            },
+            {
+              "id": "0x3904EC4D",
+              "name": "SQ01_M12"
+            },
+            {
+              "id": "0x397E179C",
+              "name": "SQ02_M01"
+            },
+            {
+              "id": "0x397E179F",
+              "name": "SQ02_M02"
+            },
+            {
+              "id": "0x39E0A284",
+              "name": "SQ02_M06"
+            },
+            {
+              "id": "0x39E0A287",
+              "name": "SQ02_M05"
+            },
+            {
+              "id": "0x39E0A28A",
+              "name": "SQ02_M04"
+            },
+            {
+              "id": "0x39E0A28D",
+              "name": "SQ02_M03"
+            },
+            {
+              "id": "0x44C119BD",
+              "name": "SQ08_M01"
+            },
+            {
+              "id": "0x44C119C0",
+              "name": "SQ08_M04"
+            },
+            {
+              "id": "0x44C119C3",
+              "name": "SQ08_M03"
+            },
+            {
+              "id": "0x44C119C6",
+              "name": "SQ08_M02"
+            },
+            {
+              "id": "0x44C119C9",
+              "name": "SQ08_M05"
+            },
+            {
+              "id": "0x44F3E3CF",
+              "name": "SQ05_M01_A"
+            },
+            {
+              "id": "0x44F3E3D2",
+              "name": "SQ05_M02"
+            },
+            {
+              "id": "0x44F3E3D5",
+              "name": "SQ05_M03"
+            },
+            {
+              "id": "0x44F3E3D8",
+              "name": "SQ05_M04"
+            },
+            {
+              "id": "0x44F3E3DB",
+              "name": "SQ05_M05"
+            },
+            {
+              "id": "0x44F3E3DE",
+              "name": "SQ05_M06"
+            },
+            {
+              "id": "0x44F3E3E1",
+              "name": "SQ05_M07"
+            },
+            {
+              "id": "0x45112AA2",
+              "name": "SQ06_M01"
+            },
+            {
+              "id": "0x45112AA8",
+              "name": "SQ06_M03"
+            },
+            {
+              "id": "0x53AC7948",
+              "name": "SQ06_M02"
+            },
+            {
+              "id": "0x53E662CA",
+              "name": "SQ03_M01"
+            },
+            {
+              "id": "0x53E662E4",
+              "name": "SQ03_M02"
+            },
+            {
+              "id": "0x53E662E7",
+              "name": "SQ03_M03"
+            },
+            {
+              "id": "0x53E662EA",
+              "name": "SQ03_M04"
+            },
+            {
+              "id": "0x53E662ED",
+              "name": "SQ03_M05"
+            },
+            {
+              "id": "0x635BC901",
+              "name": "SQ09_M01"
+            },
+            {
+              "id": "0x635BC904",
+              "name": "SQ09_M02"
+            },
+            {
+              "id": "0x635BC907",
+              "name": "SQ09_M03"
+            },
+            {
+              "id": "0x635BC90A",
+              "name": "SQ09_M04"
+            },
+            {
+              "id": "0x635BC90D",
+              "name": "SQ09_M07"
+            },
+            {
+              "id": "0x635BC910",
+              "name": "SQ09_M06"
+            },
+            {
+              "id": "0x635BC913",
+              "name": "SQ09_M05"
+            },
+            {
+              "id": "0x635BC916",
+              "name": "SQ09_M08"
+            },
+            {
+              "id": "0x635BC9A6",
+              "name": "SQ10_M01"
+            },
+            {
+              "id": "0x635BC9A9",
+              "name": "SQ10_M03"
+            },
+            {
+              "id": "0x635BC9AC",
+              "name": "SQ10_M04"
+            },
+            {
+              "id": "0x635BC9AF",
+              "name": "SQ10_M05"
+            },
+            {
+              "id": "0x635BC9B2",
+              "name": "SQ10_M06"
+            },
+            {
+              "id": "0x63904392",
+              "name": "SQ11_M01_M02"
+            },
+            {
+              "id": "0x63904398",
+              "name": "SQ11_M03_M04_M05"
+            },
+            {
+              "id": "0x747EB081",
+              "name": "SQ04_M99_Outro"
+            },
+            {
+              "id": "0x900AFDA9",
+              "name": "SQ05_M01_B"
+            },
+            {
+              "id": "0x9AF3C2C1",
+              "name": "Sequence 12 - A Warm Welcome"
+            },
+            {
+              "id": "0x9AF3C2C4",
+              "name": "Sequence 12 - Bodyguard"
+            },
+            {
+              "id": "0x9AF3C2C7",
+              "name": "Sequence 12 - Holding the Fort"
+            },
+            {
+              "id": "0x9AF3C2CA",
+              "name": "Sequence 12 - Godfather"
+            },
+            {
+              "id": "0x9AF3C2CD",
+              "name": "Sequence 12 - Checcomate"
+            },
+            {
+              "id": "0x9C1E07D6",
+              "name": "P01_M04"
+            },
+            {
+              "id": "0xABB3E6A6",
+              "name": "Sequence 12 - Far From the Tree"
+            },
+            {
+              "id": "0xD2365A19",
+              "name": "Sequence 14 - In Bocca al Lupo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "04_the_pain_of_betrayal",
+      "title": "The Pain of Betrayal",
+      "description": "Complete DNA Sequence 1.",
+      "points": 30,
+      "category": "Progression",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/33230/04_the_pain_of_betrayal.png",
+      "lockedIcon": "icons/33230/locked/04_the_pain_of_betrayal.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "04_the_pain_of_betrayal",
+        "internal_id": 3,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x3904EC4D",
+              "name": "Last Man Standing"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "05_vengeance",
+      "title": "Vengeance",
+      "description": "Complete DNA Sequence 2.",
+      "points": 30,
+      "category": "Progression",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/33230/05_vengeance.png",
+      "lockedIcon": "icons/33230/locked/05_vengeance.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "05_vengeance",
+        "internal_id": 4,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x39E0A284",
+              "name": "Arrivederci"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "06_exit_the_son",
+      "title": "Exit the Son",
+      "description": "Complete DNA Sequence 3.",
+      "points": 30,
+      "category": "Progression",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/33230/06_exit_the_son.png",
+      "lockedIcon": "icons/33230/locked/06_exit_the_son.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "06_exit_the_son",
+        "internal_id": 5,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x53E662ED",
+              "name": "A Change of Plans"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "07_bloody_sunday",
+      "title": "Bloody Sunday",
+      "description": "Complete DNA Sequence 4.",
+      "points": 30,
+      "category": "Progression",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/33230/07_bloody_sunday.png",
+      "lockedIcon": "icons/33230/locked/07_bloody_sunday.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "07_bloody_sunday",
+        "internal_id": 6,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x747EB081",
+              "name": "Farewell Francesco"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "08_undertaker",
+      "title": "Undertaker",
+      "description": "Discover the Assassin's Tomb inside the catacombs under Santa Maria Novella.",
+      "points": 20,
+      "category": "Progression",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/33230/08_undertaker.png",
+      "lockedIcon": "icons/33230/locked/08_undertaker.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "08_undertaker",
+        "internal_id": 7,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D89D",
+              "name": "Novella's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "09_the_conspirators",
+      "title": "The Conspirators",
+      "description": "Complete DNA Sequence 5.",
+      "points": 30,
+      "category": "Progression",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/33230/09_the_conspirators.png",
+      "lockedIcon": "icons/33230/locked/09_the_conspirators.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "09_the_conspirators",
+        "internal_id": 8,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x44F3E3E1",
+              "name": "With Friends Like These"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "10_an_unexpected_journey",
+      "title": "An Unexpected Journey",
+      "description": "Complete DNA Sequence 6.",
+      "points": 30,
+      "category": "Progression",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/33230/10_an_unexpected_journey.png",
+      "lockedIcon": "icons/33230/locked/10_an_unexpected_journey.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "10_an_unexpected_journey",
+        "internal_id": 9,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x45112AA8",
+              "name": "Tutti a Bordo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "11_bleeding_effect",
+      "title": "Bleeding Effect",
+      "description": "Complete training and reenter the Animus.",
+      "points": 30,
+      "category": "Progression",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/33230/11_bleeding_effect.png",
+      "lockedIcon": "icons/33230/locked/11_bleeding_effect.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "11_bleeding_effect",
+        "internal_id": 10,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x6799E8DE",
+              "name": "Altair"
+            },
+            {
+              "id": "0x0D4A26D0",
+              "name": "Sequence 13 - Florentine Fiasco"
+            },
+            {
+              "id": "0x0D4A2712",
+              "name": "Sequence 13 - Still Life"
+            },
+            {
+              "id": "0x0D4A274F",
+              "name": "Sequence 13 - Doomsday"
+            },
+            {
+              "id": "0x0D4A2785",
+              "name": "Sequence 13 - Arch Nemesis"
+            },
+            {
+              "id": "0x0D4A27BE",
+              "name": "Sequence 13 - Port Authority"
+            },
+            {
+              "id": "0x0D4A27E8",
+              "name": "Sequence 13 - Upward Mobility"
+            },
+            {
+              "id": "0x0D4A280F",
+              "name": "Sequence 13 - Surgical Strike"
+            },
+            {
+              "id": "0x0D4A2851",
+              "name": "Sequence 13 - Last Rites"
+            },
+            {
+              "id": "0x0D4A2889",
+              "name": "Sequence 13 - Hitting the Hay"
+            },
+            {
+              "id": "0x0D4A28CF",
+              "name": "Sequence 13 - Climbing the Ranks"
+            },
+            {
+              "id": "0x0D4A291C",
+              "name": "Sequence 13 - Power to the People"
+            },
+            {
+              "id": "0x0D4A2942",
+              "name": "Sequence 13 - Mob Justice"
+            },
+            {
+              "id": "0x0DB13BF3",
+              "name": "SQ07_M10"
+            },
+            {
+              "id": "0x0E553CCF",
+              "name": "SQ07_M01"
+            },
+            {
+              "id": "0x0FBED01F",
+              "name": "SQ07_M05"
+            },
+            {
+              "id": "0x1594A6F1",
+              "name": "SQ07_M02"
+            },
+            {
+              "id": "0x15B3D7A0",
+              "name": "SQ07_M08"
+            },
+            {
+              "id": "0x15DF90C1",
+              "name": "SQ07_M07"
+            },
+            {
+              "id": "0x161B79EE",
+              "name": "SQ07_M09"
+            },
+            {
+              "id": "0x16C116C9",
+              "name": "SQ07_M06"
+            },
+            {
+              "id": "0x1CA10BB1",
+              "name": "SQ07_M03"
+            },
+            {
+              "id": "0x2532C038",
+              "name": "Sequence 14 - X Marks the Spot"
+            },
+            {
+              "id": "0x44C119BD",
+              "name": "SQ08_M01"
+            },
+            {
+              "id": "0x44C119C0",
+              "name": "SQ08_M04"
+            },
+            {
+              "id": "0x44C119C3",
+              "name": "SQ08_M03"
+            },
+            {
+              "id": "0x44C119C6",
+              "name": "SQ08_M02"
+            },
+            {
+              "id": "0x44C119C9",
+              "name": "SQ08_M05"
+            },
+            {
+              "id": "0x635BC901",
+              "name": "SQ09_M01"
+            },
+            {
+              "id": "0x635BC904",
+              "name": "SQ09_M02"
+            },
+            {
+              "id": "0x635BC907",
+              "name": "SQ09_M03"
+            },
+            {
+              "id": "0x635BC90A",
+              "name": "SQ09_M04"
+            },
+            {
+              "id": "0x635BC90D",
+              "name": "SQ09_M07"
+            },
+            {
+              "id": "0x635BC910",
+              "name": "SQ09_M06"
+            },
+            {
+              "id": "0x635BC913",
+              "name": "SQ09_M05"
+            },
+            {
+              "id": "0x635BC9A6",
+              "name": "SQ10_M01"
+            },
+            {
+              "id": "0x635BC9A9",
+              "name": "SQ10_M03"
+            },
+            {
+              "id": "0x635BC9AC",
+              "name": "SQ10_M04"
+            },
+            {
+              "id": "0x635BC9AF",
+              "name": "SQ10_M05"
+            },
+            {
+              "id": "0x635BC9B2",
+              "name": "SQ10_M06"
+            },
+            {
+              "id": "0x63904392",
+              "name": "SQ11_M01_M02"
+            },
+            {
+              "id": "0x63904398",
+              "name": "SQ11_M03_M04_M05"
+            },
+            {
+              "id": "0x9AF3C2C1",
+              "name": "Sequence 12 - A Warm Welcome"
+            },
+            {
+              "id": "0x9AF3C2C4",
+              "name": "Sequence 12 - Bodyguard"
+            },
+            {
+              "id": "0x9AF3C2C7",
+              "name": "Sequence 12 - Holding the Fort"
+            },
+            {
+              "id": "0x9AF3C2CA",
+              "name": "Sequence 12 - Godfather"
+            },
+            {
+              "id": "0x9AF3C2CD",
+              "name": "Sequence 12 - Checcomate"
+            },
+            {
+              "id": "0xABB3E6A6",
+              "name": "Sequence 12 - Far From the Tree"
+            },
+            {
+              "id": "0xD2365A19",
+              "name": "Sequence 14 - In Bocca al Lupo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "12_the_merchant_of_venice",
+      "title": "The Merchant of Venice",
+      "description": "Complete DNA Sequence 7.",
+      "points": 30,
+      "category": "Progression",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/33230/12_the_merchant_of_venice.png",
+      "lockedIcon": "icons/33230/locked/12_the_merchant_of_venice.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "12_the_merchant_of_venice",
+        "internal_id": 11,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x0DB13BF3",
+              "name": "Everything Must Go"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "13_the_impenetrable_palazzo",
+      "title": "The Impenetrable Palazzo",
+      "description": "Complete DNA Sequence 8.",
+      "points": 30,
+      "category": "Progression",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/33230/13_the_impenetrable_palazzo.png",
+      "lockedIcon": "icons/33230/locked/13_the_impenetrable_palazzo.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "13_the_impenetrable_palazzo",
+        "internal_id": 12,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x44C119C9",
+              "name": "Infrequent Flier"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "14_masquerade",
+      "title": "Masquerade",
+      "description": "Complete DNA Sequence 9.",
+      "points": 30,
+      "category": "Progression",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/33230/14_masquerade.png",
+      "lockedIcon": "icons/33230/locked/14_masquerade.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "14_masquerade",
+        "internal_id": 13,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x635BC916",
+              "name": "Having a Blast"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "15_bianca_s_man",
+      "title": "Bianca's Man",
+      "description": "Complete DNA Sequence 10.",
+      "points": 30,
+      "category": "Progression",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/33230/15_bianca_s_man.png",
+      "lockedIcon": "icons/33230/locked/15_bianca_s_man.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "15_bianca_s_man",
+        "internal_id": 14,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x635BC9B2",
+              "name": "Two Birds, One Blade"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "16_the_prophet",
+      "title": "The Prophet",
+      "description": "Complete DNA Sequence 11.",
+      "points": 30,
+      "category": "Progression",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/33230/16_the_prophet.png",
+      "lockedIcon": "icons/33230/locked/16_the_prophet.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "16_the_prophet",
+        "internal_id": 15,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x63904398",
+              "name": "Play Along"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "17_the_vault",
+      "title": "The Vault",
+      "description": "Complete DNA Sequence 14.",
+      "points": 30,
+      "category": "Progression",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/33230/17_the_vault.png",
+      "lockedIcon": "icons/33230/locked/17_the_vault.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "17_the_vault",
+        "internal_id": 16,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0xD2365A19",
+              "name": "In Bocca al Lupo"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "18_an_old_friend_returns",
+      "title": "An Old Friend Returns",
+      "description": "Escape the hideout.",
+      "points": 100,
+      "category": "Progression",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/33230/18_an_old_friend_returns.png",
+      "lockedIcon": "icons/33230/locked/18_an_old_friend_returns.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "18_an_old_friend_returns",
+        "internal_id": 17,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0xA2AD5ED6",
+              "name": "Final Present memory - escape the hideout"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "19_myth_maker",
+      "title": "Myth Maker",
+      "description": "Find the 8 statuettes in Monteriggioni.",
+      "points": 5,
+      "category": "Collectibles",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/33230/19_myth_maker.png",
+      "lockedIcon": "icons/33230/locked/19_myth_maker.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "19_myth_maker",
+        "internal_id": 18,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "inventory": {
+            "manager": "0x022134BC",
+            "offset": "0x30"
+          }
+        },
+        "save_rule": {
+          "type": "registry",
+          "minimum": 8,
+          "items": [
+            {
+              "id": "0xE0828D10",
+              "name": "Statue #1"
+            },
+            {
+              "id": "0xE0828D11",
+              "name": "Statue #2"
+            },
+            {
+              "id": "0xE0828D12",
+              "name": "Statue #3"
+            },
+            {
+              "id": "0xE0828D13",
+              "name": "Statue #4"
+            },
+            {
+              "id": "0xE0828D14",
+              "name": "Statue #5"
+            },
+            {
+              "id": "0xE0828D15",
+              "name": "Statue #6"
+            },
+            {
+              "id": "0xE0828D16",
+              "name": "Statue #7"
+            },
+            {
+              "id": "0xE0828D17",
+              "name": "Statue #8"
+            }
+          ],
+          "condition": "Count distinct item IDs in the first Collectible Registry array 3BF0D7EA."
+        }
+      }
+    },
+    {
+      "slug": "20_vitruvian_man",
+      "title": "Vitruvian Man",
+      "description": "Unlock all 20 pieces of Subject 16's video.",
+      "points": 20,
+      "category": "Collectibles",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/33230/20_vitruvian_man.png",
+      "lockedIcon": "icons/33230/locked/20_vitruvian_man.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "20_vitruvian_man",
+        "internal_id": 19,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "glyphs": {
+            "manager": "0x0222C2E0",
+            "array_offset": "0x28"
+          },
+          "aae_any": [
+            43
+          ]
+        },
+        "save_rule": {
+          "type": "glyphs",
+          "container": "A1DFDF1C",
+          "container_name": "AnimusDatabaseSavegameData",
+          "entry": "621C6A63",
+          "entry_name": "AnimusDatabaseGlyphSaveGame",
+          "solved_field": "3AE0FFDA",
+          "entity_field": "1F5F60AF",
+          "mode": "solved",
+          "minimum": 20
+        }
+      }
+    },
+    {
+      "slug": "21_street_cleaner",
+      "title": "Street Cleaner",
+      "description": "Hide 5 dead bodies in a Bale of Hay.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/33230/21_street_cleaner.png",
+      "lockedIcon": "icons/33230/locked/21_street_cleaner.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "21_street_cleaner",
+        "internal_id": 20,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            55
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "22_fly_swatter",
+      "title": "Fly Swatter",
+      "description": "Kick a Guard while using the Flying Machine.",
+      "points": 5,
+      "category": "Challenges",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/33230/22_fly_swatter.png",
+      "lockedIcon": "icons/33230/locked/22_fly_swatter.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "22_fly_swatter",
+        "internal_id": 21,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            44
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "23_messer_sandman",
+      "title": "Messer Sandman",
+      "description": "Stun 4 guards at once by throwing sand in their face.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/33230/23_messer_sandman.png",
+      "lockedIcon": "icons/33230/locked/23_messer_sandman.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "23_messer_sandman",
+        "internal_id": 22,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            46
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "24_doctor",
+      "title": "Doctor",
+      "description": "Perform an Air Assassination on a Poisoned NPC.",
+      "points": 20,
+      "category": "Challenges",
+      "order": 23,
+      "hidden": false,
+      "icon": "icons/33230/24_doctor.png",
+      "lockedIcon": "icons/33230/locked/24_doctor.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "24_doctor",
+        "internal_id": 23,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            48
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "25_no_hitter",
+      "title": "No-hitter",
+      "description": "Kill 10 enemies while remaining in conflict without being hit.",
+      "points": 20,
+      "category": "Challenges",
+      "order": 24,
+      "hidden": false,
+      "icon": "icons/33230/25_no_hitter.png",
+      "lockedIcon": "icons/33230/locked/25_no_hitter.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "25_no_hitter",
+        "internal_id": 24,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "no_hitter": {
+            "enter": 3,
+            "exit": 4,
+            "kill": 49,
+            "damage": 50,
+            "minimum": 10
+          }
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "26_kleptomaniac",
+      "title": "Kleptomaniac",
+      "description": "Pickpocket 1000 Florins.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 25,
+      "hidden": false,
+      "icon": "icons/33230/26_kleptomaniac.png",
+      "lockedIcon": "icons/33230/locked/26_kleptomaniac.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "26_kleptomaniac",
+        "internal_id": 25,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_related": [
+            53
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0x25620DB1",
+              "name": "Florins pickpocketed",
+              "completed": true,
+              "minimum": 1000
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "27_lightning_strike",
+      "title": "Lightning Strike",
+      "description": "Sprint for 100 meters.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 26,
+      "hidden": false,
+      "icon": "icons/33230/27_lightning_strike.png",
+      "lockedIcon": "icons/33230/locked/27_lightning_strike.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "27_lightning_strike",
+        "internal_id": 26,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            54
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "28_sweeper",
+      "title": "Sweeper",
+      "description": "Sweep 5 guards at once by using a Long Weapon.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 27,
+      "hidden": false,
+      "icon": "icons/33230/28_sweeper.png",
+      "lockedIcon": "icons/33230/locked/28_sweeper.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "28_sweeper",
+        "internal_id": 27,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            47
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "29_venetian_gladiator",
+      "title": "Venetian Gladiator",
+      "description": "Discover the Assassin's Tomb inside Santa Maria della Visitazione.",
+      "points": 20,
+      "category": "Side Activities",
+      "order": 28,
+      "hidden": false,
+      "icon": "icons/33230/29_venetian_gladiator.png",
+      "lockedIcon": "icons/33230/locked/29_venetian_gladiator.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "29_venetian_gladiator",
+        "internal_id": 28,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D8AC",
+              "name": "Tomb - Visitazione's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "30_i_can_see_your_house_from_here",
+      "title": "I can see your house from here!",
+      "description": "Discover the Assassin's Tomb inside the Torre Grossa.",
+      "points": 20,
+      "category": "Side Activities",
+      "order": 29,
+      "hidden": false,
+      "icon": "icons/33230/30_i_can_see_your_house_from_here.png",
+      "lockedIcon": "icons/33230/locked/30_i_can_see_your_house_from_here.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "30_i_can_see_your_house_from_here",
+        "internal_id": 29,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D89A",
+              "name": "Tomb - Torre Grossa's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "31_hallowed_be_thy_name",
+      "title": "Hallowed be thy name",
+      "description": "Discover the Assassin's Tomb inside the Basilica di San Marco.",
+      "points": 20,
+      "category": "Side Activities",
+      "order": 30,
+      "hidden": false,
+      "icon": "icons/33230/31_hallowed_be_thy_name.png",
+      "lockedIcon": "icons/33230/locked/31_hallowed_be_thy_name.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "31_hallowed_be_thy_name",
+        "internal_id": 30,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D8A6",
+              "name": "Tomb - San Marco's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "32_prison_escape",
+      "title": "Prison Escape",
+      "description": "Discover the Assassin's Tomb inside the Rocca di Ravaldino fortress.",
+      "points": 20,
+      "category": "Side Activities",
+      "order": 31,
+      "hidden": false,
+      "icon": "icons/33230/32_prison_escape.png",
+      "lockedIcon": "icons/33230/locked/32_prison_escape.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "32_prison_escape",
+        "internal_id": 31,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D8A0",
+              "name": "Tomb - Ravaldino's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "33_choir_boy",
+      "title": "Choir Boy",
+      "description": "Discover the Assassin's Tomb inside Santa Maria del Fiore (The Duomo).",
+      "points": 20,
+      "category": "Side Activities",
+      "order": 32,
+      "hidden": false,
+      "icon": "icons/33230/33_choir_boy.png",
+      "lockedIcon": "icons/33230/locked/33_choir_boy.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "33_choir_boy",
+        "internal_id": 32,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "all",
+          "missions": [
+            {
+              "id": "0x4549D894",
+              "name": "Tomb - Il Duomo's Secret"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "34_assassin_for_hire",
+      "title": "Assassin For Hire",
+      "description": "Complete your first assassination mission for Lorenzo Il Magnifico.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 33,
+      "hidden": false,
+      "icon": "icons/33230/34_assassin_for_hire.png",
+      "lockedIcon": "icons/33230/locked/34_assassin_for_hire.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "34_assassin_for_hire",
+        "internal_id": 33,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x051B0DB1",
+              "name": "Contract - Crash a Party"
+            },
+            {
+              "id": "0x051B0DB4",
+              "name": "Contract - Hunting the Hunter"
+            },
+            {
+              "id": "0x0FFD9F80",
+              "name": "Contract - Mark and Execute"
+            },
+            {
+              "id": "0x145E9035",
+              "name": "Contract - Leader of the Pack"
+            },
+            {
+              "id": "0x27E64C73",
+              "name": "Contract - Needle in a Haystack"
+            },
+            {
+              "id": "0x39F47F22",
+              "name": "Contract - Meeting Adjourned"
+            },
+            {
+              "id": "0x6DDC5159",
+              "name": "Contract - Day at the Market"
+            },
+            {
+              "id": "0x6FF6AA70",
+              "name": "Contract - Dead on Arrival"
+            },
+            {
+              "id": "0x736414AB",
+              "name": "Contract - Fallen Archers"
+            },
+            {
+              "id": "0x74270337",
+              "name": "Contract - Political Suicide"
+            },
+            {
+              "id": "0x7A902D1C",
+              "name": "Contract - Peacekeeper"
+            },
+            {
+              "id": "0x7B1C3628",
+              "name": "Contract - Reap What You Sow"
+            },
+            {
+              "id": "0x7C3E2B51",
+              "name": "Contract - Arch Enemies"
+            },
+            {
+              "id": "0x7EA2784D",
+              "name": "Contract - Flee Market"
+            },
+            {
+              "id": "0x826386FD",
+              "name": "Contract - Supply in Demand"
+            },
+            {
+              "id": "0x8A54D90F",
+              "name": "Contract - Showtime"
+            },
+            {
+              "id": "0x9B72ACBA",
+              "name": "Contract - False Legacy"
+            },
+            {
+              "id": "0x9F88CCA2",
+              "name": "Contract - Don't Get Your Hands Dirty"
+            },
+            {
+              "id": "0xA147B2DA",
+              "name": "Contract - Blade in the Crowd"
+            },
+            {
+              "id": "0xA7C5545A",
+              "name": "Contract - Honorable Thief"
+            },
+            {
+              "id": "0xB6BAA21A",
+              "name": "Contract - Wet Work"
+            },
+            {
+              "id": "0xBCDF22FB",
+              "name": "Contract - Thicker Than Water"
+            },
+            {
+              "id": "0xC294FFF2",
+              "name": "Contract - No Laughing Matter"
+            },
+            {
+              "id": "0xC6AA690F",
+              "name": "Contract - Go Towards the Light"
+            },
+            {
+              "id": "0xCA17C837",
+              "name": "Contract - Thin the Ranks"
+            },
+            {
+              "id": "0xCB8380AA",
+              "name": "Contract - Beginnings of a Conspiracy"
+            },
+            {
+              "id": "0xD37A91D9",
+              "name": "Contract - Vertical Slice"
+            },
+            {
+              "id": "0xD37A91DC",
+              "name": "Contract - No Camping"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "35_macho_man",
+      "title": "Macho Man",
+      "description": "Defend a woman's honor.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 34,
+      "hidden": false,
+      "icon": "icons/33230/35_macho_man.png",
+      "lockedIcon": "icons/33230/locked/35_macho_man.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "35_macho_man",
+        "internal_id": 34,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x3904EBF2",
+              "name": "SQ01_M06"
+            },
+            {
+              "id": "0x3D04F583",
+              "name": "CMB02"
+            },
+            {
+              "id": "0x3EEED808",
+              "name": "CMB04"
+            },
+            {
+              "id": "0x3F801804",
+              "name": "Beat-up - Jealous Suitor"
+            },
+            {
+              "id": "0x4120B4ED",
+              "name": "CMB05"
+            },
+            {
+              "id": "0xD2A03B37",
+              "name": "CMB01"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "36_steal_home",
+      "title": "Steal Home",
+      "description": "Win a race against thieves!",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 35,
+      "hidden": false,
+      "icon": "icons/33230/36_steal_home.png",
+      "lockedIcon": "icons/33230/locked/36_steal_home.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "36_steal_home",
+        "internal_id": 35,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "mission_hook": "0x005D1D00"
+        },
+        "save_rule": {
+          "type": "missions",
+          "mode": "any",
+          "missions": [
+            {
+              "id": "0x8BFA9700",
+              "name": "Race - San Gimignano Dash"
+            },
+            {
+              "id": "0x8BFA9703",
+              "name": "Race - Florentine Sprint"
+            },
+            {
+              "id": "0x8BFA9706",
+              "name": "Race - Romagna Hustle"
+            },
+            {
+              "id": "0x8BFA9709",
+              "name": "Race - Venetian Rush"
+            },
+            {
+              "id": "0x8BFA970C",
+              "name": "Race - San Marco Scuttle"
+            }
+          ],
+          "condition": "Progression row 13B2D75E: Mission A0CBDA5F matches; Progression Sync 4CB5E544 == 100."
+        }
+      }
+    },
+    {
+      "slug": "37_show_your_colors",
+      "title": "Show your Colors",
+      "description": "Wear the Auditore cape in each city.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 36,
+      "hidden": false,
+      "icon": "icons/33230/37_show_your_colors.png",
+      "lockedIcon": "icons/33230/locked/37_show_your_colors.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "37_show_your_colors",
+        "internal_id": 36,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_all": [
+            66,
+            67,
+            68,
+            69,
+            70,
+            72
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0xC962822F",
+              "name": "Wear Auditore Cape - region task 1",
+              "completed": true
+            },
+            {
+              "id": "0xC9628230",
+              "name": "Wear Auditore Cape - region task 2",
+              "completed": true
+            },
+            {
+              "id": "0xC9628232",
+              "name": "Wear Auditore Cape - region task 3",
+              "completed": true
+            },
+            {
+              "id": "0xC9628233",
+              "name": "Wear Auditore Cape - region task 4",
+              "completed": true
+            },
+            {
+              "id": "0xC9628234",
+              "name": "Wear Auditore Cape - region task 5",
+              "completed": true
+            },
+            {
+              "id": "0xC9628235",
+              "name": "Wear Auditore Cape - region task 6",
+              "completed": true
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "38_handy_man",
+      "title": "Handy Man",
+      "description": "Upgrade a building in the Stronghold.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 37,
+      "hidden": false,
+      "icon": "icons/33230/38_handy_man.png",
+      "lockedIcon": "icons/33230/locked/38_handy_man.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "38_handy_man",
+        "internal_id": 37,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            57
+          ]
+        },
+        "save_rule": {
+          "type": "villa_buildings",
+          "container": "85ABA99F",
+          "container_name": "VillaSaveData",
+          "record": "B2D6E808",
+          "name": "BuildingsLevels",
+          "encoding": "1 flag byte, little-endian u32 count, then one byte per building",
+          "baseline": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "slug": "39_i_like_the_view",
+      "title": "I like the view",
+      "description": "Synchronize 10 View Points.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 38,
+      "hidden": false,
+      "icon": "icons/33230/39_i_like_the_view.png",
+      "lockedIcon": "icons/33230/locked/39_i_like_the_view.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "39_i_like_the_view",
+        "internal_id": 38,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_related": [
+            29
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0x25620DBE",
+              "name": "View Points synchronized",
+              "completed": true,
+              "minimum": 10
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "40_high_dive",
+      "title": "High Dive",
+      "description": "Perform a Leap of Faith from the Top of Florence's Giotto's Campanile.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 39,
+      "hidden": false,
+      "icon": "icons/33230/40_high_dive.png",
+      "lockedIcon": "icons/33230/locked/40_high_dive.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "40_high_dive",
+        "internal_id": 39,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            59
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "41_mailman",
+      "title": "Mailman",
+      "description": "Intercept a Borgia Courrier.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 40,
+      "hidden": false,
+      "icon": "icons/33230/41_mailman.png",
+      "lockedIcon": "icons/33230/locked/41_mailman.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "41_mailman",
+        "internal_id": 40,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            58
+          ]
+        },
+        "save_rule": null
+      }
+    },
+    {
+      "slug": "42_tip_of_the_iceberg",
+      "title": "Tip of the Iceberg",
+      "description": "Use your Eagle Vision to scan a Glyph in the environment.",
+      "points": 10,
+      "category": "Collectibles",
+      "order": 41,
+      "hidden": false,
+      "icon": "icons/33230/42_tip_of_the_iceberg.png",
+      "lockedIcon": "icons/33230/locked/42_tip_of_the_iceberg.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "42_tip_of_the_iceberg",
+        "internal_id": 41,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "glyphs": {
+            "manager": "0x0222C2E0",
+            "array_offset": "0x28"
+          },
+          "aae_any": [
+            41
+          ]
+        },
+        "save_rule": {
+          "type": "glyphs",
+          "container": "A1DFDF1C",
+          "container_name": "AnimusDatabaseSavegameData",
+          "entry": "621C6A63",
+          "entry_name": "AnimusDatabaseGlyphSaveGame",
+          "solved_field": "3AE0FFDA",
+          "entity_field": "1F5F60AF",
+          "mode": "found_or_solved",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "slug": "43_a_piece_of_the_puzzle",
+      "title": "A Piece of the Puzzle",
+      "description": "Unlock a piece of Subject 16's video.",
+      "points": 10,
+      "category": "Collectibles",
+      "order": 42,
+      "hidden": false,
+      "icon": "icons/33230/43_a_piece_of_the_puzzle.png",
+      "lockedIcon": "icons/33230/locked/43_a_piece_of_the_puzzle.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "43_a_piece_of_the_puzzle",
+        "internal_id": 42,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "glyphs": {
+            "manager": "0x0222C2E0",
+            "array_offset": "0x28"
+          },
+          "aae_any": [
+            42
+          ]
+        },
+        "save_rule": {
+          "type": "glyphs",
+          "container": "A1DFDF1C",
+          "container_name": "AnimusDatabaseSavegameData",
+          "entry": "621C6A63",
+          "entry_name": "AnimusDatabaseGlyphSaveGame",
+          "solved_field": "3AE0FFDA",
+          "entity_field": "1F5F60AF",
+          "mode": "solved",
+          "minimum": 1
+        }
+      }
+    },
+    {
+      "slug": "44_art_connoisseur",
+      "title": "Art Connoisseur",
+      "description": "Buy a Painting from Florence and Venice.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 43,
+      "hidden": false,
+      "icon": "icons/33230/44_art_connoisseur.png",
+      "lockedIcon": "icons/33230/locked/44_art_connoisseur.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "44_art_connoisseur",
+        "internal_id": 43,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_all": [
+            61,
+            62
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0xBACDC7D8",
+              "name": "Buy Firenze Painting",
+              "completed": true
+            },
+            {
+              "id": "0xBACDC7D7",
+              "name": "Buy Venezia Painting",
+              "completed": true
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "45_podesta_of_monteriggioni",
+      "title": "Podesta of Monteriggioni",
+      "description": "Reach 80% of your stronghold's total value.",
+      "points": 30,
+      "category": "Side Activities",
+      "order": 44,
+      "hidden": false,
+      "icon": "icons/33230/45_podesta_of_monteriggioni.png",
+      "lockedIcon": "icons/33230/locked/45_podesta_of_monteriggioni.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "45_podesta_of_monteriggioni",
+        "internal_id": 44,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_any": [
+            63
+          ]
+        },
+        "save_rule": {
+          "type": "scalar",
+          "record": "28539421",
+          "name": "StrongholdValue",
+          "operator": ">=",
+          "value": 120000
+        }
+      }
+    },
+    {
+      "slug": "46_perfect_harmony",
+      "title": "Perfect Harmony",
+      "description": "Tint your clothes with those colors: Wetland Ebony and Wetland Ivory.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 45,
+      "hidden": false,
+      "icon": "icons/33230/46_perfect_harmony.png",
+      "lockedIcon": "icons/33230/locked/46_perfect_harmony.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "46_perfect_harmony",
+        "internal_id": 45,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_all": [
+            64,
+            65
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0xBACDC7E3",
+              "name": "Tint Wetland Ebony",
+              "completed": true
+            },
+            {
+              "id": "0xBACDC7E4",
+              "name": "Tint Wetland Ivory",
+              "completed": true
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "47_in_memory_of_petruccio",
+      "title": "In Memory of Petruccio",
+      "description": "Collect all the Feathers.",
+      "points": 30,
+      "category": "Collectibles",
+      "order": 46,
+      "hidden": false,
+      "icon": "icons/33230/47_in_memory_of_petruccio.png",
+      "lockedIcon": "icons/33230/locked/47_in_memory_of_petruccio.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "47_in_memory_of_petruccio",
+        "internal_id": 46,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "inventory": {
+            "manager": "0x022134BC",
+            "offset": "0x30"
+          },
+          "aae_related": [
+            87
+          ]
+        },
+        "save_rule": {
+          "type": "registry",
+          "minimum": 100,
+          "items": [
+            {
+              "id": "0x8F3EC15B",
+              "name": "Feather #1"
+            },
+            {
+              "id": "0x8F3EC15C",
+              "name": "Feather #3"
+            },
+            {
+              "id": "0x8F3EC15D",
+              "name": "Feather #2"
+            },
+            {
+              "id": "0x8F3EC15E",
+              "name": "Feather #4"
+            },
+            {
+              "id": "0x8F3EC15F",
+              "name": "Feather #5"
+            },
+            {
+              "id": "0x8F3EC160",
+              "name": "Feather #6"
+            },
+            {
+              "id": "0x8F3EC161",
+              "name": "Feather #7"
+            },
+            {
+              "id": "0x8F3EC162",
+              "name": "Feather #8"
+            },
+            {
+              "id": "0x8F3EC163",
+              "name": "Feather #9"
+            },
+            {
+              "id": "0x8F3EC164",
+              "name": "Feather #10"
+            },
+            {
+              "id": "0x8F3EC165",
+              "name": "Feather #11"
+            },
+            {
+              "id": "0x8F3EC166",
+              "name": "Feather #12"
+            },
+            {
+              "id": "0xABD79407",
+              "name": "Feather #90"
+            },
+            {
+              "id": "0xABD79411",
+              "name": "Feather #97"
+            },
+            {
+              "id": "0xABD79416",
+              "name": "Feather #99"
+            },
+            {
+              "id": "0xABD79425",
+              "name": "Feather #31"
+            },
+            {
+              "id": "0xABD7942A",
+              "name": "Feather #28"
+            },
+            {
+              "id": "0xABD7942F",
+              "name": "Feather #27"
+            },
+            {
+              "id": "0xABD79434",
+              "name": "Feather #24"
+            },
+            {
+              "id": "0xABD79439",
+              "name": "Feather #21"
+            },
+            {
+              "id": "0xABD7943E",
+              "name": "Feather #18"
+            },
+            {
+              "id": "0xABD79443",
+              "name": "Feather #94"
+            },
+            {
+              "id": "0xABD7944D",
+              "name": "Feather #34"
+            },
+            {
+              "id": "0xABD7945C",
+              "name": "Feather #33"
+            },
+            {
+              "id": "0xABD79461",
+              "name": "Feather #32"
+            },
+            {
+              "id": "0xABD79466",
+              "name": "Feather #30"
+            },
+            {
+              "id": "0xABD7946B",
+              "name": "Feather #25"
+            },
+            {
+              "id": "0xABD79470",
+              "name": "Feather #22"
+            },
+            {
+              "id": "0xABD79475",
+              "name": "Feather #20"
+            },
+            {
+              "id": "0xABD7947A",
+              "name": "Feather #16"
+            },
+            {
+              "id": "0xABD79484",
+              "name": "Feather #100"
+            },
+            {
+              "id": "0xABD7949D",
+              "name": "Feather #29"
+            },
+            {
+              "id": "0xABD794A2",
+              "name": "Feather #26"
+            },
+            {
+              "id": "0xABD794A7",
+              "name": "Feather #23"
+            },
+            {
+              "id": "0xABD794AC",
+              "name": "Feather #19"
+            },
+            {
+              "id": "0xABD794B1",
+              "name": "Feather #17"
+            },
+            {
+              "id": "0xABD794B6",
+              "name": "Feather #95"
+            },
+            {
+              "id": "0xABD794BB",
+              "name": "Feather #15"
+            },
+            {
+              "id": "0xABD794C0",
+              "name": "Feather #14"
+            },
+            {
+              "id": "0xABD794C5",
+              "name": "Feather #13"
+            },
+            {
+              "id": "0xABD794D9",
+              "name": "Feather #87"
+            },
+            {
+              "id": "0xABD794DE",
+              "name": "Feather #49"
+            },
+            {
+              "id": "0xABD794E3",
+              "name": "Feather #92"
+            },
+            {
+              "id": "0xABD794E8",
+              "name": "Feather #73"
+            },
+            {
+              "id": "0xABD794ED",
+              "name": "Feather #85"
+            },
+            {
+              "id": "0xABD794F2",
+              "name": "Feather #50"
+            },
+            {
+              "id": "0xABD794F7",
+              "name": "Feather #48"
+            },
+            {
+              "id": "0xABD794FC",
+              "name": "Feather #60"
+            },
+            {
+              "id": "0xABD79501",
+              "name": "Feather #72"
+            },
+            {
+              "id": "0xABD79506",
+              "name": "Feather #54"
+            },
+            {
+              "id": "0xABD7950B",
+              "name": "Feather #59"
+            },
+            {
+              "id": "0xABD79510",
+              "name": "Feather #55"
+            },
+            {
+              "id": "0xABD79515",
+              "name": "Feather #61"
+            },
+            {
+              "id": "0xABD7951A",
+              "name": "Feather #56"
+            },
+            {
+              "id": "0xABD7951F",
+              "name": "Feather #62"
+            },
+            {
+              "id": "0xABD79524",
+              "name": "Feather #57"
+            },
+            {
+              "id": "0xABD79529",
+              "name": "Feather #47"
+            },
+            {
+              "id": "0xABD7952E",
+              "name": "Feather #58"
+            },
+            {
+              "id": "0xABD79533",
+              "name": "Feather #81"
+            },
+            {
+              "id": "0xABD79538",
+              "name": "Feather #75"
+            },
+            {
+              "id": "0xABD7953D",
+              "name": "Feather #44"
+            },
+            {
+              "id": "0xABD79542",
+              "name": "Feather #38"
+            },
+            {
+              "id": "0xABD79547",
+              "name": "Feather #39"
+            },
+            {
+              "id": "0xABD7954C",
+              "name": "Feather #76"
+            },
+            {
+              "id": "0xABD79551",
+              "name": "Feather #37"
+            },
+            {
+              "id": "0xABD79556",
+              "name": "Feather #36"
+            },
+            {
+              "id": "0xABD7955B",
+              "name": "Feather #84"
+            },
+            {
+              "id": "0xABD79560",
+              "name": "Feather #80"
+            },
+            {
+              "id": "0xABD79565",
+              "name": "Feather #41"
+            },
+            {
+              "id": "0xABD7956A",
+              "name": "Feather #40"
+            },
+            {
+              "id": "0xABD79583",
+              "name": "Feather #96"
+            },
+            {
+              "id": "0xABD7958D",
+              "name": "Feather #98"
+            },
+            {
+              "id": "0xABD79592",
+              "name": "Feather #86"
+            },
+            {
+              "id": "0xABD79597",
+              "name": "Feather #83"
+            },
+            {
+              "id": "0xABD7959C",
+              "name": "Feather #91"
+            },
+            {
+              "id": "0xABD795A1",
+              "name": "Feather #51"
+            },
+            {
+              "id": "0xABD795A6",
+              "name": "Feather #53"
+            },
+            {
+              "id": "0xABD795AB",
+              "name": "Feather #70"
+            },
+            {
+              "id": "0xABD795B0",
+              "name": "Feather #89"
+            },
+            {
+              "id": "0xABD795B5",
+              "name": "Feather #52"
+            },
+            {
+              "id": "0xABD795BA",
+              "name": "Feather #74"
+            },
+            {
+              "id": "0xABD795BF",
+              "name": "Feather #69"
+            },
+            {
+              "id": "0xABD795C4",
+              "name": "Feather #65"
+            },
+            {
+              "id": "0xABD795CE",
+              "name": "Feather #88"
+            },
+            {
+              "id": "0xABD795D3",
+              "name": "Feather #63"
+            },
+            {
+              "id": "0xABD795D8",
+              "name": "Feather #46"
+            },
+            {
+              "id": "0xABD795DD",
+              "name": "Feather #82"
+            },
+            {
+              "id": "0xABD795E2",
+              "name": "Feather #64"
+            },
+            {
+              "id": "0xABD795E7",
+              "name": "Feather #68"
+            },
+            {
+              "id": "0xABD795EC",
+              "name": "Feather #45"
+            },
+            {
+              "id": "0xABD795F1",
+              "name": "Feather #66"
+            },
+            {
+              "id": "0xABD795F6",
+              "name": "Feather #43"
+            },
+            {
+              "id": "0xABD795FB",
+              "name": "Feather #71"
+            },
+            {
+              "id": "0xABD79600",
+              "name": "Feather #42"
+            },
+            {
+              "id": "0xABD79605",
+              "name": "Feather #67"
+            },
+            {
+              "id": "0xABD7960A",
+              "name": "Feather #78"
+            },
+            {
+              "id": "0xABD7960F",
+              "name": "Feather #77"
+            },
+            {
+              "id": "0xABD79614",
+              "name": "Feather #35"
+            },
+            {
+              "id": "0xABD79619",
+              "name": "Feather #79"
+            },
+            {
+              "id": "0xABD7961E",
+              "name": "Feather #93"
+            }
+          ],
+          "condition": "Count distinct item IDs in the first Collectible Registry array 3BF0D7EA."
+        }
+      }
+    },
+    {
+      "slug": "48_red_light_addict",
+      "title": "Red Light Addict",
+      "description": "Spend 5,000 florins on Courtesans.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 47,
+      "hidden": false,
+      "icon": "icons/33230/48_red_light_addict.png",
+      "lockedIcon": "icons/33230/locked/48_red_light_addict.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "48_red_light_addict",
+        "internal_id": 47,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_related": [
+            52
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0x25620DC7",
+              "name": "Florins spent on courtesans",
+              "completed": true,
+              "minimum": 5000
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "49_man_of_the_people",
+      "title": "Man of the People",
+      "description": "Toss more than 300 florins on the ground.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 48,
+      "hidden": false,
+      "icon": "icons/33230/49_man_of_the_people.png",
+      "lockedIcon": "icons/33230/locked/49_man_of_the_people.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "49_man_of_the_people",
+        "internal_id": 48,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "aae_related": [
+            51
+          ]
+        },
+        "save_rule": {
+          "type": "accomplishments",
+          "mode": "all",
+          "tasks": [
+            {
+              "id": "0x25620DC8",
+              "name": "Florins tossed",
+              "completed": true,
+              "minimum": 300
+            }
+          ],
+          "container": "96CE1357",
+          "container_name": "AccomplishmentManagerData",
+          "entries": "3993FDAE",
+          "object_id_field": "416F6A5B",
+          "completed_field": "CDDE09B8",
+          "count_field": "E3A9BFCE",
+          "inactive_field": "B66CA572"
+        }
+      }
+    },
+    {
+      "slug": "50_victory_lies_in_preparation",
+      "title": "Victory lies in preparation",
+      "description": "Get all Hidden Blades, Item Pouches and Armor upgrades for Ezio.",
+      "points": 10,
+      "category": "Side Activities",
+      "order": 49,
+      "hidden": false,
+      "icon": "icons/33230/50_victory_lies_in_preparation.png",
+      "lockedIcon": "icons/33230/locked/50_victory_lies_in_preparation.png",
+      "trigger_rule": {
+        "type": "ac2_33230",
+        "achievement": "50_victory_lies_in_preparation",
+        "internal_id": 49,
+        "read_only": true,
+        "live": {
+          "process": "AssassinsCreedIIGame.exe",
+          "module": "AssassinsCreedIIGame.exe",
+          "telemetry": "ac2_33230_events.jsonl",
+          "hooks": [
+            "0x008FF570",
+            "0x00AE2E70",
+            "0x00AE2EA0"
+          ],
+          "inventory": {
+            "manager": "0x022134BC",
+            "offset": "0x30"
+          },
+          "aae_any": [
+            56
+          ]
+        },
+        "save_rule": {
+          "type": "registry",
+          "minimum": 9,
+          "items": [
+            {
+              "id": "0x2E09583C",
+              "name": "Armor - Gauntlets IV"
+            },
+            {
+              "id": "0x2E095802",
+              "name": "Armor - Chest IV"
+            },
+            {
+              "id": "0x2E095826",
+              "name": "Armor - Pauldrons IV"
+            },
+            {
+              "id": "0xB2186F1D",
+              "name": "Armor - Greaves IV"
+            },
+            {
+              "id": "0x55308E81",
+              "name": "Pouch - Knife Belt III"
+            },
+            {
+              "id": "0x55308EA6",
+              "name": "Pouch - Medicine Pouch III"
+            },
+            {
+              "id": "0x61D961DE",
+              "name": "Pouch - Poison Vial III"
+            },
+            {
+              "id": "0x6621BE50",
+              "name": "PoisonBladeEnabler"
+            },
+            {
+              "id": "0x6621BE58",
+              "name": "GunEnabler"
+            }
+          ],
+          "condition": "Count distinct item IDs in the first Collectible Registry array 3BF0D7EA."
+        }
+      }
+    }
+  ]
+}

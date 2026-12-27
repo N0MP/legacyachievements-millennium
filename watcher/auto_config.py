@@ -190,6 +190,12 @@ def initialize(primary: Path, fallback: Path, defaults: dict, explicit: Path | N
         if not any(str(g) == "19900" for g in result["games"]):
             result["games"].append(19900)
         result["farcry2_19900_added"] = True
+    if (saved and isinstance(result.get("games"), list) and result["games"]
+            and 33230 in (defaults.get("games") or [])
+            and not result.get("ac2_33230_added")):
+        if not any(str(g) == "33230" for g in result["games"]):
+            result["games"].append(33230)
+        result["ac2_33230_added"] = True
 
     if result != saved or not target.exists():
         try:
