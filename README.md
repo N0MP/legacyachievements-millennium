@@ -26,6 +26,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Hitman: Blood Money | 24 | 1,000 |
 | Hitman 2: Silent Assassin | 25 | 1,000 |
 | Hitman: Contracts | 25 | 1,000 |
+| Fallout 3 | 72 | 1,000 |
 
 ## Install
 
