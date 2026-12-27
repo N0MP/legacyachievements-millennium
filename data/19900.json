@@ -1,0 +1,1102 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 19900,
+  "game": "Far Cry 2",
+  "description": "A mercenary fights through a war-torn African country while trying to survive malaria and track down the arms dealer known as the Jackal.",
+  "note": "33 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "stickin-it-to-the-man",
+      "title": "Stickin' it to the man",
+      "description": "Kill a Faction Captain in Leboa-Sako - the Northern Territory",
+      "points": 16,
+      "category": "Progression",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/19900/stickin-it-to-the-man.png",
+      "lockedIcon": "icons/19900/locked/stickin-it-to-the-man.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "stickin-it-to-the-man",
+        "internal_id": 0,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "killcaptain"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A1SM02].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "wages-of-conflict",
+      "title": "Wages of Conflict",
+      "description": "Aquire all conflict diamonds in the game available through payment or exploration",
+      "points": 16,
+      "category": "Challenge",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/19900/wages-of-conflict.png",
+      "lockedIcon": "icons/19900/locked/wages-of-conflict.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "wages-of-conflict",
+        "internal_id": 1,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            3
+          ]
+        },
+        "save_rule": {
+          "condition": "PlayerStats[CRC32(diamond_found) = 0x93B064A8] >= 1000",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "making-friends",
+      "title": "Making friends",
+      "description": "Save a Buddy from captivity",
+      "points": 16,
+      "category": "Challenge",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/19900/making-friends.png",
+      "lockedIcon": "icons/19900/locked/making-friends.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "making-friends",
+        "internal_id": 2,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7,
+            9
+          ],
+          "script_events": [
+            "buddyunlocked"
+          ]
+        },
+        "save_rule": {
+          "condition": "Any MissionManagement.BuddyMission[A1BU01..A1BU04, A2BU06, A2BU07].Completed == 1, or StoryMission[A2SM07].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "the-best-laid-plans",
+      "title": "The best laid plans",
+      "description": "Work with a Buddy to subvert a mission offered by a faction",
+      "points": 16,
+      "category": "Challenge",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/19900/the-best-laid-plans.png",
+      "lockedIcon": "icons/19900/locked/the-best-laid-plans.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "the-best-laid-plans",
+        "internal_id": 3,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "Any LibraryMission[A1LM01..A1LM06, A2LM07..A2LM12] has Completed == 1 and Subverted == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "wanderer",
+      "title": "Wanderer",
+      "description": "Find all the Safe Houses in Leboa-Sako - the Northern Territory",
+      "points": 16,
+      "category": "Challenge",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/19900/wanderer.png",
+      "lockedIcon": "icons/19900/locked/wanderer.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "wanderer",
+        "internal_id": 4,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            11
+          ]
+        },
+        "save_rule": {
+          "condition": "PersistenceDB[World=CRC32(world1)]: count of CSafeHouseComponent with bLocked == 0 >= 37",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "orienteer",
+      "title": "Orienteer",
+      "description": "Find all the Safe Houses in Bowa-Seko - the Southern Territory",
+      "points": 16,
+      "category": "Challenge",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/19900/orienteer.png",
+      "lockedIcon": "icons/19900/locked/orienteer.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "orienteer",
+        "internal_id": 5,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            11
+          ]
+        },
+        "save_rule": {
+          "condition": "PersistenceDB[World=CRC32(world2)]: count of CSafeHouseComponent with bLocked == 0 >= 27",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "investigative-reporter",
+      "title": "Investigative Reporter",
+      "description": "Turn over the first set of the Jackal's audio logs to the Journalist",
+      "points": 16,
+      "category": "Challenge",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/19900/investigative-reporter.png",
+      "lockedIcon": "icons/19900/locked/investigative-reporter.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "investigative-reporter",
+        "internal_id": 6,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4
+          ],
+          "script_events": [
+            "jackalaudio",
+            "jackalaudio_first",
+            "jackalaudio_1"
+          ]
+        },
+        "save_rule": {
+          "condition": "Saved Domino variable Number_of_tape_groups_found >= 1",
+          "status": "partial_save"
+        }
+      }
+    },
+    {
+      "slug": "messenger",
+      "title": "Messenger",
+      "description": "Complete all the available Underground side-quests in both the North and the South",
+      "points": 16,
+      "category": "Challenge",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/19900/messenger.png",
+      "lockedIcon": "icons/19900/locked/messenger.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "messenger",
+        "internal_id": 7,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "undergroundlocation_all"
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "MissionManagement.CompletedGrinMissions >= 8",
+          "status": "partial_save"
+        }
+      }
+    },
+    {
+      "slug": "supply",
+      "title": "Supply...",
+      "description": "Unlock new weapons by hitting a Convoy",
+      "points": 16,
+      "category": "Challenge",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/19900/supply.png",
+      "lockedIcon": "icons/19900/locked/supply.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "supply",
+        "internal_id": 8,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "MissionManagement.SideMissions.CompletedConvoyMissions >= 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "on-the-run",
+      "title": "On the run",
+      "description": "Escape the Town",
+      "points": 16,
+      "category": "Progression",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/19900/on-the-run.png",
+      "lockedIcon": "icons/19900/locked/on-the-run.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "on-the-run",
+        "internal_id": 9,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "escapetown"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A1SM01].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "down-but-not-out",
+      "title": "Down but not out",
+      "description": "Escape to Bowa-Seko - the Southern Territory",
+      "points": 16,
+      "category": "Progression",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/19900/down-but-not-out.png",
+      "lockedIcon": "icons/19900/locked/down-but-not-out.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "down-but-not-out",
+        "internal_id": 10,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            2
+          ]
+        },
+        "save_rule": {
+          "condition": "Save header world == world2",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "weapon-specialist",
+      "title": "Weapon Specialist",
+      "description": "Purchase the manuals and acquire the bandolier for one weapon",
+      "points": 16,
+      "category": "Challenge",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/19900/weapon-specialist.png",
+      "lockedIcon": "icons/19900/locked/weapon-specialist.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "weapon-specialist",
+        "internal_id": 11,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            8,
+            10
+          ]
+        },
+        "save_rule": {
+          "condition": "For at least one of 27 upgradable weapons, inventory contains its operation manual, repair manual, and matching bandolier",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "bagman",
+      "title": "Bagman",
+      "description": "Deliver stamped travel documents to the Underground in exchange for medicine",
+      "points": 16,
+      "category": "Challenge",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/19900/bagman.png",
+      "lockedIcon": "icons/19900/locked/bagman.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "bagman",
+        "internal_id": 12,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "MissionManagement.CompletedGrinMissions >= 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "lineman",
+      "title": "Lineman",
+      "description": "Complete a Mission intercepted from a cellular tower signal",
+      "points": 30,
+      "category": "Challenge",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/19900/lineman.png",
+      "lockedIcon": "icons/19900/locked/lineman.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "lineman",
+        "internal_id": 13,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "assassination"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.SideMissions.CompletedAssassinationMissions >= 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "dawa-ya-moto-ni-moto",
+      "title": "Dawa ya moto ni moto",
+      "description": "Break the ceasefire and reignite the conflict",
+      "points": 30,
+      "category": "Progression",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/19900/dawa-ya-moto-ni-moto.png",
+      "lockedIcon": "icons/19900/locked/dawa-ya-moto-ni-moto.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "dawa-ya-moto-ni-moto",
+        "internal_id": 14,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "breakceasefire"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A2SM06].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "lent-a-hand",
+      "title": "Lent a hand",
+      "description": "Complete a Buddy side quest",
+      "points": 30,
+      "category": "Challenge",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/19900/lent-a-hand.png",
+      "lockedIcon": "icons/19900/locked/lent-a-hand.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "lent-a-hand",
+        "internal_id": 15,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "buddysidequest"
+          ]
+        },
+        "save_rule": {
+          "condition": "Any MissionManagement.SideMissions.BSQMissions[BSQ01..BSQ26].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "out-of-the-frying-pan",
+      "title": "Out of the frying pan...",
+      "description": "Get rescued by a Buddy",
+      "points": 30,
+      "category": "Challenge",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/19900/out-of-the-frying-pan.png",
+      "lockedIcon": "icons/19900/locked/out-of-the-frying-pan.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "out-of-the-frying-pan",
+        "internal_id": 16,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            5
+          ]
+        },
+        "save_rule": {
+          "condition": "PlayerStats[CRC32(buddy_rescue) = 0xC47B9B96] >= 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "dr-livingston-i-presume",
+      "title": "Dr Livingston, I presume",
+      "description": "Enter every 1 square kilometer map region of the world",
+      "points": 30,
+      "category": "Challenge",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/19900/dr-livingston-i-presume.png",
+      "lockedIcon": "icons/19900/locked/dr-livingston-i-presume.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "dr-livingston-i-presume",
+        "internal_id": 17,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            2
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "player_list": "0x11645578",
+          "chain": [
+            4,
+            0,
+            4,
+            16,
+            8
+          ],
+          "regions": [
+            "w1_b_2",
+            "w1_b_3",
+            "w1_b_4",
+            "w1_c_2",
+            "w1_c_3",
+            "w1_c_4",
+            "w1_d_2",
+            "w1_d_3",
+            "w1_d_4",
+            "w2_b_2",
+            "w2_b_3",
+            "w2_b_4",
+            "w2_c_2",
+            "w2_c_3",
+            "w2_c_4",
+            "w2_d_2",
+            "w2_d_3",
+            "w2_d_4"
+          ],
+          "required": 18
+        }
+      }
+    },
+    {
+      "slug": "pulitzer-material",
+      "title": "Pulitzer material",
+      "description": "Turn over all of the Jackal's audio logs to the Journalist",
+      "points": 30,
+      "category": "Challenge",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/19900/pulitzer-material.png",
+      "lockedIcon": "icons/19900/locked/pulitzer-material.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "pulitzer-material",
+        "internal_id": 18,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4
+          ],
+          "script_events": [
+            "jackalaudio_all"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "weapons-expert",
+      "title": "Weapons Expert",
+      "description": "Purchase the manuals and acquire the bandoliers for every weapon",
+      "points": 30,
+      "category": "Challenge",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/19900/weapons-expert.png",
+      "lockedIcon": "icons/19900/locked/weapons-expert.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "weapons-expert",
+        "internal_id": 19,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            8,
+            10
+          ]
+        },
+        "save_rule": {
+          "condition": "All 27 upgradable weapons have both manuals and their matching bandolier",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "playing-both-sides",
+      "title": "Playing both sides...",
+      "description": "Switch sides in Leboa-Sako - the Northern Territory",
+      "points": 30,
+      "category": "Challenge",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/19900/playing-both-sides.png",
+      "lockedIcon": "icons/19900/locked/playing-both-sides.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "playing-both-sides",
+        "internal_id": 20,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "Completed LibraryMission records A1LM01..A1LM06 include both Faction Blue and Faction Red",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "against-the-middle",
+      "title": "...against the middle",
+      "description": "Switch sides in Bowa-Seko - the Southern Territory",
+      "points": 30,
+      "category": "Challenge",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/19900/against-the-middle.png",
+      "lockedIcon": "icons/19900/locked/against-the-middle.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "against-the-middle",
+        "internal_id": 21,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "Completed LibraryMission records A2LM07..A2LM12 include both Faction Blue and Faction Red",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "and-demand",
+      "title": "...and demand.",
+      "description": "Unlock all weapons by hitting every Convoy",
+      "points": 30,
+      "category": "Challenge",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/19900/and-demand.png",
+      "lockedIcon": "icons/19900/locked/and-demand.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "and-demand",
+        "internal_id": 22,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "MissionManagement.SideMissions.CompletedConvoyMissions >= 8",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "prison-escape",
+      "title": "Prison escape",
+      "description": "Escape torture at the old slave outpost",
+      "points": 30,
+      "category": "Progression",
+      "order": 23,
+      "hidden": false,
+      "icon": "icons/19900/prison-escape.png",
+      "lockedIcon": "icons/19900/locked/prison-escape.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "prison-escape",
+        "internal_id": 23,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "escapetorture"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A2SM09].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "last-man-standing",
+      "title": "Last man standing",
+      "description": "Wipe out the senior leadership of both Factions and determine who will be the new Warlords",
+      "points": 46,
+      "category": "Progression",
+      "order": 24,
+      "hidden": false,
+      "icon": "icons/19900/last-man-standing.png",
+      "lockedIcon": "icons/19900/locked/last-man-standing.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "last-man-standing",
+        "internal_id": 24,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "killleader"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A3SM13].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "into-the-fire",
+      "title": "...into the fire.",
+      "description": "Save a Buddy from a mortal wound",
+      "points": 46,
+      "category": "Challenge",
+      "order": 25,
+      "hidden": false,
+      "icon": "icons/19900/into-the-fire.png",
+      "lockedIcon": "icons/19900/locked/into-the-fire.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "into-the-fire",
+        "internal_id": 25,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            6
+          ]
+        }
+      }
+    },
+    {
+      "slug": "the-third-faction",
+      "title": "The third faction",
+      "description": "Rescue all the Buddies from their respective predicaments",
+      "points": 46,
+      "category": "Challenge",
+      "order": 26,
+      "hidden": false,
+      "icon": "icons/19900/the-third-faction.png",
+      "lockedIcon": "icons/19900/locked/the-third-faction.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "the-third-faction",
+        "internal_id": 26,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            0,
+            7,
+            9
+          ]
+        },
+        "save_rule": {
+          "condition": "All 11 non-player buddies Unlocked == 1 and all 7 captive rescues completed (>=3 of A1BU01..A1BU04, A1BU08, A2SM07, A2BU06, A2BU07)",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "ruthless",
+      "title": "Ruthless",
+      "description": "Subvert all the main faction missions in Leboa-Sako - the Northern Territory",
+      "points": 46,
+      "category": "Challenge",
+      "order": 27,
+      "hidden": false,
+      "icon": "icons/19900/ruthless.png",
+      "lockedIcon": "icons/19900/locked/ruthless.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "ruthless",
+        "internal_id": 27,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "All LibraryMission records A1LM01..A1LM06 have Completed == 1 and Subverted == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "cold-blooded",
+      "title": "Cold Blooded",
+      "description": "Subvert all the main faction missions in Bowa-Seko - the Southern Territory",
+      "points": 46,
+      "category": "Challenge",
+      "order": 28,
+      "hidden": false,
+      "icon": "icons/19900/cold-blooded.png",
+      "lockedIcon": "icons/19900/locked/cold-blooded.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "cold-blooded",
+        "internal_id": 28,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            7
+          ]
+        },
+        "memory": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "services": "0x11644D74",
+          "mission_manager_vtable": "0x10E9F6A0"
+        },
+        "save_rule": {
+          "condition": "All LibraryMission records A2LM07..A2LM12 have Completed == 1 and Subverted == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "utility-man",
+      "title": "Utility Man",
+      "description": "Complete all Missions intercepted from cellular tower signals",
+      "points": 46,
+      "category": "Challenge",
+      "order": 29,
+      "hidden": false,
+      "icon": "icons/19900/utility-man.png",
+      "lockedIcon": "icons/19900/locked/utility-man.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "utility-man",
+        "internal_id": 29,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "assassination_all"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.SideMissions.CompletedAssassinationMissions >= 12",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "good-night-sweet-prince",
+      "title": "Good night sweet prince",
+      "description": "Comfort a Buddy and ease his passing",
+      "points": 62,
+      "category": "Challenge",
+      "order": 30,
+      "hidden": false,
+      "icon": "icons/19900/good-night-sweet-prince.png",
+      "lockedIcon": "icons/19900/locked/good-night-sweet-prince.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "good-night-sweet-prince",
+        "internal_id": 30,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            1
+          ]
+        },
+        "save_rule": {
+          "condition": "Any BuddyManagement.Buddies.Buddy.LifeState == MercyKilled",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "heart-of-darkness",
+      "title": "Heart of Darkness",
+      "description": "Enter the Heart of Darkness",
+      "points": 62,
+      "category": "Progression",
+      "order": 31,
+      "hidden": false,
+      "icon": "icons/19900/heart-of-darkness.png",
+      "lockedIcon": "icons/19900/locked/heart-of-darkness.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "heart-of-darkness",
+        "internal_id": 31,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "heartofdarkness"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A3SM14].Completed == 1",
+          "status": "verified_save"
+        }
+      }
+    },
+    {
+      "slug": "the-horror-the-horror",
+      "title": "The horror... the horror...",
+      "description": "Resolve your conflict with the Jackal to facilitate the exodus",
+      "points": 62,
+      "category": "Progression",
+      "order": 32,
+      "hidden": false,
+      "icon": "icons/19900/the-horror-the-horror.png",
+      "lockedIcon": "icons/19900/locked/the-horror-the-horror.png",
+      "trigger_rule": {
+        "type": "farcry2_19900",
+        "achievement": "the-horror-the-horror",
+        "internal_id": 32,
+        "read_only": true,
+        "live": {
+          "process": "FarCry2.exe",
+          "module": "Dunia.dll",
+          "telemetry": "farcry2_19900_events.jsonl",
+          "event_ids": [
+            4,
+            7
+          ],
+          "script_events": [
+            "resolveconflict"
+          ]
+        },
+        "save_rule": {
+          "condition": "MissionManagement.StoryMission[A3SM15].Completed == 1",
+          "status": "partial_save"
+        }
+      }
+    }
+  ]
+}

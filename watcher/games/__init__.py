@@ -32,6 +32,7 @@ from .farcry_13520 import FarCryAdapter
 from .codwaw_10090 import CoDWaWAdapter
 from .geowars_8400 import GeometryWarsAdapter
 from .saboteur_24880 import SaboteurAdapter
+from .farcry2_19900 import FarCry2Adapter
 from .morrowind_22320 import MorrowindAdapter
 from .tcs_32440 import LegoStarWarsTCSAdapter
 
@@ -64,9 +65,10 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     10090: CoDWaWAdapter,
     8400: GeometryWarsAdapter,
     24880: SaboteurAdapter,
+    19900: FarCry2Adapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
