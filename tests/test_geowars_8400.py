@@ -462,13 +462,13 @@ class GeometryWarsTests(unittest.TestCase):
         self.assertIs(games.find_adapter_for_process("GeometryWars.exe", {8400: self.adapter}), self.adapter)
         lua = (PLUGIN / "backend/main.lua").read_text()
         self.assertRegex(lua, r"local SUPPORTED_DEFAULT = \{[^}]*\b8400\b")
-        self.assertIn('local PLUGIN_VERSION = "0.32.0"', lua)
+        self.assertIn('local PLUGIN_VERSION = "0.32.1"', lua)
         self.assertIn("appid == 8400", lua)
         for name in ("plugin.json", "package.json"):
-            self.assertEqual(json.loads((PLUGIN / name).read_text())["version"], "0.32.0")
+            self.assertEqual(json.loads((PLUGIN / name).read_text())["version"], "0.32.1")
         self.assertIn(8400, json.loads((PLUGIN / "watcher/config.example.json").read_text())["games"])
         import legacyachievements_watcher as w
-        self.assertEqual(w.WATCHER_VERSION, "0.32.0")
+        self.assertEqual(w.WATCHER_VERSION, "0.32.1")
         self.assertIn(8400, w.DEFAULT_MULTI_CONFIG["games"])
 
     def test_existing_config_migration(self):

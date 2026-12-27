@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.32.0"
+local PLUGIN_VERSION = "0.32.1"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -414,11 +414,12 @@ local function local_icon_rel(ref, slug, locked)
     local remote = nil
     if ref:match("^https://") then remote = ref end
     local path = ref:gsub("[?#].*$", "")
-    local file = path:match("/icons/%d+/locked/([^/]+)$")
+    -- Bundled catalogs store "icons/<appid>/locked/<slug>.png" without a leading slash.
+    local file = path:match("^/?icons/%d+/locked/([^/]+)$") or path:match("/icons/%d+/locked/([^/]+)$")
     if file and not file:find("%.%.") and file:match("^[%w%-%_%.]+$") then
         return "locked/" .. file, remote
     end
-    file = path:match("/icons/%d+/([^/]+)$")
+    file = path:match("^/?icons/%d+/([^/]+)$") or path:match("/icons/%d+/([^/]+)$")
     if file and file ~= "locked" and not file:find("%.%.") and file:match("^[%w%-%_%.]+$") then
         if locked and not path:find("/locked/", 1, true) then
             return "locked/" .. file, remote
@@ -437,6 +438,27 @@ local function local_icon_rel(ref, slug, locked)
         return safe, remote
     end
     return fallback, remote
+end
+
+
+local icon_name_cache = {}
+
+local function public_icon_url(appid, name, slug, locked, remote)
+    if type(remote) == "string" and remote:match("^https://legacyachievements%.vercel%.app/") then
+        return remote
+    end
+    local rel
+    if type(name) == "string" and name ~= "" and not name:match("^data:image/") and not name:match("^https://") then
+        rel = name
+    elseif type(slug) == "string" and slug ~= "" then
+        rel = locked and ("locked/" .. slug .. ".png") or (slug .. ".png")
+    end
+    if not rel then
+        if type(remote) == "string" and remote:match("^https://") then return remote end
+        return ""
+    end
+    rel = rel:gsub("^/+", "")
+    return DEFAULT_SITE_URL .. "/icons/" .. tostring(appid) .. "/" .. rel
 end
 
 local function normalize(doc, appid, live)
@@ -471,7 +493,7 @@ local function normalize(doc, appid, live)
         local order = as_number(entry.order or entry.displayOrder) or idx
         local icon_name, icon_remote = local_icon_rel(entry.icon or entry.iconUrl or entry.icon_url, slug, false)
         local locked_name, locked_remote = local_icon_rel(
-            entry.icon_locked or entry.iconLocked or entry.lockedIconUrl or entry.iconLockedUrl, slug, true)
+            entry.icon_locked or entry.iconLocked or entry.lockedIcon or entry.lockedIconUrl or entry.iconLockedUrl, slug, true)
 
         items[#items + 1] = {
             slug = slug,
@@ -513,14 +535,14 @@ local function normalize(doc, appid, live)
         -- Local PNG (bundled or downloaded by the watcher) always wins. A remote https
         -- URL is only a last resort, because a protected preview deployment answers it
         -- with an HTML login page and Steam then shows a blank tile.
-        local icon, locked
-        if live then
-            icon = icon_data_url(appid, a.icon_name, a.slug, false) or a.icon_remote
-            locked = icon_data_url(appid, a.locked_name, a.slug, true) or a.locked_remote or icon
-        else
-            icon = icon_data_url(appid, a.icon_name) or a.icon_remote
-            locked = icon_data_url(appid, a.locked_name) or a.locked_remote or icon
-        end
+        -- Do not embed icon bytes here. Millennium rejects a Lua backend return
+        -- larger than 8 MB, and Morrowind's 50 icon pairs encode to about 14.5 MB.
+        -- The frontend then never stores the catalog (hasData stays false).
+        -- Public site URLs keep this response small; local PNGs are delivered
+        -- separately by get_achievement_icons in small batches.
+        local icon = public_icon_url(appid, a.icon_name, a.slug, false, a.icon_remote)
+        local locked = public_icon_url(appid, a.locked_name, a.slug, true, a.locked_remote)
+        if locked == "" then locked = icon end
         out[i] = {
             slug = a.slug,
             title = a.title,
@@ -534,6 +556,10 @@ local function normalize(doc, appid, live)
             global_pct = a.global_pct,
             icon = icon or "",
             icon_locked = locked or "",
+            icon_file = a.icon_name,
+            locked_file = a.locked_name,
+            icon_remote = a.icon_remote,
+            locked_remote = a.locked_remote,
         }
     end
     return out, unlocked_count
@@ -1516,6 +1542,20 @@ function get_library_achievements(appid_arg)
         }, "|")
     end
 
+    local cached_names = {}
+    for _, a in ipairs(list) do
+        cached_names[a.slug] = {
+            icon_file = a.icon_file,
+            locked_file = a.locked_file,
+            live = source == "live",
+        }
+        a.icon_file = nil
+        a.locked_file = nil
+        a.icon_remote = nil
+        a.locked_remote = nil
+    end
+    icon_name_cache[appid] = cached_names
+
     return encode_json({
         ok = true,
         appid = appid,
@@ -1527,6 +1567,66 @@ function get_library_achievements(appid_arg)
         total = #list,
         revision = table.concat(marker, ","),
         warnings = warnings,
+    })
+end
+
+
+-- Local icon bytes, split so each reply stays well under Millennium's 8 MB return limit.
+local ICON_BATCH_BUDGET = 3 * 1024 * 1024
+
+--- appid, start (1-based) -> JSON string:
+--- { ok, appid, start, next_start, done, icons = [{ slug, icon, icon_locked }] }
+function get_achievement_icons(arg)
+    local appid = parse_appid(arg)
+    if not appid then
+        return encode_json({ ok = false, error = "missing appid" })
+    end
+    if not is_supported(appid) then
+        return encode_json({ ok = false, appid = appid, error = "unsupported appid" })
+    end
+    local start = 1
+    if type(arg) == "table" then
+        start = math.floor(tonumber(arg.start or arg.cursor) or 1)
+    end
+    if start < 1 then start = 1 end
+
+    if not icon_name_cache[appid] then
+        get_library_achievements({ appid = appid })
+    end
+    local loaded = get_library_achievements({ appid = appid })
+    local catalog = decode_json(loaded)
+    if type(catalog) ~= "table" or not catalog.ok or type(catalog.achievements) ~= "table" then
+        return encode_json({ ok = false, appid = appid, error = (type(catalog) == "table" and catalog.error) or "no achievement data" })
+    end
+    local names = icon_name_cache[appid] or {}
+
+    local icons = {}
+    local used = 0
+    local i = start
+    local total = #catalog.achievements
+    while i <= total do
+        local a = catalog.achievements[i]
+        local meta = names[a.slug] or {}
+        local live_slug = meta.live and a.slug or nil
+        local icon = icon_data_url(appid, meta.icon_file or (a.slug .. ".png"), live_slug, false)
+        local locked = icon_data_url(appid, meta.locked_file or ("locked/" .. a.slug .. ".png"), live_slug, true)
+        if type(icon) ~= "string" or not icon:match("^data:image/") then icon = "" end
+        if type(locked) ~= "string" or not locked:match("^data:image/") then locked = "" end
+        local cost = #icon + #locked
+        if #icons > 0 and used + cost > ICON_BATCH_BUDGET then
+            break
+        end
+        icons[#icons + 1] = { slug = a.slug, icon = icon, icon_locked = locked }
+        used = used + cost
+        i = i + 1
+    end
+    return encode_json({
+        ok = true,
+        appid = appid,
+        start = start,
+        next_start = i,
+        done = i > total,
+        icons = icons,
     })
 end
 

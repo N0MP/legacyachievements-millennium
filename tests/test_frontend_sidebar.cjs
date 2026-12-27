@@ -263,7 +263,8 @@ function browserTests() {
         await plugin.tick();
         eq(id(card()?.parentElement), "sidebar", style);
         eq(document.getElementById("sidebar").firstElementChild, card(), style);
-        eq(document.querySelectorAll("[data-la-settings-btn]").length, 0, style);
+        eq(old.querySelectorAll("[data-la-settings-btn]").length, 0, style);
+        eq(card()?.querySelectorAll("[data-la-settings-btn], [data-la-open-settings]").length, 1, style);
       }
       for (const attr of ["hidden", "aria-hidden"]) {
         plugin.reset();

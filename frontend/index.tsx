@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.32.0";
+const VERSION = "0.32.1";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -22,6 +22,7 @@ const error = (...a: unknown[]) => console.error(TAG, ...a);
 
 const callListSupported = callable<[], string>("list_supported_appids");
 const callGetLibrary = callable<[{ appid: number }], string>("get_library_achievements");
+const callGetIcons = callable<[{ appid: number; start: number }], string>("get_achievement_icons");
 const callDiagnostics = callable<[], string>("legacy_diagnostics");
 const callRecordFrontendDiag = callable<[{ payload: string }], string>("record_frontend_diag");
 const callGetSettings = callable<[], string>("get_settings");
@@ -130,6 +131,7 @@ async function refreshData(appid: number, quiet = false): Promise<boolean> {
         const changed = revisions.get(appid) !== rev;
         data.set(appid, res);
         revisions.set(appid, rev);
+        const iconsChanged = await hydrateLocalIcons(appid, rev);
         if (changed) {
             log(
                 "loaded",
@@ -144,10 +146,70 @@ async function refreshData(appid: number, quiet = false): Promise<boolean> {
                 list.filter((a) => a.unlocked).map((a) => a.slug).join(", "),
             );
         }
-        return changed;
+        return changed || iconsChanged;
     } catch (e) {
         warn("backend call failed for", appid, e);
         return false;
+    }
+}
+
+
+interface IconBatch {
+    ok: boolean;
+    icons?: { slug: string; icon?: string; icon_locked?: string }[];
+    next_start?: number;
+    done?: boolean;
+    error?: string;
+}
+
+const localIcons = new Map<number, Map<string, { icon: string; icon_locked: string }>>();
+const hydratedRevision = new Map<number, string>();
+
+function applyLocalIcons(appid: number): boolean {
+    const d = data.get(appid);
+    const cached = localIcons.get(appid);
+    if (!d || !cached) return false;
+    let changed = false;
+    for (const a of d.achievements) {
+        const ic = cached.get(a.slug);
+        if (!ic) continue;
+        if (ic.icon && a.icon !== ic.icon) {
+            a.icon = ic.icon;
+            changed = true;
+        }
+        if (ic.icon_locked && a.icon_locked !== ic.icon_locked) {
+            a.icon_locked = ic.icon_locked;
+            changed = true;
+        }
+    }
+    return changed;
+}
+
+async function hydrateLocalIcons(appid: number, rev: string): Promise<boolean> {
+    if (hydratedRevision.get(appid) === rev && localIcons.has(appid)) {
+        return applyLocalIcons(appid);
+    }
+    try {
+        const collected = new Map<string, { icon: string; icon_locked: string }>();
+        let start = 1;
+        for (let guard = 0; guard < 40; guard++) {
+            const batch = await parseBackend<IconBatch>(await callGetIcons({ appid, start }));
+            if (!batch || !batch.ok) return applyLocalIcons(appid);
+            for (const ic of batch.icons ?? []) {
+                if (!ic || typeof ic.slug !== "string") continue;
+                collected.set(ic.slug, { icon: ic.icon || "", icon_locked: ic.icon_locked || "" });
+            }
+            if (batch.done) break;
+            const next = Number(batch.next_start);
+            if (!Number.isFinite(next) || next <= start) break;
+            start = next;
+        }
+        localIcons.set(appid, collected);
+        hydratedRevision.set(appid, rev);
+        return applyLocalIcons(appid);
+    } catch (e) {
+        warn("local icon batches failed for", appid, e);
+        return applyLocalIcons(appid);
     }
 }
 
@@ -1449,7 +1511,7 @@ function renderFallback(card: HTMLElement, appid: number, d: LibraryData): void 
         '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">' +
         '<div style="color:#fff;font-size:14px;text-transform:uppercase;letter-spacing:.5px;">Achievements</div>' +
         '<div style="display:flex;align-items:center;gap:8px;"><div style="color:#8f98a0;font-size:12px;">' + unlocked + " / " + total + " · " + pct + '%</div>' +
-        '<button type="button" data-la-open-settings title="LegacyAchievements Settings" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:none;border-radius:3px;background:rgba(102,192,244,.12);color:#66c0f4;cursor:pointer;">' + GEAR_SVG + "</button></div></div>" +
+        '<button type="button" data-la-open-settings data-la-settings-btn="1" title="LegacyAchievements Settings" style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;padding:0;border:none;border-radius:3px;background:rgba(102,192,244,.12);color:#66c0f4;cursor:pointer;">' + GEAR_SVG + "</button></div></div>" +
         '<div style="height:6px;background:#0e141b;border-radius:3px;overflow:hidden;margin-bottom:10px;"><div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#417a9b,#66c0f4);"></div></div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' + tiles + "</div>" +
         (expanded ? '<div>' + rows + "</div>" : "") +
@@ -1567,7 +1629,11 @@ function recordFrontendDiag(appid: number): void {
         for (const doc of docs) {
             const n = findNativeSection(doc);
             if (n && !native) native = n;
-            if (doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]')) fallbackMounted = true;
+            const fallback = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]');
+            if (fallback) {
+                fallbackMounted = true;
+                if (fallback.querySelector("[data-la-settings-btn], [data-la-open-settings]")) settingsBtnAttached = true;
+            }
             if (n) {
                 const scope = enclosingAchievementSection(n);
                 if (scope.querySelector("[data-la-settings-btn]")) settingsBtnAttached = true;
