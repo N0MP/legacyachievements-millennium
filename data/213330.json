@@ -2,13 +2,14 @@
   "format": "legacyachievements-library-v1",
   "appid": 213330,
   "game": "LEGO Batman 2: DC Super Heroes",
-  "note": "27 save-file achievements (1,000 points) from the official Xbox 360 set; the 10 event/RAM-only achievements are set aside for later. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\213330.json written by the multi-game watcher overrides this bundled catalog.",
+  "description": "A LEGO action-adventure in which Batman, Robin, and Superman defend Gotham City against Lex Luthor and the Joker.",
+  "note": "33 live achievements (1,000 points); 20 also support save-file fallback.",
   "achievements": [
     {
       "slug": "theatrical-pursuits",
       "title": "Theatrical Pursuits",
       "description": "Complete story level 1",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 0,
       "hidden": false,
@@ -17,13 +18,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "theatrical-pursuits.png",
-      "icon_locked": "locked/theatrical-pursuits.png"
+      "icon_locked": "locked/theatrical-pursuits.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "theatrical-pursuits",
+        "internal_id": 1,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "theatrical-pursuits"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA2CD & 0x3040 == 0x3040 (file 0xC305)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC305",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 1 (Theatrical Pursuits) complete"
+        }
+      }
     },
     {
       "slug": "harboring-a-criminal",
       "title": "Harboring a Criminal",
       "description": "Complete story level 2",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 1,
       "hidden": false,
@@ -32,13 +69,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "harboring-a-criminal.png",
-      "icon_locked": "locked/harboring-a-criminal.png"
+      "icon_locked": "locked/harboring-a-criminal.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "harboring-a-criminal",
+        "internal_id": 2,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "harboring-a-criminal"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA2E1 & 0x3040 == 0x3040 (file 0xC319)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC319",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 2 (Harboring a Criminal) complete"
+        }
+      }
     },
     {
       "slug": "arkham-asylum-antics",
       "title": "Arkham Asylum Antics",
       "description": "Complete story level 3",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 2,
       "hidden": false,
@@ -47,13 +120,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "arkham-asylum-antics.png",
-      "icon_locked": "locked/arkham-asylum-antics.png"
+      "icon_locked": "locked/arkham-asylum-antics.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "arkham-asylum-antics",
+        "internal_id": 3,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "arkham-asylum-antics"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA2F5 & 0x3040 == 0x3040 (file 0xC32D)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC32D",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 3 (Arkham Asylum Antics) complete"
+        }
+      }
     },
     {
       "slug": "asylum-assignment",
       "title": "Asylum Assignment",
       "description": "Complete story level 4",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 3,
       "hidden": false,
@@ -62,13 +171,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "asylum-assignment.png",
-      "icon_locked": "locked/asylum-assignment.png"
+      "icon_locked": "locked/asylum-assignment.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "asylum-assignment",
+        "internal_id": 4,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "asylum-assignment"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA309 & 0x3040 == 0x3040 (file 0xC341)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC341",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 4 (Asylum Assignment) complete"
+        }
+      }
     },
     {
       "slug": "chemical-crisis",
       "title": "Chemical Crisis",
       "description": "Complete story level 5",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 4,
       "hidden": false,
@@ -77,13 +222,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "chemical-crisis.png",
-      "icon_locked": "locked/chemical-crisis.png"
+      "icon_locked": "locked/chemical-crisis.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "chemical-crisis",
+        "internal_id": 5,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "chemical-crisis"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA31D & 0x3040 == 0x3040 (file 0xC355)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC355",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 5 (Chemical Crisis) complete"
+        }
+      }
     },
     {
       "slug": "chemical-signature",
       "title": "Chemical Signature",
       "description": "Complete story level 6",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 5,
       "hidden": false,
@@ -92,13 +273,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "chemical-signature.png",
-      "icon_locked": "locked/chemical-signature.png"
+      "icon_locked": "locked/chemical-signature.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "chemical-signature",
+        "internal_id": 6,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "chemical-signature"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA331 & 0x3040 == 0x3040 (file 0xC369)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC369",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 6 (Chemical Signature) complete"
+        }
+      }
     },
     {
       "slug": "unwelcome-guests",
       "title": "Unwelcome Guests",
       "description": "Complete story level 7",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 6,
       "hidden": false,
@@ -107,13 +324,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "unwelcome-guests.png",
-      "icon_locked": "locked/unwelcome-guests.png"
+      "icon_locked": "locked/unwelcome-guests.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "unwelcome-guests",
+        "internal_id": 7,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "unwelcome-guests"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA345 & 0x3040 == 0x3040 (file 0xC37D)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC37D",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 7 (Unwelcome Guests) complete"
+        }
+      }
     },
     {
       "slug": "destination-metropolis",
       "title": "Destination Metropolis",
       "description": "Complete story level 8",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 7,
       "hidden": false,
@@ -122,13 +375,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "destination-metropolis.png",
-      "icon_locked": "locked/destination-metropolis.png"
+      "icon_locked": "locked/destination-metropolis.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "destination-metropolis",
+        "internal_id": 8,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "destination-metropolis"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA359 & 0x3040 == 0x3040 (file 0xC391)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC391",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 8 (Destination Metropolis) complete"
+        }
+      }
     },
     {
       "slug": "research-and-development",
       "title": "Research and Development",
       "description": "Complete story level 9",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 8,
       "hidden": false,
@@ -137,13 +426,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "research-and-development.png",
-      "icon_locked": "locked/research-and-development.png"
+      "icon_locked": "locked/research-and-development.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "research-and-development",
+        "internal_id": 9,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "research-and-development"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA36D & 0x3040 == 0x3040 (file 0xC3A5)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC3A5",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 9 (Research and Development) complete"
+        }
+      }
     },
     {
       "slug": "down-to-earth",
       "title": "Down to Earth",
       "description": "Complete story level 10",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 9,
       "hidden": false,
@@ -152,13 +477,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "down-to-earth.png",
-      "icon_locked": "locked/down-to-earth.png"
+      "icon_locked": "locked/down-to-earth.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "down-to-earth",
+        "internal_id": 10,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "down-to-earth"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA381 & 0x3040 == 0x3040 (file 0xC3B9)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC3B9",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 10 (Down to Earth) complete"
+        }
+      }
     },
     {
       "slug": "underground-retreat",
       "title": "Underground Retreat",
       "description": "Complete story level 11",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 10,
       "hidden": false,
@@ -167,13 +528,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "underground-retreat.png",
-      "icon_locked": "locked/underground-retreat.png"
+      "icon_locked": "locked/underground-retreat.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "underground-retreat",
+        "internal_id": 11,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "underground-retreat"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA395 & 0x3040 == 0x3040 (file 0xC3CD)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC3CD",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 11 (Underground Retreat) complete"
+        }
+      }
     },
     {
       "slug": "the-next-president",
       "title": "The Next President",
       "description": "Complete story level 12",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 11,
       "hidden": false,
@@ -182,13 +579,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "the-next-president.png",
-      "icon_locked": "locked/the-next-president.png"
+      "icon_locked": "locked/the-next-president.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "the-next-president",
+        "internal_id": 12,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-next-president"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA3A9 & 0x3040 == 0x3040 (file 0xC3E1)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC3E1",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 12 (The Next President) complete"
+        }
+      }
     },
     {
       "slug": "core-instability",
       "title": "Core Instability",
       "description": "Complete story level 13",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 12,
       "hidden": false,
@@ -197,13 +630,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "core-instability.png",
-      "icon_locked": "locked/core-instability.png"
+      "icon_locked": "locked/core-instability.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "core-instability",
+        "internal_id": 13,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "core-instability"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA3BD & 0x3040 == 0x3040 (file 0xC3F5)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC3F5",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 13 (Core Instability) complete"
+        }
+      }
     },
     {
       "slug": "tower-defiance",
       "title": "Tower Defiance",
       "description": "Complete story level 14",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 13,
       "hidden": false,
@@ -212,13 +681,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "tower-defiance.png",
-      "icon_locked": "locked/tower-defiance.png"
+      "icon_locked": "locked/tower-defiance.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "tower-defiance",
+        "internal_id": 14,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "tower-defiance"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA3D1 & 0x3040 == 0x3040 (file 0xC409)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC409",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 14 (Tower Defiance) complete"
+        }
+      }
     },
     {
       "slug": "heroes-unite",
       "title": "Heroes Unite",
       "description": "Complete story level 15",
-      "points": 30,
+      "points": 20,
       "category": "Progression",
       "order": 14,
       "hidden": false,
@@ -227,13 +732,49 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "heroes-unite.png",
-      "icon_locked": "locked/heroes-unite.png"
+      "icon_locked": "locked/heroes-unite.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "heroes-unite",
+        "internal_id": 15,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "heroes-unite"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA3E5 & 0x3040 == 0x3040 (file 0xC41D)"
+        },
+        "save_rule": {
+          "type": "bitmask_all",
+          "offset": "0xC41D",
+          "size": 2,
+          "mask": "0x3040",
+          "verified": true,
+          "label": "Story level 15 (Heroes Unite) complete"
+        }
+      }
     },
     {
       "slug": "city-slicker",
       "title": "City Slicker",
       "description": "Collect all the gold bricks (Single Player Only)",
-      "points": 45,
+      "points": 60,
       "category": "Collection",
       "order": 15,
       "hidden": false,
@@ -242,13 +783,41 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "city-slicker.png",
-      "icon_locked": "locked/city-slicker.png"
+      "icon_locked": "locked/city-slicker.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "city-slicker",
+        "internal_id": 16,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "city-slicker"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint8 S+0xA952 >= 250"
+        }
+      }
     },
     {
       "slug": "halfway-through",
       "title": "Halfway Through",
       "description": "Get 50% (Single Player Only)",
-      "points": 65,
+      "points": 30,
       "category": "Progression",
       "order": 16,
       "hidden": false,
@@ -257,13 +826,46 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "halfway-through.png",
-      "icon_locked": "locked/halfway-through.png"
+      "icon_locked": "locked/halfway-through.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "halfway-through",
+        "internal_id": 17,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "halfway-through"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          },
+          {
+            "name": "completion",
+            "address": "0x00910BD4",
+            "aob": "03 D0 66 89 11 8B 0D D8 95 39 01 0F B7 01 8B 1D 28 96 39 01"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA950 * 100 / [0x01399628] >= 50"
+        }
+      }
     },
     {
       "slug": "the-end",
       "title": "The End",
       "description": "Get 100% (Single Player Only)",
-      "points": 95,
+      "points": 100,
       "category": "Mastery",
       "order": 17,
       "hidden": false,
@@ -272,13 +874,46 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "the-end.png",
-      "icon_locked": "locked/the-end.png"
+      "icon_locked": "locked/the-end.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "the-end",
+        "internal_id": 18,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-end"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          },
+          {
+            "name": "completion",
+            "address": "0x00910BD4",
+            "aob": "03 D0 66 89 11 8B 0D D8 95 39 01 0F B7 01 8B 1D 28 96 39 01"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA950 * 100 / [0x01399628] >= 100"
+        }
+      }
     },
     {
       "slug": "extra-extra",
       "title": "Extra! Extra!",
       "description": "Collect all the red bricks (Single Player Only)",
-      "points": 25,
+      "points": 40,
       "category": "Collection",
       "order": 18,
       "hidden": false,
@@ -287,127 +922,938 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "extra-extra.png",
-      "icon_locked": "locked/extra-extra.png"
+      "icon_locked": "locked/extra-extra.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "extra-extra",
+        "internal_id": 19,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "extra-extra"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint32 S+0xA920 and S+0xA92C both contain 0x001FFFFE"
+        },
+        "save_rule": {
+          "type": "all_of",
+          "verified": true,
+          "label": "All 20 Red Bricks collected",
+          "rules": [
+            {
+              "type": "bitmask_all",
+              "offset": "0xC958",
+              "size": 4,
+              "mask": "0x001FFFFE",
+              "label": "Red Bricks found (20 bits)"
+            },
+            {
+              "type": "bitmask_all",
+              "offset": "0xC964",
+              "size": 4,
+              "mask": "0x001FFFFE",
+              "label": "Red Bricks bought (20 bits)"
+            }
+          ]
+        }
+      }
     },
     {
       "slug": "team-building",
       "title": "Team Building",
       "description": "Unlock all characters (Single Player Only)",
-      "points": 65,
+      "points": 80,
       "category": "Collection",
-      "order": 21,
+      "order": 19,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "team-building.png",
-      "icon_locked": "locked/team-building.png"
+      "icon_locked": "locked/team-building.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "team-building",
+        "internal_id": 20,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "team-building"
+        },
+        "signatures": [
+          {
+            "name": "chars",
+            "address": "0x008F3F40",
+            "aob": "8B 44 24 04 8B 0D F0 DE 1B 01 50 E8 ?? ?? ?? ?? 85 C0 74 05"
+          },
+          {
+            "name": "lookup",
+            "address": "0x0087A7B0",
+            "aob": "53 8B 5C 24 08 57 8B F9 85 DB 74 4B"
+          },
+          {
+            "name": "unlock",
+            "address": "0x008F69BB",
+            "aob": "A1 5C 94 39 01 85 C0 75 07"
+          },
+          {
+            "name": "collection",
+            "address": "0x008F6CDA",
+            "aob": "57 33 FF 39 3D 20 95 39 01 0F 8E ?? ?? ?? ??"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "[0x0139945C]+0x74+index via [0x011BDEF0]",
+          "character_manager": "0x011BDEF0",
+          "unlock_pointer": "0x0139945C",
+          "unlock_offset": "0x74",
+          "default_unlocked": [
+            "Batman",
+            "Robin"
+          ],
+          "collection": {
+            "pointer": "0x0139951C",
+            "count": "0x01399520",
+            "stride": 32,
+            "exclude_dlc": [
+              "Bizarro",
+              "BlackAdam",
+              "BlackManta",
+              "CaptainCold",
+              "CaptainMarvel",
+              "GorillaGrodd",
+              "Katana",
+              "Nightwing",
+              "Robin_Damian",
+              "Zatanna"
+            ],
+            "exclude_custom": "CUSTOM_01-CUSTOM_10",
+            "exclude_vehicles": true,
+            "exclude_duplicates": true,
+            "exclude_no_progress": true
+          }
+        }
+      }
     },
     {
       "slug": "super-hero",
       "title": "Super Hero",
       "description": "Get Super Hero in all levels (Single Player Only)",
-      "points": 65,
+      "points": 60,
       "category": "Challenge",
-      "order": 22,
+      "order": 20,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "super-hero.png",
-      "icon_locked": "locked/super-hero.png"
+      "icon_locked": "locked/super-hero.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "super-hero",
+        "internal_id": 21,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "super-hero"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "S+0xA29C+i*20+4 != 0 for all i=2..16"
+        }
+      }
     },
     {
       "slug": "my-hero",
       "title": "My Hero",
       "description": "Rescue all Citizens in Peril (Single Player Only)",
-      "points": 65,
+      "points": 60,
       "category": "Challenge",
-      "order": 23,
+      "order": 21,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "my-hero.png",
-      "icon_locked": "locked/my-hero.png"
+      "icon_locked": "locked/my-hero.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "my-hero",
+        "internal_id": 22,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "my-hero"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "S+0xA29C+i*20+0xA & 0x80, i=2..16; S+0x1C+i*0x34+0x2A & 0x40, i=126..160"
+        }
+      }
     },
     {
       "slug": "justice-league",
       "title": "Justice League",
       "description": "Unlock all Justice League characters (Single Player Only)",
-      "points": 25,
+      "points": 30,
       "category": "Collection",
-      "order": 25,
+      "order": 22,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "justice-league.png",
-      "icon_locked": "locked/justice-league.png"
+      "icon_locked": "locked/justice-league.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "justice-league",
+        "internal_id": 23,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "justice-league"
+        },
+        "signatures": [
+          {
+            "name": "chars",
+            "address": "0x008F3F40",
+            "aob": "8B 44 24 04 8B 0D F0 DE 1B 01 50 E8 ?? ?? ?? ?? 85 C0 74 05"
+          },
+          {
+            "name": "lookup",
+            "address": "0x0087A7B0",
+            "aob": "53 8B 5C 24 08 57 8B F9 85 DB 74 4B"
+          },
+          {
+            "name": "unlock",
+            "address": "0x008F69BB",
+            "aob": "A1 5C 94 39 01 85 C0 75 07"
+          },
+          {
+            "name": "collection",
+            "address": "0x008F6CDA",
+            "aob": "57 33 FF 39 3D 20 95 39 01 0F 8E ?? ?? ?? ??"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "[0x0139945C]+0x74+index via [0x011BDEF0]",
+          "character_manager": "0x011BDEF0",
+          "unlock_pointer": "0x0139945C",
+          "unlock_offset": "0x74",
+          "default_unlocked": [
+            "Batman",
+            "Robin"
+          ],
+          "characters": [
+            "Batman",
+            "Robin",
+            "Superman",
+            "GreenLantern",
+            "Cyborg",
+            "Flash",
+            "WonderWoman",
+            "Aquaman",
+            "HawkMan",
+            "MartianManhunter"
+          ]
+        }
+      }
     },
     {
       "slug": "toy-gotham",
       "title": "Toy Gotham",
       "description": "Complete the Bonus level",
-      "points": 25,
+      "points": 20,
       "category": "Progression",
-      "order": 26,
+      "order": 23,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "toy-gotham.png",
-      "icon_locked": "locked/toy-gotham.png"
+      "icon_locked": "locked/toy-gotham.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "toy-gotham",
+        "internal_id": 24,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "toy-gotham"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint16 S+0xA3F9 & 0x3040 == 0x3040 and float S+0xA400 >= 1"
+        },
+        "save_rule": {
+          "type": "all_of",
+          "verified": true,
+          "label": "Bonus level (Toy Gotham) complete",
+          "rules": [
+            {
+              "type": "bitmask_all",
+              "offset": "0xC431",
+              "size": 2,
+              "mask": "0x3040",
+              "label": "Toy Gotham flags"
+            },
+            {
+              "type": "f32_gte",
+              "offset": "0xC438",
+              "value": 1,
+              "label": "Toy Gotham score/time"
+            }
+          ]
+        }
+      }
     },
     {
       "slug": "super-villain",
       "title": "Super-Villain",
       "description": "Unlock all the Bosses (Single Player Only)",
-      "points": 25,
+      "points": 40,
       "category": "Collection",
-      "order": 27,
+      "order": 24,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "super-villain.png",
-      "icon_locked": "locked/super-villain.png"
+      "icon_locked": "locked/super-villain.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "super-villain",
+        "internal_id": 25,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "super-villain"
+        },
+        "signatures": [
+          {
+            "name": "chars",
+            "address": "0x008F3F40",
+            "aob": "8B 44 24 04 8B 0D F0 DE 1B 01 50 E8 ?? ?? ?? ?? 85 C0 74 05"
+          },
+          {
+            "name": "lookup",
+            "address": "0x0087A7B0",
+            "aob": "53 8B 5C 24 08 57 8B F9 85 DB 74 4B"
+          },
+          {
+            "name": "unlock",
+            "address": "0x008F69BB",
+            "aob": "A1 5C 94 39 01 85 C0 75 07"
+          },
+          {
+            "name": "collection",
+            "address": "0x008F6CDA",
+            "aob": "57 33 FF 39 3D 20 95 39 01 0F 8E ?? ?? ?? ??"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "[0x0139945C]+0x74+index via [0x011BDEF0]",
+          "character_manager": "0x011BDEF0",
+          "unlock_pointer": "0x0139945C",
+          "unlock_offset": "0x74",
+          "default_unlocked": [
+            "Batman",
+            "Robin"
+          ],
+          "characters": [
+            "CaptainBoomerang",
+            "PoisonIvy",
+            "HarleyQuinn",
+            "Scarecrow",
+            "MadHatter",
+            "LexLuthor",
+            "RasAlGhul",
+            "KillerCroc",
+            "Joker",
+            "Bane",
+            "Sinestro",
+            "Brainiac",
+            "KillerMoth",
+            "Penguin",
+            "TwoFace",
+            "Hush",
+            "Catwoman",
+            "Riddler",
+            "ManBat",
+            "Clayface",
+            "GeneralZod",
+            "MrFreeze"
+          ]
+        }
+      }
     },
     {
       "slug": "the-house-of-luthor",
       "title": "The House of Luthor",
       "description": "Obtain more than 10,100,000,000 Studs (Single Player Only)",
-      "points": 25,
+      "points": 40,
       "category": "Challenge",
-      "order": 30,
+      "order": 25,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "the-house-of-luthor.png",
-      "icon_locked": "locked/the-house-of-luthor.png"
+      "icon_locked": "locked/the-house-of-luthor.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "the-house-of-luthor",
+        "internal_id": 26,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-house-of-luthor"
+        },
+        "signatures": [
+          {
+            "name": "save",
+            "address": "0x009D56A1",
+            "aob": "A1 64 47 39 01 8D 48 1C"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "uint64 S+0xA948 > 10,100,000,000"
+        },
+        "save_rule": {
+          "type": "u64_gt",
+          "offset": "0xC980",
+          "value": 10100000000,
+          "verified": true,
+          "label": "More than 10,100,000,000 Studs"
+        }
+      }
     },
     {
       "slug": "girl-power",
       "title": "Girl Power",
       "description": "Unlock all female heroes and villains. (Single Player Only)",
-      "points": 25,
+      "points": 30,
       "category": "Collection",
-      "order": 31,
+      "order": 26,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "girl-power.png",
-      "icon_locked": "locked/girl-power.png"
+      "icon_locked": "locked/girl-power.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "girl-power",
+        "internal_id": 27,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "girl-power"
+        },
+        "signatures": [
+          {
+            "name": "chars",
+            "address": "0x008F3F40",
+            "aob": "8B 44 24 04 8B 0D F0 DE 1B 01 50 E8 ?? ?? ?? ?? 85 C0 74 05"
+          },
+          {
+            "name": "lookup",
+            "address": "0x0087A7B0",
+            "aob": "53 8B 5C 24 08 57 8B F9 85 DB 74 4B"
+          },
+          {
+            "name": "unlock",
+            "address": "0x008F69BB",
+            "aob": "A1 5C 94 39 01 85 C0 75 07"
+          },
+          {
+            "name": "collection",
+            "address": "0x008F6CDA",
+            "aob": "57 33 FF 39 3D 20 95 39 01 0F 8E ?? ?? ?? ??"
+          }
+        ],
+        "memory": {
+          "process": "LEGOBatman2.exe",
+          "save_pointer": "0x01394764",
+          "condition": "[0x0139945C]+0x74+index via [0x011BDEF0]",
+          "character_manager": "0x011BDEF0",
+          "unlock_pointer": "0x0139945C",
+          "unlock_offset": "0x74",
+          "default_unlocked": [
+            "Batman",
+            "Robin"
+          ],
+          "characters": [
+            "HarleyQuinn",
+            "PoisonIvy",
+            "Catwoman",
+            "WonderWoman",
+            "Hawkgirl",
+            "Supergirl",
+            "Batgirl",
+            "BlackCanary",
+            "Huntress"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "test-hero",
+      "title": "Test Hero",
+      "description": "Test a custom character",
+      "points": 10,
+      "category": "Challenge",
+      "order": 27,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "test-hero.png",
+      "icon_locked": "locked/test-hero.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "test-hero",
+        "internal_id": 28,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "test-hero"
+        },
+        "signatures": [
+          {
+            "name": "test",
+            "address": "0x00A9776E",
+            "aob": "8B B6 0C 16 00 00 83 7E 04 02"
+          },
+          {
+            "name": "test2",
+            "address": "0x00A4E2C5",
+            "aob": "D9 EE D9 5E 58 39 5E 04"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "test",
+            "address": "0x00A9778F",
+            "kind": "inline",
+            "target": null
+          },
+          {
+            "name": "test2",
+            "address": "0x00A4E2E4",
+            "kind": "inline",
+            "target": null
+          }
+        ],
+        "conditions": {
+          "customizer_offset": "0x160C",
+          "state_offset": "0x4",
+          "state": 2,
+          "poll_fallback": true
+        }
+      }
+    },
+    {
+      "slug": "combo-hero",
+      "title": "Combo Hero",
+      "description": "Do a finishing move",
+      "points": 10,
+      "category": "Challenge",
+      "order": 28,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "combo-hero.png",
+      "icon_locked": "locked/combo-hero.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "combo-hero",
+        "internal_id": 32,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "combo-hero"
+        },
+        "signatures": [
+          {
+            "name": "combo1",
+            "address": "0x004F182F",
+            "aob": "83 7D 10 00 74 10 8B 45 08"
+          },
+          {
+            "name": "combo2",
+            "address": "0x004F1AC3",
+            "aob": "8B 7D 0C 6A 01 50 57 53"
+          },
+          {
+            "name": "special",
+            "address": "0x00AD9360",
+            "aob": "8B 0D A0 DF 1B 01 8B 01 8B 90 24 01 00 00"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "combo1",
+            "address": "0x004F183D",
+            "kind": "call",
+            "target": "0x00AD9360"
+          },
+          {
+            "name": "combo2",
+            "address": "0x004F1AD5",
+            "kind": "call",
+            "target": "0x00AD9360"
+          }
+        ],
+        "conditions": {
+          "target": "0x00AD9360",
+          "return_nonzero": true,
+          "human_controlled": true
+        }
+      }
+    },
+    {
+      "slug": "inferior-machines",
+      "title": "Inferior Machines",
+      "description": "With Brainiac, defeat any LexBot",
+      "points": 20,
+      "category": "Secret",
+      "order": 29,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "inferior-machines.png",
+      "icon_locked": "locked/inferior-machines.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "inferior-machines",
+        "internal_id": 33,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "inferior-machines"
+        },
+        "signatures": [
+          {
+            "name": "death_event",
+            "address": "0x00A88BE3",
+            "aob": "8B 44 24 24 50 C6 83 00 12 00 00 00"
+          },
+          {
+            "name": "kill",
+            "address": "0x0087D400",
+            "aob": "6A FF 68 D8 F8 C2 00 64 A1 00 00 00 00 50 83 EC 0C 56 57 A1 10 C0 1B 01 33 C4 50 8D 44 24 18 64 A3 00 00 00 00 8B 7C 24 28"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x00A88C04",
+            "kind": "call",
+            "target": "0x0087D400"
+          }
+        ],
+        "conditions": {
+          "killer": "Brainiac",
+          "victim": "Lexbot",
+          "human_controlled": true
+        }
+      }
+    },
+    {
+      "slug": "its-a-bird-its-a-plane",
+      "title": "It's A Bird... It's A Plane...",
+      "description": "Fly with Superman",
+      "points": 10,
+      "category": "Secret",
+      "order": 30,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "its-a-bird-its-a-plane.png",
+      "icon_locked": "locked/its-a-bird-its-a-plane.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "its-a-bird-its-a-plane",
+        "internal_id": 34,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "its-a-bird-its-a-plane"
+        },
+        "signatures": [
+          {
+            "name": "flight",
+            "address": "0x004ECC10",
+            "aob": "55 8B EC 83 E4 F0 83 EC 74 A1 10 C0 1B 01 33 C4 89 44 24 70 53 8B D9"
+          },
+          {
+            "name": "flight_flags",
+            "address": "0x004ECD80",
+            "aob": "8B 43 44 81 88 F4 02 00 00 00 80 00 00"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "flight",
+            "address": "0x004ECD9A",
+            "kind": "inline",
+            "target": null
+          }
+        ],
+        "conditions": {
+          "character": "Superman",
+          "flags_offset": "0x2F4",
+          "mask": "0x88000",
+          "human_controlled": true
+        }
+      }
+    },
+    {
+      "slug": "green-lanterns-light",
+      "title": "Green Lantern's Light",
+      "description": "Defeat Sinestro as Green Lantern",
+      "points": 30,
+      "category": "Secret",
+      "order": 31,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "green-lanterns-light.png",
+      "icon_locked": "locked/green-lanterns-light.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "green-lanterns-light",
+        "internal_id": 35,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "green-lanterns-light"
+        },
+        "signatures": [
+          {
+            "name": "death_event",
+            "address": "0x00A88BE3",
+            "aob": "8B 44 24 24 50 C6 83 00 12 00 00 00"
+          },
+          {
+            "name": "kill",
+            "address": "0x0087D400",
+            "aob": "6A FF 68 D8 F8 C2 00 64 A1 00 00 00 00 50 83 EC 0C 56 57 A1 10 C0 1B 01 33 C4 50 8D 44 24 18 64 A3 00 00 00 00 8B 7C 24 28"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x00A88C04",
+            "kind": "call",
+            "target": "0x0087D400"
+          }
+        ],
+        "conditions": {
+          "killer": "GreenLantern",
+          "victim": "Sinestro",
+          "human_controlled": true
+        }
+      }
+    },
+    {
+      "slug": "kal-el-last-son-of-krypton",
+      "title": "Kal-El Last Son of Krypton",
+      "description": "Defeat Zod as Superman",
+      "points": 30,
+      "category": "Secret",
+      "order": 32,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "kal-el-last-son-of-krypton.png",
+      "icon_locked": "locked/kal-el-last-son-of-krypton.png",
+      "trigger_rule": {
+        "type": "lb2_213330",
+        "achievement": "kal-el-last-son-of-krypton",
+        "internal_id": 36,
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman2.exe",
+          "module": "LEGOBatman2.exe",
+          "telemetry": "lb2_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb2_live_state.json",
+          "format": "legacyachievements-lb2-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "kal-el-last-son-of-krypton"
+        },
+        "signatures": [
+          {
+            "name": "death_event",
+            "address": "0x00A88BE3",
+            "aob": "8B 44 24 24 50 C6 83 00 12 00 00 00"
+          },
+          {
+            "name": "kill",
+            "address": "0x0087D400",
+            "aob": "6A FF 68 D8 F8 C2 00 64 A1 00 00 00 00 50 83 EC 0C 56 57 A1 10 C0 1B 01 33 C4 50 8D 44 24 18 64 A3 00 00 00 00 8B 7C 24 28"
+          }
+        ],
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x00A88C04",
+            "kind": "call",
+            "target": "0x0087D400"
+          }
+        ],
+        "conditions": {
+          "killer": "Superman",
+          "victim": "GeneralZod",
+          "human_controlled": true
+        }
+      }
     }
   ]
 }

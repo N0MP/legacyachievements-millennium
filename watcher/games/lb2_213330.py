@@ -1,8 +1,7 @@
 r"""LEGO Batman 2: DC Super Heroes (Steam AppID 213330) adapter.
 
 Supports:
-  - The 27 save-file achievements (1,000 points) of the official Xbox 360 set, with exact LegacyAchievements slugs
-    (the 10 event/RAM-only achievements are set aside for later)
+  - All 33 achievements (1,000 points) through live bridge tracking, with save-file fallback for 20 achievements
   - Automatic Windows save-file discovery (%APPDATA%\Warner Bros. Interactive Entertainment\LEGO Batman 2\SavedGames\Slot*\*.LEGOBATMAN2SAVEGAMEDATA, plus non-dot variant, %LOCALAPPDATA%, and Steam userdata)
   - Configurable offset-driven save evaluator (loads optional lb2_offsets.json next to the watcher)
   - Real-time byte & u32/f32 diff logging + standalone save inspector for fast offset calibration
@@ -13,9 +12,12 @@ from __future__ import annotations
 import json
 import os
 import struct
+import sys
+import time
 from pathlib import Path
 from typing import Any
 
+from . import lb2_bridge
 from .base import GameAdapter, find_steam_userdata_dirs
 
 APPID = 213330
@@ -23,36 +25,41 @@ TITLE = "LEGO Batman 2: DC Super Heroes"
 PROCESS_NAMES = ("legobatman2.exe",)
 SAVE_EXTENSIONS = (".legobatman2savegamedata",)
 
-# The 27 save-file achievements from LegacyAchievements Turso database (game_id = 3, 1,000 points total).
-# The 10 event/RAM-only achievements were removed in plugin v0.3.5 and can be restored later.
+# 33 live achievements (1,000 points total); 20 retain save-file fallback.
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
-    "theatrical-pursuits": {"title": "Theatrical Pursuits", "description": "Complete story level 1", "points": 30, "category": "Progression", "order": 0, "hidden": False},
-    "harboring-a-criminal": {"title": "Harboring a Criminal", "description": "Complete story level 2", "points": 30, "category": "Progression", "order": 1, "hidden": False},
-    "arkham-asylum-antics": {"title": "Arkham Asylum Antics", "description": "Complete story level 3", "points": 30, "category": "Progression", "order": 2, "hidden": False},
-    "asylum-assignment": {"title": "Asylum Assignment", "description": "Complete story level 4", "points": 30, "category": "Progression", "order": 3, "hidden": False},
-    "chemical-crisis": {"title": "Chemical Crisis", "description": "Complete story level 5", "points": 30, "category": "Progression", "order": 4, "hidden": False},
-    "chemical-signature": {"title": "Chemical Signature", "description": "Complete story level 6", "points": 30, "category": "Progression", "order": 5, "hidden": False},
-    "unwelcome-guests": {"title": "Unwelcome Guests", "description": "Complete story level 7", "points": 30, "category": "Progression", "order": 6, "hidden": False},
-    "destination-metropolis": {"title": "Destination Metropolis", "description": "Complete story level 8", "points": 30, "category": "Progression", "order": 7, "hidden": False},
-    "research-and-development": {"title": "Research and Development", "description": "Complete story level 9", "points": 30, "category": "Progression", "order": 8, "hidden": False},
-    "down-to-earth": {"title": "Down to Earth", "description": "Complete story level 10", "points": 30, "category": "Progression", "order": 9, "hidden": False},
-    "underground-retreat": {"title": "Underground Retreat", "description": "Complete story level 11", "points": 30, "category": "Progression", "order": 10, "hidden": False},
-    "the-next-president": {"title": "The Next President", "description": "Complete story level 12", "points": 30, "category": "Progression", "order": 11, "hidden": False},
-    "core-instability": {"title": "Core Instability", "description": "Complete story level 13", "points": 30, "category": "Progression", "order": 12, "hidden": False},
-    "tower-defiance": {"title": "Tower Defiance", "description": "Complete story level 14", "points": 30, "category": "Progression", "order": 13, "hidden": False},
-    "heroes-unite": {"title": "Heroes Unite", "description": "Complete story level 15", "points": 30, "category": "Progression", "order": 14, "hidden": False},
-    "city-slicker": {"title": "City Slicker", "description": "Collect all the gold bricks (Single Player Only)", "points": 45, "category": "Collection", "order": 15, "hidden": False},
-    "halfway-through": {"title": "Halfway Through", "description": "Get 50% (Single Player Only)", "points": 65, "category": "Progression", "order": 16, "hidden": False},
-    "the-end": {"title": "The End", "description": "Get 100% (Single Player Only)", "points": 95, "category": "Mastery", "order": 17, "hidden": False},
-    "extra-extra": {"title": "Extra! Extra!", "description": "Collect all the red bricks (Single Player Only)", "points": 25, "category": "Collection", "order": 18, "hidden": False},
-    "team-building": {"title": "Team Building", "description": "Unlock all characters (Single Player Only)", "points": 65, "category": "Collection", "order": 21, "hidden": False},
-    "super-hero": {"title": "Super Hero", "description": "Get Super Hero in all levels (Single Player Only)", "points": 65, "category": "Challenge", "order": 22, "hidden": False},
-    "my-hero": {"title": "My Hero", "description": "Rescue all Citizens in Peril (Single Player Only)", "points": 65, "category": "Challenge", "order": 23, "hidden": False},
-    "justice-league": {"title": "Justice League", "description": "Unlock all Justice League characters (Single Player Only)", "points": 25, "category": "Collection", "order": 25, "hidden": False},
-    "toy-gotham": {"title": "Toy Gotham", "description": "Complete the Bonus level", "points": 25, "category": "Progression", "order": 26, "hidden": False},
-    "super-villain": {"title": "Super-Villain", "description": "Unlock all the Bosses (Single Player Only)", "points": 25, "category": "Collection", "order": 27, "hidden": False},
-    "the-house-of-luthor": {"title": "The House of Luthor", "description": "Obtain more than 10,100,000,000 Studs (Single Player Only)", "points": 25, "category": "Challenge", "order": 30, "hidden": False},
-    "girl-power": {"title": "Girl Power", "description": "Unlock all female heroes and villains. (Single Player Only)", "points": 25, "category": "Collection", "order": 31, "hidden": False},
+    'theatrical-pursuits': {'title': 'Theatrical Pursuits', 'description': 'Complete story level 1', 'points': 20, 'category': 'Progression', 'order': 0, 'hidden': False},
+    'harboring-a-criminal': {'title': 'Harboring a Criminal', 'description': 'Complete story level 2', 'points': 20, 'category': 'Progression', 'order': 1, 'hidden': False},
+    'arkham-asylum-antics': {'title': 'Arkham Asylum Antics', 'description': 'Complete story level 3', 'points': 20, 'category': 'Progression', 'order': 2, 'hidden': False},
+    'asylum-assignment': {'title': 'Asylum Assignment', 'description': 'Complete story level 4', 'points': 20, 'category': 'Progression', 'order': 3, 'hidden': False},
+    'chemical-crisis': {'title': 'Chemical Crisis', 'description': 'Complete story level 5', 'points': 20, 'category': 'Progression', 'order': 4, 'hidden': False},
+    'chemical-signature': {'title': 'Chemical Signature', 'description': 'Complete story level 6', 'points': 20, 'category': 'Progression', 'order': 5, 'hidden': False},
+    'unwelcome-guests': {'title': 'Unwelcome Guests', 'description': 'Complete story level 7', 'points': 20, 'category': 'Progression', 'order': 6, 'hidden': False},
+    'destination-metropolis': {'title': 'Destination Metropolis', 'description': 'Complete story level 8', 'points': 20, 'category': 'Progression', 'order': 7, 'hidden': False},
+    'research-and-development': {'title': 'Research and Development', 'description': 'Complete story level 9', 'points': 20, 'category': 'Progression', 'order': 8, 'hidden': False},
+    'down-to-earth': {'title': 'Down to Earth', 'description': 'Complete story level 10', 'points': 20, 'category': 'Progression', 'order': 9, 'hidden': False},
+    'underground-retreat': {'title': 'Underground Retreat', 'description': 'Complete story level 11', 'points': 20, 'category': 'Progression', 'order': 10, 'hidden': False},
+    'the-next-president': {'title': 'The Next President', 'description': 'Complete story level 12', 'points': 20, 'category': 'Progression', 'order': 11, 'hidden': False},
+    'core-instability': {'title': 'Core Instability', 'description': 'Complete story level 13', 'points': 20, 'category': 'Progression', 'order': 12, 'hidden': False},
+    'tower-defiance': {'title': 'Tower Defiance', 'description': 'Complete story level 14', 'points': 20, 'category': 'Progression', 'order': 13, 'hidden': False},
+    'heroes-unite': {'title': 'Heroes Unite', 'description': 'Complete story level 15', 'points': 20, 'category': 'Progression', 'order': 14, 'hidden': False},
+    'city-slicker': {'title': 'City Slicker', 'description': 'Collect all the gold bricks (Single Player Only)', 'points': 60, 'category': 'Collection', 'order': 15, 'hidden': False},
+    'halfway-through': {'title': 'Halfway Through', 'description': 'Get 50% (Single Player Only)', 'points': 30, 'category': 'Progression', 'order': 16, 'hidden': False},
+    'the-end': {'title': 'The End', 'description': 'Get 100% (Single Player Only)', 'points': 100, 'category': 'Mastery', 'order': 17, 'hidden': False},
+    'extra-extra': {'title': 'Extra! Extra!', 'description': 'Collect all the red bricks (Single Player Only)', 'points': 40, 'category': 'Collection', 'order': 18, 'hidden': False},
+    'team-building': {'title': 'Team Building', 'description': 'Unlock all characters (Single Player Only)', 'points': 80, 'category': 'Collection', 'order': 19, 'hidden': False},
+    'super-hero': {'title': 'Super Hero', 'description': 'Get Super Hero in all levels (Single Player Only)', 'points': 60, 'category': 'Challenge', 'order': 20, 'hidden': False},
+    'my-hero': {'title': 'My Hero', 'description': 'Rescue all Citizens in Peril (Single Player Only)', 'points': 60, 'category': 'Challenge', 'order': 21, 'hidden': False},
+    'justice-league': {'title': 'Justice League', 'description': 'Unlock all Justice League characters (Single Player Only)', 'points': 30, 'category': 'Collection', 'order': 22, 'hidden': False},
+    'toy-gotham': {'title': 'Toy Gotham', 'description': 'Complete the Bonus level', 'points': 20, 'category': 'Progression', 'order': 23, 'hidden': False},
+    'super-villain': {'title': 'Super-Villain', 'description': 'Unlock all the Bosses (Single Player Only)', 'points': 40, 'category': 'Collection', 'order': 24, 'hidden': False},
+    'the-house-of-luthor': {'title': 'The House of Luthor', 'description': 'Obtain more than 10,100,000,000 Studs (Single Player Only)', 'points': 40, 'category': 'Challenge', 'order': 25, 'hidden': False},
+    'girl-power': {'title': 'Girl Power', 'description': 'Unlock all female heroes and villains. (Single Player Only)', 'points': 30, 'category': 'Collection', 'order': 26, 'hidden': False},
+    'test-hero': {'title': 'Test Hero', 'description': 'Test a custom character', 'points': 10, 'category': 'Challenge', 'order': 27, 'hidden': False},
+    'combo-hero': {'title': 'Combo Hero', 'description': 'Do a finishing move', 'points': 10, 'category': 'Challenge', 'order': 28, 'hidden': False},
+    'inferior-machines': {'title': 'Inferior Machines', 'description': 'With Brainiac, defeat any LexBot', 'points': 20, 'category': 'Secret', 'order': 29, 'hidden': False},
+    'its-a-bird-its-a-plane': {'title': "It's A Bird... It's A Plane...", 'description': 'Fly with Superman', 'points': 10, 'category': 'Secret', 'order': 30, 'hidden': False},
+    'green-lanterns-light': {'title': "Green Lantern's Light", 'description': 'Defeat Sinestro as Green Lantern', 'points': 30, 'category': 'Secret', 'order': 31, 'hidden': False},
+    'kal-el-last-son-of-krypton': {'title': 'Kal-El Last Son of Krypton', 'description': 'Defeat Zod as Superman', 'points': 30, 'category': 'Secret', 'order': 32, 'hidden': False},
 }
 
 # Classification of how each LB2 achievement is detected:
@@ -263,11 +270,25 @@ class LegoBatman2Adapter(GameAdapter):
     process_names = PROCESS_NAMES
     default_test_slug = "theatrical-pursuits"
     catalog = ACHIEVEMENT_CATALOG
-    detection_status = "save_verified_partial"
+    detection_status = "live_and_save_verified"
 
     snapshot_extension = ".LEGOBATMAN2SAVEGAMEDATA"
 
-    def __init__(self, offsets_path: Path | None = None):
+    def __init__(
+        self,
+        offsets_path: Path | None = None,
+        *,
+        live_path: Path | None = None,
+        game_dirs: list[Path] | None = None,
+        auto_install: bool | None = None,
+    ):
+        self._live_path = Path(live_path) if live_path is not None else None
+        self._game_dirs = [Path(p) for p in game_dirs] if game_dirs is not None else None
+        self.auto_install = (sys.platform == "win32") if auto_install is None else auto_install
+        self._last_install: float | None = None
+        self._install_status: dict[str, str] = {}
+        self._live_cache_key: tuple | None = None
+        self._live_cache: list[str] = []
         self.offsets_path = offsets_path or (Path(__file__).resolve().parent.parent / "lb2_offsets.json")
         # Optional synced/cached rules file (%LOCALAPPDATA%\\LegacyAchievements\\library\\rules\\213330.json).
         self.cached_rules_path: Path | None = None
@@ -379,6 +400,43 @@ class LegoBatman2Adapter(GameAdapter):
         cfg["verified"] = bool(cfg.get("verified")) if not isinstance(cfg.get("verified"), str) else cfg.get("verified", "").strip().lower() in ("1", "true", "yes")
         return cfg, source
 
+    def _ensure_bridges(self) -> None:
+        if not self.auto_install:
+            return
+        now = time.monotonic()
+        if self._last_install is not None and now - self._last_install < 60.0:
+            return
+        self._last_install = now
+        try:
+            dirs = self._game_dirs if self._game_dirs is not None else lb2_bridge.discover_game_dirs()
+            running = bool(lb2_bridge._processes()) if dirs else False
+            for game in dirs:
+                status = lb2_bridge.install_bridge(game, running=running)
+                if self._install_status.get(str(game)) != status:
+                    lb2_bridge.LOG.info("LEGO Batman 2 bridge %s: %s", game, status)
+                    self._install_status[str(game)] = status
+        except Exception as exc:
+            lb2_bridge.LOG.warning("LEGO Batman 2 bridge discovery skipped: %s", exc)
+
+    def poll_telemetry(self) -> list[tuple[str, str]]:
+        path = self._live_path or lb2_bridge.live_state_path()
+        try:
+            st = path.stat()
+            key = (str(path), st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino)
+            if key != self._live_cache_key:
+                parsed = lb2_bridge.read_live_state(path, ACHIEVEMENT_CATALOG)
+                if parsed is not None:
+                    # Never revoke an unlock because a later snapshot omits it.
+                    for slug in parsed:
+                        if slug not in self._live_cache:
+                            self._live_cache.append(slug)
+                    self._live_cache_key = key
+        except OSError:
+            pass
+        self._ensure_bridges()
+        # The multi-game watcher deduplicates announcements and preserves earlier unlocks.
+        return [(slug, "LEGO Batman 2 live tracking") for slug in self._live_cache]
+
     def save_dirs(self, extra_dirs: list[str] | None = None) -> list[Path]:
         candidates: list[Path] = []
         seen: set[str] = set()
@@ -464,13 +522,27 @@ class LegoBatman2Adapter(GameAdapter):
         }
 
     def evaluate_save_unlocks(self, parsed: dict[str, Any]) -> list[tuple[str, str]]:
-        if not parsed or not parsed.get("verified_offsets"):
+        if not parsed:
             return []
         data: bytes = parsed.get("raw") or b""
-        rules = self.offsets_cfg.get("rules") or {}
+        bundled = self._read_rules_file(self.offsets_path) or {}
+        rules = {
+            slug: rule for slug, rule in (bundled.get("rules") or {}).items()
+            if isinstance(rule, dict) and rule.get("verified") is True
+        }
+        cached = self.offsets_cfg.get("rules") or {}
+        if parsed.get("verified_offsets") and isinstance(cached, dict):
+            for slug, rule in cached.items():
+                if not isinstance(rule, dict):
+                    continue
+                # An older or incomplete cache must not disable verified save fallback.
+                if slug in rules and (rule.get("verified") is False or
+                        str(rule.get("type") or "").strip().lower() in ("", "disabled", "unverified")):
+                    continue
+                rules[slug] = rule
         unlocks: list[tuple[str, str]] = []
         for slug, rule in rules.items():
-            if slug not in self.catalog or not isinstance(rule, dict):
+            if slug not in ACHIEVEMENT_CATALOG or not isinstance(rule, dict):
                 continue
             if rule.get("verified") is False:
                 continue

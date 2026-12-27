@@ -1,6 +1,6 @@
 {
   "name": "legacyachievements",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "private": true,
   "description": "Shows LegacyAchievements unlocks in Steam's own Achievements section for games without Steam achievements.",
   "scripts": {
