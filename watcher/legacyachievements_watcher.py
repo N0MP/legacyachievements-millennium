@@ -7,7 +7,7 @@ Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Star Wars: The Complete Saga (Steam AppID 32440) — live bridge tracking (38 achievements) with save-file fallback (12 achievements)
   - LEGO Indiana Jones: The Original Adventures (Steam AppID 32330) — live bridge tracking (49 achievements) with save-file fallback (24 achievements)
   - F.E.A.R. (Steam AppID 21090) — read-only live RAM + save/profile watcher (15/15 working achievements, 1,000 points)
-- F.E.A.R.: Extraction Point (Steam AppID 21110) — read-only live RAM + save/profile watcher (6/6 working achievements, 1,000 points)
+- F.E.A.R.: Extraction Point (Steam AppID 21110) — live winmm.dll bridge + read-only RAM + save/profile watcher (10/10 working achievements, 1,000 points)
 - F.E.A.R.: Perseus Mandate (Steam AppID 21120) — live winmm.dll bridge + RAM + save/profile watcher (26 achievements, 1,000 points)
   - Plus any new game added to LegacyAchievements via automatic live catalog sync (/api/games).
 
@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.40.0"
+WATCHER_VERSION = "0.41.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -789,7 +789,7 @@ def apply_live_catalog(exp: "MultiGameSteamLibraryExport") -> bool:
             old = exp.unlocked.get(slug)
             if old is None or (not old and a.get("unlocked_at")):
                 exp.unlocked[slug] = int(a.get("unlocked_at") or 0)
-    if exp.appid in (21000, 32440, 213330, 32330):
+    if exp.appid in (21000, 32440, 213330, 32330, 21110):
         # Older cached catalogs may contain only part of the current achievement set.
         # Keep all bundled achievements and the redistributed point values.
         merged = {}
@@ -1167,7 +1167,7 @@ class MultiGameWatcher:
         if slug in self.unlocked_slugs.setdefault(appid, set()):
             return
         adapter = self.adapters[appid]
-        if appid in (21000, 32440, 213330, 32330) and slug not in adapter.catalog:
+        if appid in (21000, 32440, 213330, 32330, 21110) and slug not in adapter.catalog:
             return
         if getattr(adapter, "_live_catalog", None) is not None and slug not in adapter.catalog:
             return

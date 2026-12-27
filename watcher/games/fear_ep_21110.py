@@ -80,9 +80,6 @@ EP_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
 EP_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int, str], ...] = (
     ("laser-showoff-ep", "laser_carbine", 30, "Type-12 Laser Carbine"),
     ("minigun-marauder-ep", "minigun", 30, "TG-2A Minigun"),
-    ("boomstick-ep", "shotgun", 40, "VK-12 Combat Shotgun"),
-    ("nail-gunner-ep", "penetrator", 30, "HV Penetrator"),
-    ("turret-master-ep", "deployable_turret", 15, "Deployable Turret"),
 )
 
 EP_WORLDS: tuple[str, ...] = (
@@ -102,7 +99,6 @@ EP_WORLDS: tuple[str, ...] = (
 )
 
 EP_TRANSITIONS: dict[tuple[str, str], str] = {
-    ("church_02", "warehouse_01"): "church-of-fear",
     ("warehouse_02", "warehouse_03"): "entering-desolation",
     ("subway_03", "office_01"): "confronting-the-leviathans",
 }
@@ -145,180 +141,75 @@ def scan_ep_phones(data: bytes) -> list[str]:
     return found
 
 
-# 25 achievements — EXACT total = 1,000 pts (all 9 existing slugs preserved untouched)
+# 10 official F.E.A.R. Files Extraction Point achievements — EXACT total = 1,000 pts
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
-    "church-of-fear": {
-        "title": "Sanctuary Lost",
-        "description": "Escape the Church and reach the Warehouse in Extraction Point.",
-        "points": 20,
-        "category": "Progression",
-        "hidden": False,
-    },
     "entering-desolation": {
         "title": "Entering Desolation",
         "description": 'Complete the Extraction Point campaign through "Holiday".',
-        "points": 40,
+        "points": 85,
         "category": "Progression",
         "hidden": False,
     },
     "confronting-the-leviathans": {
         "title": "Confronting the Leviathans",
         "description": 'Complete the Extraction Point campaign through "The L".',
-        "points": 40,
+        "points": 85,
         "category": "Progression",
         "hidden": False,
     },
     "living-in-fear": {
         "title": "Living in Fear",
         "description": "Complete the Extraction Point campaign.",
-        "points": 60,
+        "points": 170,
         "category": "Completion",
         "hidden": False,
     },
     "mastery-of-fear": {
         "title": "Mastery of Fear",
         "description": "Complete the Extraction Point campaign on Extreme.",
-        "points": 100,
+        "points": 210,
         "category": "Completion",
         "hidden": False,
     },
     "achievement-boost": {
         "title": "Achievement Boost",
         "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-        "points": 50,
-        "category": "Collection",
-        "hidden": False,
-    },
-    "take-a-message": {
-        "title": "Take a Message",
-        "description": "Answer all phone messages in the Extraction Point campaign.",
-        "points": 40,
+        "points": 115,
         "category": "Collection",
         "hidden": False,
     },
     "no-batteries": {
         "title": "No Batteries",
         "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
-        "points": 50,
+        "points": 45,
         "category": "Challenge",
         "hidden": False,
     },
     "fear-my-wrath": {
         "title": "Fear My Wrath",
         "description": "Kill every enemy in the Extraction Point campaign.",
-        "points": 80,
+        "points": 155,
         "category": "Challenge",
         "hidden": False,
     },
-    "survivalist-ep": {
-        "title": "Survivalist - EP",
-        "description": "Complete the Extraction Point campaign without dying.",
-        "points": 60,
-        "category": "Challenge",
-        "hidden": False,
-    },
-    "real-time-ep": {
-        "title": "Real Time - EP",
-        "description": "Complete the Extraction Point campaign without using SlowMo.",
-        "points": 50,
-        "category": "Challenge",
-        "hidden": False,
-    },
-    "no-juice-ep": {
-        "title": "No Juice - EP",
-        "description": "Complete the Extraction Point campaign without using any boosters.",
-        "points": 50,
-        "category": "Challenge",
-        "hidden": False,
-    },
-    "slow-jo-ep": {
-        "title": "Slow Jo - EP",
-        "description": "Kill 5 enemies with one SlowMo use in the Extraction Point campaign.",
-        "points": 30,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "explosives-expert-ep": {
-        "title": "Explosives Expert - EP",
-        "description": "Kill 3 or more enemies with a single N6A3, AT-S, or M77 in the Extraction Point campaign.",
-        "points": 30,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "dead-eye-ep": {
-        "title": "Dead Eye - EP",
-        "description": "Kill 75 enemies with headshots in the Extraction Point campaign.",
-        "points": 35,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "environmentalist-ep": {
-        "title": "Environmentalist - EP",
-        "description": "Kill 10 enemies with barrels, fire extinguishers, or fuse boxes in the Extraction Point campaign.",
-        "points": 25,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "brawler-ep": {
-        "title": "Brawler - EP",
-        "description": "Kill 20 enemies with Punches or Rifle Butts in the Extraction Point campaign.",
-        "points": 25,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "black-belt-ep": {
-        "title": "Black Belt - EP",
-        "description": "Kill 20 enemies with Roundhouse Kicks, Flying Kicks, or Slide Tackles in the Extraction Point campaign.",
-        "points": 25,
-        "category": "Combat",
+    "take-a-message": {
+        "title": "Take a Message",
+        "description": "Answer all phone messages in the Extraction Point campaign.",
+        "points": 45,
+        "category": "Collection",
         "hidden": False,
     },
     "laser-showoff-ep": {
-        "title": "Laser Showoff - EP",
+        "title": "Laser Showoff",
         "description": "Kill 30 enemies with the Type-12 Laser Carbine in the Extraction Point campaign.",
-        "points": 30,
+        "points": 45,
         "category": "Combat",
         "hidden": False,
     },
     "minigun-marauder-ep": {
-        "title": "Minigun Marauder - EP",
+        "title": "Minigun Marauder",
         "description": "Kill 30 enemies with the TG-2A Minigun in the Extraction Point campaign.",
-        "points": 30,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "turret-master-ep": {
-        "title": "Turret Master - EP",
-        "description": "Kill 15 enemies with Deployable Turrets in the Extraction Point campaign.",
-        "points": 30,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "heavy-metal-ep": {
-        "title": "Heavy Metal - EP",
-        "description": "Destroy 3 REV6 Powered Armor units in the Extraction Point campaign.",
-        "points": 30,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "ghost-buster-ep": {
-        "title": "Ghost Hunter - EP",
-        "description": "Defeat 10 Phantoms in the Extraction Point campaign.",
-        "points": 25,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "boomstick-ep": {
-        "title": "Pumpshotty Ownage - EP",
-        "description": "Kill 40 enemies with the VK-12 Combat Shotgun in the Extraction Point campaign.",
-        "points": 25,
-        "category": "Combat",
-        "hidden": False,
-    },
-    "nail-gunner-ep": {
-        "title": "Perforator - EP",
-        "description": "Kill 30 enemies with the HV Penetrator in the Extraction Point campaign.",
-        "points": 20,
+        "points": 45,
         "category": "Combat",
         "hidden": False,
     },
@@ -605,6 +496,11 @@ class EpAchievementTracker:
                     st.update(loaded)
             except Exception:
                 pass
+        if isinstance(st.get("unlocked"), dict):
+            st["unlocked"] = {
+                slug: when for slug, when in st["unlocked"].items()
+                if slug in ACHIEVEMENT_CATALOG
+            }
         return st
 
     def save_state(self) -> None:
@@ -663,12 +559,6 @@ class EpAchievementTracker:
         if self.state.get("run_started"):
             if not self.state.get("run_flashlight_depleted"):
                 self._mark_unlocked(out, "no-batteries", f"Completed Extraction Point without depleting flashlight ({source})")
-            if not self.state.get("run_died"):
-                self._mark_unlocked(out, "survivalist-ep", f"Completed Extraction Point without dying ({source})")
-            if not self.state.get("run_slowmo_used"):
-                self._mark_unlocked(out, "real-time-ep", f"Completed Extraction Point without SlowMo ({source})")
-            if not self.state.get("run_booster_used"):
-                self._mark_unlocked(out, "no-juice-ep", f"Completed Extraction Point without boosters ({source})")
             ckills = int(self.state.get("run_campaign_kills") or 0)
             if ckills >= FEAR_MY_WRATH_MIN_KILLS:
                 self._mark_unlocked(out, "fear-my-wrath", f"Killed {ckills} enemies in Extraction Point ({source})")
@@ -715,24 +605,6 @@ class EpAchievementTracker:
                 self.state["run_campaign_kills"] = ck
                 dirty = True
 
-            if int(stats.get("max_explosive_multikill") or 0) >= 3:
-                self._mark_unlocked(out, "explosives-expert-ep", "Bridge: 3+ kills with single explosive")
-            if int(stats.get("environmental_kills") or 0) >= 10:
-                self._mark_unlocked(out, "environmentalist-ep", "Bridge: 10+ environmental kills")
-            if int(stats.get("max_slowmo_kills") or 0) >= 5:
-                self._mark_unlocked(out, "slow-jo-ep", "Bridge: 5+ kills in single SlowMo")
-            if int(stats.get("headshot_kills") or 0) >= 75:
-                self._mark_unlocked(out, "dead-eye-ep", "Bridge: 75+ headshot kills")
-            if int(stats.get("punch_melee_kills") or 0) >= 20:
-                self._mark_unlocked(out, "brawler-ep", "Bridge: 20+ punch/rifle-butt kills")
-            if int(stats.get("kick_melee_kills") or 0) >= 20:
-                self._mark_unlocked(out, "black-belt-ep", "Bridge: 20+ kick/slide-tackle kills")
-            if int(stats.get("turret_kills") or 0) >= 15:
-                self._mark_unlocked(out, "turret-master-ep", "Bridge: 15+ Deployable Turret kills")
-            if int(stats.get("rev6_kills") or 0) >= 3:
-                self._mark_unlocked(out, "heavy-metal-ep", "Bridge: 3+ REV6 Powered Armor kills")
-            if int(stats.get("phantom_kills") or 0) >= 10:
-                self._mark_unlocked(out, "ghost-buster-ep", "Bridge: 10+ Phantom kills")
 
         wmap = doc.get("weapon_kills")
         if isinstance(wmap, dict):
@@ -773,7 +645,7 @@ class EpAchievementTracker:
 
         alive = snap.player_ptr != 0 and snap.player_state == 1 and (snap.destructible_flags & 0x02) == 0
 
-        # Death tracking for Survivalist - EP
+        # Death tracking
         if snap.player_ptr != 0:
             if snap.player_state == 2 or (snap.destructible_flags & 0x02) != 0:
                 if not self.state.get("run_died"):

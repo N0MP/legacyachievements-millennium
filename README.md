@@ -11,7 +11,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | LEGO Star Wars: The Complete Saga | 38 | 1,000 |
 | LEGO Indiana Jones: The Original Adventures | 49 | 1,000 |
 | F.E.A.R. | 29 | 1,000 |
-| F.E.A.R.: Extraction Point | 25 | 1,000 |
+| F.E.A.R.: Extraction Point | 10 | 1,000 |
 | F.E.A.R.: Perseus Mandate | 26 | 1,000 |
 | F.E.A.R. 2: Project Origin | 39 | 1,000 |
 | The Elder Scrolls III: Morrowind | 50 | 1,000 |

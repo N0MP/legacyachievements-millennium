@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.40.0"
+local PLUGIN_VERSION = "0.41.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -1505,7 +1505,7 @@ function get_library_achievements(appid_arg)
         end
     end
 
-    if (appid == 32330 or appid == 21000 or appid == 32440 or appid == 213330) and source == "live" then
+    if (appid == 32330 or appid == 21000 or appid == 32440 or appid == 213330 or appid == 21110) and source == "live" then
         -- Older synced catalogs may contain only part of the current achievement set.
         -- Display the bundled set while preserving unlocks and rarity.
         local text = read_file(bundled_path)

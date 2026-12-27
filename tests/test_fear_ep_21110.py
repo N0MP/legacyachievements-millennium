@@ -16,31 +16,59 @@ from games import fearxp_bridge  # noqa: E402
 from games import fear_ep_21110 as ep  # noqa: E402
 
 
-ORIGINAL_9_SLUGS = {
-    "entering-desolation",
-    "confronting-the-leviathans",
-    "living-in-fear",
-    "mastery-of-fear",
-    "achievement-boost",
-    "take-a-message",
-    "no-batteries",
-    "laser-showoff-ep",
-    "minigun-marauder-ep",
+OFFICIAL_ACHIEVEMENTS = {
+    "entering-desolation": ("Entering Desolation", 85, "Complete the Extraction Point campaign through \"Holiday\"."),
+    "confronting-the-leviathans": ("Confronting the Leviathans", 85, "Complete the Extraction Point campaign through \"The L\"."),
+    "living-in-fear": ("Living in Fear", 170, "Complete the Extraction Point campaign."),
+    "mastery-of-fear": ("Mastery of Fear", 210, "Complete the Extraction Point campaign on Extreme."),
+    "achievement-boost": ("Achievement Boost", 115, "Find all the health and slo-mo boosters in the Extraction Point campaign."),
+    "no-batteries": ("No Batteries", 45, "Complete the Extraction Point campaign without letting the flashlight run down."),
+    "fear-my-wrath": ("Fear My Wrath", 155, "Kill every enemy in the Extraction Point campaign."),
+    "take-a-message": ("Take a Message", 45, "Answer all phone messages in the Extraction Point campaign."),
+    "laser-showoff-ep": ("Laser Showoff", 45, "Kill 30 enemies with the Type-12 Laser Carbine in the Extraction Point campaign."),
+    "minigun-marauder-ep": ("Minigun Marauder", 45, "Kill 30 enemies with the TG-2A Minigun in the Extraction Point campaign."),
 }
+
+REMOVED_SLUGS = [
+    "church-of-fear",
+    "survivalist-ep",
+    "real-time-ep",
+    "no-juice-ep",
+    "slow-jo-ep",
+    "explosives-expert-ep",
+    "dead-eye-ep",
+    "environmentalist-ep",
+    "brawler-ep",
+    "black-belt-ep",
+    "turret-master-ep",
+    "heavy-metal-ep",
+    "ghost-buster-ep",
+    "boomstick-ep",
+    "nail-gunner-ep",
+]
 
 
 def test_catalog_integrity_and_1000_points():
     cat = ep.ACHIEVEMENT_CATALOG
-    assert len(cat) == 25
-    assert ORIGINAL_9_SLUGS.issubset(set(cat.keys()))
-    assert "fear-my-wrath" in cat
+    assert list(cat) == list(OFFICIAL_ACHIEVEMENTS)
+    assert len(cat) == 10
+    assert not set(REMOVED_SLUGS).intersection(cat)
     total_pts = sum(int(v["points"]) for v in cat.values())
     assert total_pts == 1000, f"Expected 1000 pts, got {total_pts}"
-    for slug, meta in cat.items():
-        assert meta["title"].strip()
-        assert meta["description"].strip()
-        assert meta["points"] > 0
+    for order, (slug, meta) in enumerate(cat.items()):
+        assert (meta["title"], meta["points"], meta["description"]) == OFFICIAL_ACHIEVEMENTS[slug]
         assert meta["category"] in ("Progression", "Completion", "Collection", "Challenge", "Combat")
+        assert ep.FearExtractionPointAdapter.catalog[slug]["order"] == order
+
+
+def test_removed_achievements_ignored_from_saved_state_and_old_bridge(tmp_path: Path):
+    state = tmp_path / "state.json"
+    state.write_text(json.dumps({"unlocked": {**{slug: 1 for slug in REMOVED_SLUGS}, "entering-desolation": 2}}))
+    tracker = ep.EpAchievementTracker(state_path=state)
+    assert tracker.state["unlocked"] == {"entering-desolation": 2}
+    assert tracker.process_live_bridge_state({"unlocked": REMOVED_SLUGS}) == []
+    tracker.save_state()
+    assert json.loads(state.read_text())["unlocked"] == {"entering-desolation": 2}
 
 
 def test_bridge_install_and_safety(tmp_path: Path):
@@ -74,7 +102,7 @@ def test_live_bridge_doc_validation():
     good = json.dumps({
         "format": "legacyachievements-fearxp-live-v1",
         "appid": 21110,
-        "unlocked": ["dead-eye-ep"],
+        "unlocked": ["laser-showoff-ep"],
         "stats": {"headshot_kills": 75},
     })
     assert fearxp_bridge.parse_live_state_doc(good) is not None
@@ -123,22 +151,7 @@ def test_live_bridge_combat_and_weapon_unlocks(tmp_path: Path):
     }
     live_file.write_text(json.dumps(doc), encoding="utf-8")
     unlocked = {slug for slug, _ in adapter.poll_live()}
-    expected = {
-        "dead-eye-ep",
-        "brawler-ep",
-        "black-belt-ep",
-        "turret-master-ep",
-        "heavy-metal-ep",
-        "ghost-buster-ep",
-        "environmentalist-ep",
-        "slow-jo-ep",
-        "explosives-expert-ep",
-        "laser-showoff-ep",
-        "minigun-marauder-ep",
-        "boomstick-ep",
-        "nail-gunner-ep",
-    }
-    assert expected.issubset(unlocked)
+    assert unlocked == {"laser-showoff-ep", "minigun-marauder-ep"}
     # Second poll with unchanged file should return empty (mtime/size cached)
     assert adapter.poll_live() == []
 
@@ -154,7 +167,7 @@ def test_perfect_challenge_run_completion(tmp_path: Path):
             world=f"{w}.World00p", player_ptr=0x1000, player_state=1, max_hp=100.0, max_slowmo=10.0, flashlight_charge=18.0
         )))
     slugs_mid = {s for s, _ in out_all}
-    assert {"church-of-fear", "entering-desolation", "confronting-the-leviathans"}.issubset(slugs_mid)
+    assert slugs_mid == {"entering-desolation", "confronting-the-leviathans"}
 
     # Bridge reports 195 campaign kills, no deaths, no SlowMo
     tracker.process_live_bridge_state({
@@ -173,11 +186,8 @@ def test_perfect_challenge_run_completion(tmp_path: Path):
         "living-in-fear",
         "mastery-of-fear",
         "no-batteries",
-        "survivalist-ep",
-        "real-time-ep",
-        "no-juice-ep",
         "fear-my-wrath",
-    }.issubset(end_unlocks)
+    } == end_unlocks
 
 
 def test_failed_challenges_blocked_on_completion(tmp_path: Path):
@@ -198,7 +208,7 @@ def test_failed_challenges_blocked_on_completion(tmp_path: Path):
     ))
     end_unlocks = {s for s, _ in tracker.process_game_ini_event({"end_game": True}, is_initial_scan=False)}
     assert "living-in-fear" in end_unlocks
-    for blocked in ("mastery-of-fear", "no-batteries", "survivalist-ep", "real-time-ep", "no-juice-ep", "fear-my-wrath"):
+    for blocked in ("mastery-of-fear", "no-batteries", "fear-my-wrath", *REMOVED_SLUGS):
         assert blocked not in end_unlocks
 
 
@@ -212,15 +222,20 @@ def test_phones_and_boosters(tmp_path: Path):
 def test_bundled_catalog_and_icons():
     cat = json.loads((PLUGIN / "data" / "21110.json").read_text())["achievements"]
     assert {a["slug"] for a in cat} == set(ep.ACHIEVEMENT_CATALOG)
-    assert len(cat) == 25
+    assert len(cat) == 10
+    assert [a["slug"] for a in cat] == list(OFFICIAL_ACHIEVEMENTS)
     assert sum(a["points"] for a in cat) == 1000
     for a in cat:
-        assert a["points"] == ep.ACHIEVEMENT_CATALOG[a["slug"]]["points"]
+        assert (a["title"], a["points"], a["description"]) == OFFICIAL_ACHIEVEMENTS[a["slug"]]
+        assert a["order"] == list(OFFICIAL_ACHIEVEMENTS).index(a["slug"])
         for key in ("icon", "lockedIcon"):
             raw = (PLUGIN / "data" / a[key]).read_bytes()
             assert raw[:8] == b"\x89PNG\r\n\x1a\n"
             assert int.from_bytes(raw[16:20], "big") == 256
             assert int.from_bytes(raw[20:24], "big") == 256
+    icon_dir = PLUGIN / "data" / "icons" / "21110"
+    expected_icons = {icon_dir / sub / f"{slug}.png" for slug in OFFICIAL_ACHIEVEMENTS for sub in ("", "locked")}
+    assert set(icon_dir.rglob("*.png")) == expected_icons
 
 
 def test_watcher_deploys_before_launch_and_reads_live_unlocks(tmp_path, monkeypatch):
@@ -252,17 +267,33 @@ def test_watcher_deploys_before_launch_and_reads_live_unlocks(tmp_path, monkeypa
     live.write_text(json.dumps({
         "format": fearxp_bridge.LIVE_FORMAT,
         "appid": 21110,
-        "unlocked": ["dead-eye-ep"],
+        "unlocked": ["laser-showoff-ep", *REMOVED_SLUGS],
     }))
     w.MultiGameWatcher.poll_fear_live_bridges(fake)
-    assert (21110, "dead-eye-ep") in announced
+    assert announced == [(21110, "laser-showoff-ep")]
 
     live.write_text(json.dumps({
         "format": fearxp_bridge.LIVE_FORMAT,
         "appid": 21110,
-        "unlocked": ["dead-eye-ep", "slow-jo-ep"],
+        "unlocked": ["laser-showoff-ep", "fear-my-wrath", *REMOVED_SLUGS],
     }))
     running["value"] = False
     fake.active_process = None
     w.MultiGameWatcher.poll_fear_live_bridges(fake)
-    assert (21110, "slow-jo-ep") in announced
+    assert announced == [(21110, "laser-showoff-ep"), (21110, "fear-my-wrath")]
+
+
+def test_stale_live_catalog_cannot_restore_removed_achievements(tmp_path: Path, monkeypatch):
+    from types import SimpleNamespace
+    import legacyachievements_watcher as w
+
+    adapter = ep.FearExtractionPointAdapter(state_path=tmp_path / "state.json", game_dirs=[])
+    stale = [{"slug": slug, "title": slug, "points": 20} for slug in REMOVED_SLUGS]
+    stale += [{"slug": slug, "title": title + " - EP", "points": 30} for slug, (title, _, _) in OFFICIAL_ACHIEVEMENTS.items()]
+    monkeypatch.setattr(w, "user_library_dir", lambda cfg: tmp_path)
+    monkeypatch.setattr(w.live_sync, "load_cached", lambda lib, appid: {"appid": 21110, "achievements": stale})
+    exp = SimpleNamespace(cfg={}, appid=21110, adapter=adapter, unlocked={}, rarity={}, rarity_from_site=False)
+    assert w.apply_live_catalog(exp)
+    assert list(adapter.catalog) == list(OFFICIAL_ACHIEVEMENTS)
+    assert sum(a["points"] for a in adapter.catalog.values()) == 1000
+    assert adapter.catalog["laser-showoff-ep"]["title"] == "Laser Showoff"
