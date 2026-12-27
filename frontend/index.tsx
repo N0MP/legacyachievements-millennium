@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.4.0";
+const VERSION = "0.4.1";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -98,13 +98,18 @@ let supported = new Set<number>();
 const data = new Map<number, LibraryData>();
 const revisions = new Map<number, string>();
 
+let diagnosticsLogged = false;
+
 async function loadSupported(): Promise<void> {
     const res = await parseBackend<{ ok: boolean; appids: unknown; version?: string; library_dir?: string; plugin_root?: string }>(await callListSupported());
     const ids = Array.isArray(res?.appids) ? res!.appids : [];
     supported = new Set(ids.map((x) => Number(x)).filter((n) => Number.isFinite(n)));
-    log("backend", res?.version ?? "?", "supports appids:", [...supported].join(", ") || "(none)", "| library dir:", res?.library_dir ?? "?");
-    const diag = await parseBackend<unknown>(await callDiagnostics());
-    log("diagnostics:", JSON.stringify(diag));
+    if (!diagnosticsLogged) {
+        diagnosticsLogged = true;
+        log("backend", res?.version ?? "?", "supports appids:", [...supported].join(", ") || "(none)", "| library dir:", res?.library_dir ?? "?");
+        const diag = await parseBackend<unknown>(await callDiagnostics());
+        log("diagnostics:", JSON.stringify(diag));
+    }
 }
 
 async function refreshData(appid: number, quiet = false): Promise<boolean> {

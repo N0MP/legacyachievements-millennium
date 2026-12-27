@@ -1,6 +1,6 @@
 # LegacyAchievements for Steam Millennium
 
-Version 0.4.0
+Version 0.4.1
 
 LegacyAchievements adds custom achievements to older games that don't have Steam achievements. The plugin starts a background watcher when Steam starts, detects unlocks from game saves (and, for LEGO Batman, live game events), shows unlock notifications, and displays achievements in Steam's Achievements section. If you connect your LegacyAchievements account, unlocks are also saved to your profile on the website.
 
@@ -20,7 +20,7 @@ Every game totals 1,000 points. Additional games published on the website appear
 Requirements: Windows, Steam with [Millennium](https://steambrew.app/), and Python 3. The watcher uses only the Python standard library.
 
 1. Fully exit Steam, including from the system tray.
-2. Download `legacyachievements-all-in-one-v0.4.0.zip` from the [GitHub Releases page](https://github.com/N0MP/legacyachievements-millennium/releases).
+2. Download `legacyachievements-all-in-one-v0.4.1.zip` from the [GitHub Releases page](https://github.com/N0MP/legacyachievements-millennium/releases).
 3. Extract it into Steam's `millennium\plugins` folder, so that you have:
    `<Steam folder>\millennium\plugins\legacyachievements\plugin.json`
    For example: `C:\Program Files (x86)\Steam\millennium\plugins\legacyachievements`.

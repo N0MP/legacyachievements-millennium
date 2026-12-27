@@ -1,4 +1,4 @@
-"""Background live catalog, icon and unlock-rule synchronization (v0.4.0)."""
+"""Background live catalog, icon and unlock-rule synchronization (v0.4.1)."""
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +20,8 @@ from typing import Any
 import calibration
 import lego_batman_watcher as lb1
 
-VERSION = "0.4.0"
+VERSION = "0.4.1"
+MIN_CACHE_VERSION = "0.4.0"
 DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 FORMAT = "legacyachievements-live-v1"
@@ -96,7 +97,7 @@ def load_cached(lib: Path, appid: int) -> dict | None:
     if doc.get("appid") != int(appid) or not isinstance(doc.get("achievements"), list):
         return None
     # A newer plugin installation supersedes catalogs cached by an older release.
-    if version_tuple(doc.get("plugin_version")) < version_tuple(VERSION):
+    if version_tuple(doc.get("plugin_version")) < version_tuple(MIN_CACHE_VERSION):
         return None
     seen = set()
     for a in doc["achievements"]:

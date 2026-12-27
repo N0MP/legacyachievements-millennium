@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.4.0).
+r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.4.1).
 
 Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Batman: The Videogame (Steam AppID 21000) — LiveSplit V4 RAM hooks + save parser (19/19 working achievements, 1,000 points)
@@ -52,7 +52,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.4.0"
+WATCHER_VERSION = "0.4.1"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -172,6 +172,46 @@ def write_pid_file() -> Path:
     tmp.write_text(f"{os.getpid()}\n", encoding="utf-8")
     os.replace(tmp, p)
     return p
+
+
+def heartbeat_file_path() -> Path:
+    return user_data_dir() / "watcher.heartbeat"
+
+
+def write_heartbeat() -> None:
+    p = heartbeat_file_path()
+    tmp = p.with_name(f"watcher.heartbeat.{os.getpid()}.tmp")
+    try:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        tmp.write_text(f"{os.getpid()}|{int(time.time())}\n", encoding="ascii")
+        os.replace(tmp, p)
+    except OSError:
+        # Windows may briefly lock the file while Lua reads it; retry on the next beat.
+        try:
+            tmp.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+
+def remove_heartbeat() -> None:
+    p = heartbeat_file_path()
+    try:
+        raw = p.read_text(encoding="ascii").strip()
+        if raw.split("|", 1)[0] == str(os.getpid()):
+            p.unlink(missing_ok=True)
+    except OSError:
+        pass
+
+
+def stop_requested_by_file() -> bool:
+    p = user_data_dir() / "watcher.stop"
+    try:
+        if p.read_text(encoding="ascii").strip() == str(os.getpid()):
+            p.unlink(missing_ok=True)
+            return True
+    except OSError:
+        pass
+    return False
 
 
 def remove_pid_file() -> None:
@@ -501,7 +541,7 @@ def _site_base(cfg: dict[str, Any]) -> str:
 def _icon_headers(cfg: dict[str, Any], url: str) -> dict[str, str]:
     headers = {
         "Accept": "image/png,image/*;q=0.8,*/*;q=0.1",
-        "User-Agent": "LegacyAchievementsWatcher/0.4.0",
+        "User-Agent": "LegacyAchievementsWatcher/0.4.1",
     }
     bypass = str(cfg.get("vercel_bypass_token") or "").strip()
     base = _site_base(cfg)
@@ -1237,8 +1277,23 @@ class MultiGameWatcher:
             self._poll_lb1_memory(pid, exe_name, inspect)
 
     def loop(self, inspect: bool = False) -> None:
+        global _stop_requested
         write_pid_file()
+        write_heartbeat()
         atexit.register(remove_pid_file)
+        atexit.register(remove_heartbeat)
+        heartbeat_stop = threading.Event()
+
+        def heartbeat_worker() -> None:
+            global _stop_requested
+            while not heartbeat_stop.wait(2.0):
+                if stop_requested_by_file():
+                    _stop_requested = True
+                if not heartbeat_stop.is_set():
+                    write_heartbeat()
+
+        heartbeat_thread = threading.Thread(target=heartbeat_worker, name="legacyachievements-heartbeat", daemon=True)
+        heartbeat_thread.start()
         for sig_name in ("SIGTERM", "SIGINT"):
             sig = getattr(signal, sig_name, None)
             if sig is not None:
@@ -1355,9 +1410,12 @@ class MultiGameWatcher:
         except KeyboardInterrupt:
             log("Stopped.")
         finally:
+            heartbeat_stop.set()
+            heartbeat_thread.join(timeout=1.0)
             if self.lb1_memory is not None:
                 self.lb1_memory.close()
             self.toasts.wait(1.0)
+            remove_heartbeat()
             remove_pid_file()
             log("Watcher exited cleanly.")
 

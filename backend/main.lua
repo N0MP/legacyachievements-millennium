@@ -1,4 +1,4 @@
--- LegacyAchievements Millennium backend (Lua) — v0.4.0 All-in-One Plugin.
+-- LegacyAchievements Millennium backend (Lua) — v0.4.1 All-in-One Plugin.
 --
 -- Manages the bundled Python multi-game watcher (watcher/legacyachievements_watcher.py):
 --   - Auto-starts silently on Steam startup (on_load) with zero console window
@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.4.0"
+local PLUGIN_VERSION = "0.4.1"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -119,16 +119,65 @@ local function watcher_script_path()
     return root .. sep .. "watcher" .. sep .. "legacyachievements_watcher.py"
 end
 
+local function run_hidden(cmd)
+    if is_windows() and type(utils.exec) == "function" then
+        local ok, output, status = pcall(utils.exec, cmd)
+        if not ok or output == nil then return false end
+        return status == nil or status == 0
+    end
+    local ok = pcall(os.execute, cmd)
+    return ok
+end
+
+local ensured_dirs = {}
+
 local function ensure_dir(path)
     if not path or path == "" then return false end
-    if is_windows() then
-        local p = path:gsub("/", "\\"):gsub('"', "")
-        pcall(os.execute, 'mkdir "' .. p .. '" >NUL 2>&1')
-    else
-        local p = path:gsub("'", "'\\''")
-        pcall(os.execute, "mkdir -p '" .. p .. "' >/dev/null 2>&1")
+    if ensured_dirs[path] then return true end
+
+    local ok_dir, is_dir = pcall(function()
+        if type(fs.is_directory) == "function" then return fs.is_directory(path) end
+        return false
+    end)
+    if ok_dir and is_dir then
+        ensured_dirs[path] = true
+        return true
     end
-    return true
+
+    local sep = is_windows() and "\\" or "/"
+    local probe = path .. sep .. ".la_dir_probe"
+    local f = io.open(probe, "w")
+    if f then
+        f:close()
+        os.remove(probe)
+        ensured_dirs[path] = true
+        return true
+    end
+
+    local created = false
+    pcall(function()
+        if type(fs.create_directories) == "function" then
+            fs.create_directories(path)
+            created = fs.is_directory(path) and true or false
+        end
+    end)
+    if not created then
+        if is_windows() then
+            local win = path:gsub("/", "\\"):gsub('"', "")
+            run_hidden('mkdir "' .. win .. '" >NUL 2>&1')
+        else
+            run_hidden("mkdir -p '" .. path:gsub("'", "'\\''") .. "' >/dev/null 2>&1")
+        end
+        local check = io.open(probe, "w")
+        if check then
+            check:close()
+            os.remove(probe)
+            created = true
+        end
+    end
+    -- Attempt creation at most once per directory during this backend session.
+    ensured_dirs[path] = true
+    return created
 end
 
 local function read_file(path)
@@ -598,7 +647,37 @@ local function load_config()
     return cfg
 end
 
+local HEARTBEAT_TIMEOUT = 20
+local STARTUP_GRACE = 30
+local RETRY_DELAYS = { 60, 120, 300 }
+local last_launch_attempt_ts = nil
+local launch_attempts = 0
+local auto_monitor = false
+local last_oneshot_ts = nil
+
+local function heartbeat_path()
+    local dir, sep = data_dir()
+    return dir .. sep .. "watcher.heartbeat"
+end
+
+local function read_heartbeat()
+    local f = io.open(heartbeat_path(), "rb")
+    if not f then return nil, nil end
+    local raw = f:read("*a") or ""
+    f:close()
+    local pid, ts = raw:match("^%s*(%d+)|(%d+)")
+    pid, ts = tonumber(pid), tonumber(ts)
+    if not pid or not ts or pid <= 0 then return nil, nil end
+    local age = os.time() - ts
+    if age <= HEARTBEAT_TIMEOUT and age >= -5 then
+        return math.floor(pid), ts
+    end
+    return nil, nil
+end
+
 local function read_pid()
+    local heartbeat_pid = read_heartbeat()
+    if heartbeat_pid then return heartbeat_pid end
     local p = pid_path()
     local f = io.open(p, "rb")
     if not f then return tracked_pid end
@@ -609,23 +688,12 @@ local function read_pid()
     return tracked_pid
 end
 
+-- Pure file I/O: never starts a process while checking watcher status.
 local function is_pid_running(pid)
     pid = tonumber(pid)
     if not pid or pid <= 0 then return false end
-    pid = math.floor(pid)
-    if is_windows() then
-        local ok, pipe = pcall(io.popen, 'tasklist /FI "PID eq ' .. tostring(pid) .. '" /NH /FO CSV 2>NUL', "r")
-        if not ok or not pipe then return false end
-        local out = pipe:read("*a") or ""
-        pipe:close()
-        return out:find('"' .. tostring(pid) .. '"', 1, true) ~= nil
-    else
-        local ok, r1, _, r3 = pcall(os.execute, "kill -0 " .. tostring(pid) .. " 2>/dev/null")
-        if not ok then return false end
-        if type(r1) == "boolean" then return r1 end
-        if type(r1) == "number" then return r1 == 0 end
-        return r3 == 0
-    end
+    local heartbeat_pid = read_heartbeat()
+    return heartbeat_pid ~= nil and heartbeat_pid == math.floor(pid)
 end
 
 local function ps_quote(s)
@@ -663,12 +731,114 @@ function build_windows_launch_command(script_path, pid_file, extra_args)
     return 'start "" /B powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "' .. escaped_ps .. '"'
 end
 
+local function vb_quote(value)
+    return '"' .. tostring(value):gsub('"', '""'):gsub("[\r\n]", "") .. '"'
+end
+
+local function utf16le(text)
+    local out = { string.char(255, 254) }
+    local i = 1
+    local function put(n)
+        out[#out + 1] = string.char(n % 256, math.floor(n / 256))
+    end
+    while i <= #text do
+        local c = string.byte(text, i)
+        local cp, len = c, 1
+        if c >= 240 and i + 3 <= #text then
+            cp = (c - 240) * 262144 + (string.byte(text, i + 1) - 128) * 4096
+                + (string.byte(text, i + 2) - 128) * 64 + (string.byte(text, i + 3) - 128)
+            len = 4
+        elseif c >= 224 and i + 2 <= #text then
+            cp = (c - 224) * 4096 + (string.byte(text, i + 1) - 128) * 64 + (string.byte(text, i + 2) - 128)
+            len = 3
+        elseif c >= 192 and i + 1 <= #text then
+            cp = (c - 192) * 64 + (string.byte(text, i + 1) - 128)
+            len = 2
+        end
+        if cp > 65535 then
+            cp = cp - 65536
+            put(55296 + math.floor(cp / 1024))
+            put(56320 + cp % 1024)
+        else
+            put(cp)
+        end
+        i = i + len
+    end
+    return table.concat(out)
+end
+
+function build_windows_vbs(script_path, extra_args)
+    local win_script = tostring(script_path or ""):gsub("/", "\\")
+    local args = '"' .. win_script .. '"'
+    if type(extra_args) == "table" then
+        for _, a in ipairs(extra_args) do
+            args = args .. ' "' .. tostring(a):gsub('"', "") .. '"'
+        end
+    end
+    local lines = {
+        "Option Explicit",
+        "Dim sh, fso, names, i, exe, args, result",
+        "Set sh = CreateObject(\"WScript.Shell\")",
+        "Set fso = CreateObject(\"Scripting.FileSystemObject\")",
+        "",
+        "Function FindExe(name)",
+        "  Dim folders, folder, candidate, j",
+        "  folders = Split(sh.ExpandEnvironmentStrings(\"%PATH%\"), \";\")",
+        "  For j = 0 To UBound(folders)",
+        "    folder = Trim(folders(j))",
+        "    If Len(folder) >= 2 Then",
+        "      If Left(folder, 1) = Chr(34) And Right(folder, 1) = Chr(34) Then folder = Mid(folder, 2, Len(folder) - 2)",
+        "    End If",
+        "    If Len(folder) > 0 Then",
+        "      If Right(folder, 1) <> \"\\\" Then folder = folder & \"\\\"",
+        "      candidate = folder & name",
+        "      On Error Resume Next",
+        "      If fso.FileExists(candidate) Then",
+        "        FindExe = candidate",
+        "        Exit Function",
+        "      End If",
+        "      Err.Clear",
+        "      On Error GoTo 0",
+        "    End If",
+        "  Next",
+        "  FindExe = \"\"",
+        "End Function",
+        "",
+        "names = Array(\"pythonw.exe\", \"pyw.exe\", \"py.exe\", \"python.exe\")",
+        "exe = \"\"",
+        "For i = 0 To UBound(names)",
+        "  exe = FindExe(names(i))",
+        "  If exe <> \"\" Then Exit For",
+        "Next",
+        "If exe = \"\" Then WScript.Quit 1",
+        "args = " .. vb_quote(args),
+        "If LCase(fso.GetFileName(exe)) = \"py.exe\" Or LCase(fso.GetFileName(exe)) = \"pyw.exe\" Then args = \"-3 \" & args",
+        "On Error Resume Next",
+        "sh.Run Chr(34) & exe & Chr(34) & \" \" & args, 0, False",
+        "If Err.Number <> 0 Then WScript.Quit 1",
+    }
+    return table.concat(lines, "\r\n") .. "\r\n"
+end
+
 local function stop_watcher_internal()
     local pid = read_pid()
     local stopped = false
-    if pid and is_pid_running(pid) then
+    local running = pid and is_pid_running(pid)
+    -- A watcher that is still starting may have written its PID but not yet its heartbeat.
+    if not running and pid and last_launch_attempt_ts and (os.time() - last_launch_attempt_ts) < STARTUP_GRACE then
+        running = true
+    end
+    if running then
         if is_windows() then
-            pcall(os.execute, 'taskkill /PID ' .. tostring(pid) .. ' /T /F >NUL 2>&1')
+            local cmd = 'taskkill /PID ' .. tostring(pid) .. ' /T /F >NUL 2>&1'
+            if type(utils.exec) == "function" then
+                run_hidden(cmd)
+            else
+                -- Fallback: ask the watcher to exit through a file, without opening a console.
+                local dir, sep = data_dir()
+                local f = io.open(dir .. sep .. "watcher.stop", "wb")
+                if f then f:write(tostring(pid)); f:close() end
+            end
         else
             pcall(os.execute, "kill " .. tostring(pid) .. " 2>/dev/null")
         end
@@ -676,18 +846,43 @@ local function stop_watcher_internal()
         log_info("Stopped watcher process (PID " .. tostring(pid) .. ")")
     end
     tracked_pid = nil
+    last_launch_attempt_ts = nil
     pcall(os.remove, pid_path())
+    pcall(os.remove, heartbeat_path())
     return stopped, pid
 end
 
 local function start_watcher_internal(extra_args)
     local is_oneshot = type(extra_args) == "table" and #extra_args > 0
+    local now = os.time()
     if not is_oneshot then
         local existing = read_pid()
         if existing and is_pid_running(existing) then
             tracked_pid = existing
             return true, existing, "already_running"
         end
+        if last_launch_attempt_ts and now >= last_launch_attempt_ts and now - last_launch_attempt_ts < STARTUP_GRACE then
+            return true, read_pid(), "starting"
+        end
+        if launch_attempts > 0 then
+            if launch_attempts > #RETRY_DELAYS then
+                return false, nil, "retry_limit"
+            end
+            local delay = RETRY_DELAYS[launch_attempts]
+            if last_launch_attempt_ts and now - last_launch_attempt_ts < delay then
+                return false, nil, "retry_backoff"
+            end
+        end
+        last_launch_attempt_ts = now
+        launch_attempts = launch_attempts + 1
+        local dir, sep = data_dir()
+        pcall(os.remove, dir .. sep .. "watcher.stop")
+        pcall(os.remove, heartbeat_path())
+    else
+        if last_oneshot_ts and now >= last_oneshot_ts and now - last_oneshot_ts < 5 then
+            return true, nil, "sync_cooldown"
+        end
+        last_oneshot_ts = now
     end
 
     local script = watcher_script_path()
@@ -701,9 +896,23 @@ local function start_watcher_internal(extra_args)
     ensure_dir(library_dir())
 
     if is_windows() then
-        local pid_target = is_oneshot and (ddir .. "\\sync.pid") or pid_path()
-        local cmd = build_windows_launch_command(script, pid_target, extra_args)
-        local ok = pcall(os.execute, cmd)
+        local helper = ddir .. "\\" .. (is_oneshot and "launch-sync.vbs" or "launch-watcher.vbs")
+        local f = io.open(helper, "wb")
+        local ok = false
+        if f then
+            local written = f:write(utf16le(build_windows_vbs(script, extra_args)))
+            f:close()
+            if written then
+                ok = run_hidden('wscript.exe //B //Nologo "' .. helper .. '"')
+            end
+        end
+        if not ok and type(utils.exec) == "function" then
+            -- Fallback for systems where Windows Script Host is disabled or Python
+            -- is only available through a Microsoft Store alias.
+            local pid_target = is_oneshot and (ddir .. "\\sync.pid") or pid_path()
+            local cmd = build_windows_launch_command(script, pid_target, extra_args)
+            ok = run_hidden(cmd)
+        end
         if not ok then
             log_warn("Failed to launch Windows watcher process")
             return false, nil, "spawn_failed"
@@ -732,6 +941,34 @@ local function start_watcher_internal(extra_args)
         log_info("Spawned Unix watcher (PID " .. tostring(new_pid or "?") .. ")")
         return true, new_pid, "spawned"
     end
+end
+
+local function monitor_watcher()
+    if not auto_monitor then return end
+    if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") == "1" then return end
+    local pid = read_heartbeat()
+    local now = os.time()
+    if pid then
+        -- Reset the retry budget only after the watcher has remained healthy.
+        if last_launch_attempt_ts and now - last_launch_attempt_ts >= 60 then
+            launch_attempts = 0
+            last_launch_attempt_ts = nil
+        end
+        return
+    end
+    if launch_attempts > #RETRY_DELAYS then return end
+    if last_launch_attempt_ts then
+        local elapsed = now - last_launch_attempt_ts
+        if elapsed < 0 then
+            last_launch_attempt_ts = now
+            return
+        end
+        if elapsed < STARTUP_GRACE then return end
+        local delay = RETRY_DELAYS[math.max(1, launch_attempts)] or RETRY_DELAYS[#RETRY_DELAYS]
+        if elapsed < delay then return end
+    end
+    local ok, _, state = start_watcher_internal()
+    log_info("watcher retry: ok=" .. tostring(ok) .. " state=" .. tostring(state))
 end
 
 local function build_settings_payload(extra)
@@ -772,6 +1009,7 @@ end
 
 --- -> JSON string: { ok, version, appids = [...], library_dir, plugin_root }
 function list_supported_appids()
+    pcall(monitor_watcher)
     local dir = library_dir()
     local appids = collect_supported_appids()
     return encode_json({
@@ -806,7 +1044,7 @@ end
 local function valid_live_doc(doc, appid)
     if type(doc) ~= "table" or doc.format ~= "legacyachievements-live-v1" then return false end
     if tonumber(doc.appid) ~= appid or type(doc.achievements) ~= "table" then return false end
-    if not version_at_least(doc.plugin_version, PLUGIN_VERSION) then return false end
+    if not version_at_least(doc.plugin_version, "0.4.0") then return false end
     local seen = {}
     local count = 0
     for k, a in pairs(doc.achievements) do
@@ -1089,6 +1327,9 @@ function save_settings(arg)
     local restart_note = "stopped"
     if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" then
         stop_watcher_internal()
+        launch_attempts = 0
+        last_launch_attempt_ts = nil
+        auto_monitor = cfg.auto_start ~= false
         if cfg.auto_start ~= false then
             local _, _, state = start_watcher_internal()
             restart_note = state or "spawned"
@@ -1116,6 +1357,9 @@ end
 
 function restart_watcher()
     stop_watcher_internal()
+    launch_attempts = 0
+    last_launch_attempt_ts = nil
+    auto_monitor = os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" 
     local ok, pid, state = start_watcher_internal()
     return encode_json(build_settings_payload({
         ok = ok,
@@ -1125,6 +1369,7 @@ function restart_watcher()
 end
 
 function stop_watcher()
+    auto_monitor = false
     local stopped, old_pid = stop_watcher_internal()
     return encode_json(build_settings_payload({
         ok = true,
@@ -1184,6 +1429,7 @@ local function on_load()
         local ok_boot, boot_err = pcall(function()
             local cfg = load_config()
             if cfg.auto_start ~= false then
+                auto_monitor = true
                 local ok, pid, state = start_watcher_internal()
                 log_info("auto-start watcher: ok=" .. tostring(ok) .. " state=" .. tostring(state) .. " pid=" .. tostring(pid))
             else
@@ -1199,6 +1445,7 @@ local function on_load()
 end
 
 local function on_unload()
+    auto_monitor = false
     stop_watcher_internal()
     log_info("backend unloaded cleanly")
 end
