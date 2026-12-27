@@ -38,7 +38,8 @@
     21670,
     7000,
     8140,
-    8000
+    8000,
+    39510
   ],
   "poll_seconds": 0.4,
   "catalog_sync_interval_seconds": 1800,

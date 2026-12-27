@@ -1,0 +1,646 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 39510,
+  "game": "Gothic II: Gold Edition",
+  "description": "Return to Khorinis as the nameless hero and face dragons, orcs, and the schemes of the former prisoners.",
+  "note": "32 verified save-tracked achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "guardian_of_the_law",
+      "title": "Guardian of the Law",
+      "description": "Join the militia and become a city guard.",
+      "points": 35,
+      "category": "Guild",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/39510/guardian_of_the_law.png",
+      "lockedIcon": "icons/39510/locked/guardian_of_the_law.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "any": [
+          {
+            "symbol": "MIL_AUFNAHME",
+            "op": "==",
+            "value": 2
+          },
+          {
+            "hero": "guild",
+            "op": "in",
+            "value": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "in_service_to_innos",
+      "title": "In Service to Innos",
+      "description": "Join the monastery and become a novice.",
+      "points": 35,
+      "category": "Guild",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/39510/in_service_to_innos.png",
+      "lockedIcon": "icons/39510/locked/in_service_to_innos.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "any": [
+          {
+            "symbol": "KDF_AUFNAHME",
+            "op": "==",
+            "value": 2
+          },
+          {
+            "hero": "guild",
+            "op": "in",
+            "value": [
+              4,
+              5
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "blades_for_hire",
+      "title": "Blades for Hire",
+      "description": "Become a mercenary.",
+      "points": 35,
+      "category": "Guild",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/39510/blades_for_hire.png",
+      "lockedIcon": "icons/39510/locked/blades_for_hire.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "any": [
+          {
+            "symbol": "SLD_AUFNAHME",
+            "op": "==",
+            "value": 2
+          },
+          {
+            "hero": "guild",
+            "op": "in",
+            "value": [
+              6,
+              7
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "eye_witness_account",
+      "title": "Eye Witness Account",
+      "description": "Receive the proof from Garond.",
+      "points": 30,
+      "category": "Story",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/39510/eye_witness_account.png",
+      "lockedIcon": "icons/39510/locked/eye_witness_account.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_OLDWORLD",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "an_eye_for_an_eye",
+      "title": "An Eye for an Eye",
+      "description": "Find the Eye of Innos.",
+      "points": 30,
+      "category": "Story",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/39510/an_eye_for_an_eye.png",
+      "lockedIcon": "icons/39510/locked/an_eye_for_an_eye.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "any": [
+          {
+            "symbol": "MIS_SCKNOWSINNOSEYEISBROKEN",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "symbol": "MIS_INNOSEYESTOLEN",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "inventory_any": [
+              "ITMI_INNOSEYE_MIS",
+              "ITMI_INNOSEYE_BROKEN_MIS",
+              "ITMI_INNOSEYE_DISCHARGED_MIS"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "slug": "a_bitter_reunion",
+      "title": "A Bitter Reunion",
+      "description": "Perform the repair ritual at the Circle of the Sun.",
+      "points": 30,
+      "category": "Story",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/39510/a_bitter_reunion.png",
+      "lockedIcon": "icons/39510/locked/a_bitter_reunion.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_RITUALINNOSEYEREPAIR",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "dragonslayer",
+      "title": "Dragonslayer",
+      "description": "Defeat all the dragons in the Valley of Mines.",
+      "points": 35,
+      "category": "Story",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/39510/dragonslayer.png",
+      "lockedIcon": "icons/39510/locked/dragonslayer.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_ALLDRAGONSDEAD",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "smooth_sailing",
+      "title": "Smooth Sailing",
+      "description": "Sail to Irdorath.",
+      "points": 35,
+      "category": "Story",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/39510/smooth_sailing.png",
+      "lockedIcon": "icons/39510/locked/smooth_sailing.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "any": [
+          {
+            "symbol": "ENTERDI_KAPITEL6",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "world": "DRAGONISLAND"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "beliars_realm",
+      "title": "Beliar's Realm",
+      "description": "Defeat the undead dragon.",
+      "points": 35,
+      "category": "Story",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/39510/beliars_realm.png",
+      "lockedIcon": "icons/39510/locked/beliars_realm.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "UNDEADDRAGONISDEAD",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "the_land_forgotten",
+      "title": "The Land Forgotten",
+      "description": "Enter Jharkendar.",
+      "points": 30,
+      "category": "Story",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/39510/the_land_forgotten.png",
+      "lockedIcon": "icons/39510/locked/the_land_forgotten.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "ENTERED_ADDONWORLD",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "you_are_a_pirate",
+      "title": "You Are a Pirate",
+      "description": "Join Greg's crew.",
+      "points": 30,
+      "category": "Guild",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/39510/you_are_a_pirate.png",
+      "lockedIcon": "icons/39510/locked/you_are_a_pirate.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "hero": "guild",
+        "op": "==",
+        "value": 13
+      }
+    },
+    {
+      "slug": "a_sheep_in_wolfs_clothing",
+      "title": "A Sheep in Wolf's Clothing",
+      "description": "Enter the bandit camp in Jharkendar.",
+      "points": 30,
+      "category": "Story",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/39510/a_sheep_in_wolfs_clothing.png",
+      "lockedIcon": "icons/39510/locked/a_sheep_in_wolfs_clothing.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "ENTEREDBANDITSCAMP",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "nevermore",
+      "title": "Nevermore",
+      "description": "Defeat Raven.",
+      "points": 35,
+      "category": "Story",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/39510/nevermore.png",
+      "lockedIcon": "icons/39510/locked/nevermore.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "RAVENISDEAD",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "nostalgia",
+      "title": "Nostalgia",
+      "description": "Lead Diego to the exchange place and experience nostalgia.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/39510/nostalgia.png",
+      "lockedIcon": "icons/39510/locked/nostalgia.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "DIEGO_NOSTALGIE",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "betrayal",
+      "title": "Betrayal",
+      "description": "Open the gate of the Old Camp.",
+      "points": 30,
+      "category": "Story",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/39510/betrayal.png",
+      "lockedIcon": "icons/39510/locked/betrayal.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_OCGATEOPEN",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "a_sound_investment",
+      "title": "A Sound Investment",
+      "description": "Sell 40 old coins to Wasili.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/39510/a_sound_investment.png",
+      "lockedIcon": "icons/39510/locked/a_sound_investment.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "OLDCOINCOUNTER",
+        "op": ">=",
+        "value": 40
+      }
+    },
+    {
+      "slug": "sausage_among_friends",
+      "title": "Sausage among Friends",
+      "description": "Hand out all the sausages in the monastery without missing anyone.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/39510/sausage_among_friends.png",
+      "lockedIcon": "icons/39510/locked/sausage_among_friends.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "WURST_GEGEBEN",
+        "op": ">=",
+        "value": 13
+      }
+    },
+    {
+      "slug": "deja_vu",
+      "title": "Déjà Vu",
+      "description": "Create an armor from minecrawler plates.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/39510/deja_vu.png",
+      "lockedIcon": "icons/39510/locked/deja_vu.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "PLAYER_GOTCRAWLERARMOR",
+        "op": "==",
+        "value": 1
+      }
+    },
+    {
+      "slug": "antiquarian",
+      "title": "Antiquarian",
+      "description": "Secure all of the blood chalices for the Thieves Guild.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/39510/antiquarian.png",
+      "lockedIcon": "icons/39510/locked/antiquarian.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_CASSIAKELCHE",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "safe_bet",
+      "title": "Safe Bet",
+      "description": "Help Randolph win the drinking contest.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/39510/safe_bet.png",
+      "lockedIcon": "icons/39510/locked/safe_bet.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_RUKHAR_WETTKAMPF",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "dragon_omelette",
+      "title": "Dragon Omelette",
+      "description": "Find all the dragon eggs and deliver them.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/39510/dragon_omelette.png",
+      "lockedIcon": "icons/39510/locked/dragon_omelette.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_NEORAS_DRAGONEGG",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "one_of_a_kind",
+      "title": "One of a Kind",
+      "description": "Defeat the black troll.",
+      "points": 30,
+      "category": "Combat",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/39510/one_of_a_kind.png",
+      "lockedIcon": "icons/39510/locked/one_of_a_kind.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_RAOUL_KILLTROLLBLACK",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "mycologist",
+      "title": "Mycologist",
+      "description": "Give 50 dark mushrooms to Constantino.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/39510/mycologist.png",
+      "lockedIcon": "icons/39510/locked/mycologist.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "CONSTANTINO_DUNKELPILZCOUNTER",
+        "op": ">=",
+        "value": 50
+      }
+    },
+    {
+      "slug": "missing_in_action",
+      "title": "Missing in Action",
+      "description": "Rescue Bilgot from the Valley of Mines.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 23,
+      "hidden": false,
+      "icon": "icons/39510/missing_in_action.png",
+      "lockedIcon": "icons/39510/locked/missing_in_action.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_RESCUEBILGOT",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "from_rags_to_riches",
+      "title": "From Rags to Riches",
+      "description": "Obtain 20,000 gold.",
+      "points": 35,
+      "category": "Collection",
+      "order": 24,
+      "hidden": false,
+      "icon": "icons/39510/from_rags_to_riches.png",
+      "lockedIcon": "icons/39510/locked/from_rags_to_riches.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "hero": "gold",
+        "op": ">=",
+        "value": 20000
+      }
+    },
+    {
+      "slug": "partner_in_crime",
+      "title": "Partner in Crime",
+      "description": "Join the Thieves Guild.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 25,
+      "hidden": false,
+      "icon": "icons/39510/partner_in_crime.png",
+      "lockedIcon": "icons/39510/locked/partner_in_crime.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_CASSIARING",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "friends_in_high_places",
+      "title": "Friends in High Places",
+      "description": "Help Diego secure the villa.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 26,
+      "hidden": false,
+      "icon": "icons/39510/friends_in_high_places.png",
+      "lockedIcon": "icons/39510/locked/friends_in_high_places.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "MIS_DIEGOSRESIDENCE",
+        "op": "==",
+        "value": 2
+      }
+    },
+    {
+      "slug": "a_guru_among_diggers",
+      "title": "A Guru among Diggers",
+      "description": "Max out your gold prospecting skill.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 27,
+      "hidden": false,
+      "icon": "icons/39510/a_guru_among_diggers.png",
+      "lockedIcon": "icons/39510/locked/a_guru_among_diggers.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "HERO_HACKCHANCE",
+        "op": ">=",
+        "value": 98
+      }
+    },
+    {
+      "slug": "a_beard_made_of_steel",
+      "title": "A Beard Made of Steel",
+      "description": "Find all of Greg's hidden treasures.",
+      "points": 30,
+      "category": "Collection",
+      "order": 28,
+      "hidden": false,
+      "icon": "icons/39510/a_beard_made_of_steel.png",
+      "lockedIcon": "icons/39510/locked/a_beard_made_of_steel.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "RAKEPLACE",
+        "indices": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "op": "all_nonzero"
+      }
+    },
+    {
+      "slug": "polyglot",
+      "title": "Polyglot",
+      "description": "Master the language of the Builders.",
+      "points": 30,
+      "category": "Side Quest",
+      "order": 29,
+      "hidden": false,
+      "icon": "icons/39510/polyglot.png",
+      "lockedIcon": "icons/39510/locked/polyglot.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "PLAYER_TALENT_FOREIGNLANGUAGE",
+        "indices": [
+          0,
+          1,
+          2
+        ],
+        "op": "all_nonzero"
+      }
+    },
+    {
+      "slug": "tomb_raider",
+      "title": "Tomb Raider",
+      "description": "Find all 5 stone tablets in Jharkendar.",
+      "points": 30,
+      "category": "Collection",
+      "order": 30,
+      "hidden": false,
+      "icon": "icons/39510/tomb_raider.png",
+      "lockedIcon": "icons/39510/locked/tomb_raider.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "all": [
+          {
+            "symbol": "SATURAS_SCFOUND_ITMI_ADDON_STONE_01",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "symbol": "SATURAS_SCFOUND_ITMI_ADDON_STONE_02",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "symbol": "SATURAS_SCFOUND_ITMI_ADDON_STONE_03",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "symbol": "SATURAS_SCFOUND_ITMI_ADDON_STONE_04",
+            "op": "==",
+            "value": 1
+          },
+          {
+            "symbol": "SATURAS_SCFOUND_ITMI_ADDON_STONE_05",
+            "op": "==",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "slug": "criminal_negligence",
+      "title": "Criminal Negligence",
+      "description": "Reach Irdorath without the Eye of Innos.",
+      "points": 30,
+      "category": "Secret",
+      "order": 31,
+      "hidden": true,
+      "icon": "icons/39510/criminal_negligence.png",
+      "lockedIcon": "icons/39510/locked/criminal_negligence.png",
+      "trigger_rule": {
+        "type": "gothic2_save",
+        "symbol": "SC_INNOSEYEVERGESSEN_DI",
+        "op": "==",
+        "value": 1
+      }
+    }
+  ]
+}
