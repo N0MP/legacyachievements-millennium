@@ -99,67 +99,112 @@ PM_TRANSITIONS: dict[tuple[str, str], str] = {
     ("w14_mine", "w15_clone_labs"): "a-darker-place",
 }
 
+# Verified Perseus Mandate intel items: 7 voicemail phones + 12 laptops/dictaphones = 19 globally unique switches
+PM_INTEL_ITEMS: tuple[str, ...] = (
+    # 7 Phones
+    "02B_Phone.GRAGG_001",
+    "02B_Phone.GRAGG_002",
+    "02B_Phone.GRAGG_003",
+    "A02-DIA-GraggPhone",
+    "04B_B0_Phone00",
+    "Phone_Desk01",
+    "Phone_Desk03",
+    # 8 Standard Laptops / Dictaphones
+    "04B_A5_AlmaLaptop",
+    "Laptop_Backstory01",
+    "Laptop_StoryXP2_CLG00",
+    "notebook09",
+    "notebook10",
+    "notebook11",
+    "A01-DIA-Dictaphone",
+    "A03-DIA-Dictaphone",
+    # 4 Nightcrawler Story Laptops
+    "B03-PRE-LaptopStory",
+    "06B_Laptop_NC_Story00",
+    "06B_Laptop_NC_Story01",
+    "06B_Laptop_NC_Story02",
+)
+
+
+def scan_pm_intel(data: bytes) -> list[str]:
+    """Return list of collected Perseus Mandate phone/laptop prefixes in a .sav buffer."""
+    if len(data) < 64 or data[:8] != fw._SAV_HEADER:
+        return []
+    found: list[str] = []
+    for pref in PM_INTEL_ITEMS:
+        if fw.is_jupiter_switch_activated(data, pref) is True:
+            found.append(pref)
+    return found
+
+
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "arrival-at-the-scene": {
         "title": "Arrival At the Scene",
         "description": 'Complete the Perseus Mandate campaign through "Underneath".',
-        "points": 80,
+        "points": 70,
         "category": "Progression",
         "hidden": False,
     },
     "understanding-the-enemy": {
         "title": "Understanding the Enemy",
         "description": 'Complete the Perseus Mandate campaign through "Disturbance".',
-        "points": 80,
+        "points": 70,
         "category": "Progression",
         "hidden": False,
     },
     "beginning-of-the-end": {
         "title": "Beginning of the End",
         "description": 'Complete the Perseus Mandate campaign through "The Plaza Chase".',
-        "points": 80,
+        "points": 70,
         "category": "Progression",
         "hidden": False,
     },
     "former-foes": {
         "title": "Former Foes",
         "description": 'Complete the Perseus Mandate campaign through "Basecamp".',
-        "points": 80,
+        "points": 70,
         "category": "Progression",
         "hidden": False,
     },
     "a-darker-place": {
         "title": "A Darker Place",
         "description": 'Complete the Perseus Mandate campaign through "Labyrinth".',
-        "points": 80,
+        "points": 70,
         "category": "Progression",
         "hidden": False,
     },
     "you-like-the-juice": {
         "title": "You Like the Juice",
         "description": "Find every booster in the Perseus Mandate campaign.",
-        "points": 120,
+        "points": 100,
+        "category": "Collection",
+        "hidden": False,
+    },
+    "detective": {
+        "title": "Detective",
+        "description": "Find all phone messages and laptops in the Perseus Mandate campaign.",
+        "points": 100,
         "category": "Collection",
         "hidden": False,
     },
     "an-end-to-fear": {
         "title": "An End to FEAR",
         "description": "Complete the Perseus Mandate campaign.",
-        "points": 130,
+        "points": 120,
         "category": "Completion",
         "hidden": False,
     },
     "nothing-to-fear": {
         "title": "Nothing to FEAR",
         "description": "Complete the Perseus Mandate campaign on Extreme difficulty.",
-        "points": 200,
+        "points": 190,
         "category": "Completion",
         "hidden": False,
     },
     "mastered-your-fear": {
         "title": "Mastered Your FEAR",
         "description": "Complete the Perseus Mandate campaign without dying.",
-        "points": 150,
+        "points": 140,
         "category": "Challenge",
         "hidden": False,
     },
@@ -396,6 +441,7 @@ class PmAchievementTracker:
             "run_min_difficulty": None,
             "run_deaths": 0,
             "save_last_world": "",
+            "collected_intel": [],
         }
 
     def _load_state(self) -> dict[str, Any]:
@@ -545,6 +591,18 @@ class PmAchievementTracker:
         out: list[tuple[str, str]] = []
         dirty = False
 
+        found_intel = parsed_sav.get("collected_intel") or []
+        if found_intel:
+            known = set(self.state.get("collected_intel") or [])
+            before_cnt = len(known)
+            known.update(found_intel)
+            if len(known) != before_cnt:
+                self.state["collected_intel"] = sorted(known)
+                dirty = True
+            if len(known) >= len(PM_INTEL_ITEMS):
+                self._mark_unlocked(out, "detective", f"Collected all {len(known)}/{len(PM_INTEL_ITEMS)} phones & laptops")
+                dirty = True
+
         max_hp = parsed_sav.get("max_health")
         max_slowmo = parsed_sav.get("max_slowmo")
         if max_hp is not None and max_slowmo is not None:
@@ -627,7 +685,7 @@ class FearPerseusMandateAdapter(GameAdapter):
                 if "working" in low_parts:
                     continue
                 lname = p.name.lower()
-                if lname in ("reload.sav", "save1001.ini"):
+                if lname == "save1001.ini" or (lname.endswith(".sav") and lname != "kpalv.sav"):
                     key = str(p).lower()
                     if key not in seen:
                         seen.add(key)
@@ -648,6 +706,7 @@ class FearPerseusMandateAdapter(GameAdapter):
             sav = fw.parse_fear_sav(data)
             if sav is not None:
                 sav["kind"] = "sav"
+                sav["collected_intel"] = scan_pm_intel(data)
             return sav
         text = data.decode("latin1", errors="ignore")
         if "[FEARXP2]" in text and ("Reload_World" in text or "Continue" in text):

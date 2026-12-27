@@ -76,7 +76,7 @@ class FearAdapter(GameAdapter):
                 if "working" in low_parts:
                     continue
                 lname = p.name.lower()
-                if lname in ("reload.sav", "save1001.ini"):
+                if lname == "save1001.ini" or (lname.endswith(".sav") and lname != "kpalv.sav"):
                     key = str(p).lower()
                     if key not in seen:
                         seen.add(key)

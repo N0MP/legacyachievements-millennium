@@ -186,49 +186,56 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "fearless": {
         "title": "Fearless",
         "description": "Win the Campaign on any difficulty except Low.",
-        "points": 75,
+        "points": 70,
         "category": "Completion",
         "hidden": False,
     },
     "fearsome": {
         "title": "Fearsome",
         "description": "Complete the Campaign on Extreme difficulty.",
-        "points": 145,
+        "points": 130,
         "category": "Mastery",
         "hidden": False,
     },
     "explorer": {
         "title": "Explorer",
         "description": "Find every Health Booster and Reflex Booster in the single player campaign.",
-        "points": 75,
+        "points": 70,
+        "category": "Collection",
+        "hidden": False,
+    },
+    "intel": {
+        "title": "Intel",
+        "description": "Gather every phone message and laptop in the campaign.",
+        "points": 80,
         "category": "Collection",
         "hidden": False,
     },
     "no-juice": {
         "title": "No Juice",
         "description": "Complete the Campaign on any difficulty without using any boosters.",
-        "points": 90,
+        "points": 80,
         "category": "Challenge",
         "hidden": False,
     },
     "ammo-hog": {
         "title": "Ammo Hog",
         "description": "Won the Campaign using less than 500 rounds of ammo.",
-        "points": 75,
+        "points": 70,
         "category": "Challenge",
         "hidden": False,
     },
     "real-time": {
         "title": "Real Time",
         "description": "Complete the Campaign on any difficulty without using SlowMo.",
-        "points": 90,
+        "points": 80,
         "category": "Challenge",
         "hidden": False,
     },
     "survivalist": {
         "title": "Survivalist",
         "description": "Complete the Campaign on any difficulty without dying.",
-        "points": 190,
+        "points": 170,
         "category": "Mastery",
         "hidden": False,
     },
@@ -242,14 +249,14 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "medic": {
         "title": "Medic!",
         "description": "Use 50 Medkits in the Campaign.",
-        "points": 55,
+        "points": 50,
         "category": "Combat",
         "hidden": False,
     },
     "bullet-sponge": {
         "title": "Bullet Sponge",
         "description": "Use 50 armor vests in the Campaign.",
-        "points": 55,
+        "points": 50,
         "category": "Combat",
         "hidden": False,
     },
@@ -555,6 +562,82 @@ def _sav_string(bs: _BitReader, item: tuple[int, int]) -> str | None:
     return None
 
 
+# Verified base F.E.A.R. campaign intel: 25 voicemail phones + 20 laptops = 45 items across 15 worlds.
+# Each entry maps world_key -> (unique_fingerprint_bytes, tuple_of_switch_prefixes).
+FEAR1_INTEL_WORLDS: dict[str, tuple[bytes, tuple[str, ...]]] = {
+    "docks": (b"PhoneDocks.switch\x00", ("PhoneDocks",)),
+    "wtf_entry": (b"110_Phone01.switch\x00", ("110_Phone01", "200_Laptop01")),
+    "wtf_ambush": (b"WTFPhone01.switch\x00", ("WTFPhone01",)),
+    "wtf_exfil": (b"laptop01.switch\x00", ("laptop01",)),
+    "moody": (b"phone10.switch\x00", ("phone10",)),
+    "admin": (b"Phone11.switch\x00", ("Phone11", "PhoneMisc01", "phone16", "Laptop_Backstory00", "Laptop_Backstory01")),
+    "bishop_rescue": (b"Phone12.switch\x00", ("Phone12", "Phone15", "phone02", "phone09", "Laptop_Backstory00")),
+    "mapes_elevator": (b"PhoneLab01.switch\x00", ("PhoneLab01", "phone17", "Laptop_Backstory00")),
+    "badge": (b"Phone05.switch\x00", ("Phone05", "Phone08", "Laptop_Backstory00", "Laptop_Backstory01")),
+    "hives": (b"OfficePhone01.switch\x00", ("OfficePhone01", "Phone07", "Laptop_Backstory01")),
+    "alice": (b"03_Phone01.switch\x00", ("03_Phone01", "Phone01", "Phone06", "PhoneMisc02", "phone03", "Laptop03", "Laptop_Backstory00", "Laptop_Backstory01", "Laptop_Backstory02")),
+    "getting_out": (b"Phone13.switch\x00", ("Phone13", "Phone14", "Laptop_Backstory_Alma00", "Laptop_Backstory_Alma01")),
+    "facility_upper": (b"AOM_LabDoor02.Door\x00", ("Laptop_Backstory_Alma00", "Laptop_Backstory_Alma01")),
+    "facility_bypass": (b"Phone04.switch\x00", ("Phone04", "Laptop_Backstory_Alma00", "Laptop_Backstory_Alma01")),
+    "vault": (b"LaptopWade.switch\x00", ("LaptopWade",)),
+}
+FEAR1_INTEL_TOTAL = sum(len(items) for _, items in FEAR1_INTEL_WORLDS.values())  # 45
+
+
+def is_jupiter_switch_activated(data: bytes, prefix: str) -> bool | None:
+    """Return True if Jupiter EX <prefix>.switch has been activated (collected), False if still active, None if absent.
+
+    Verified across F.E.A.R., Extraction Point, and Perseus Mandate .sav bitstreams:
+    CActivateObjectHandler serializes <len16><name><len16><name> with field[-1] bit 0x100 (USRFLG_CAN_ACTIVATE)
+    and field[+20] (m_bCanActivate). Uncollected switches have bit 0x100 set and field[+20] == 1;
+    activated/collected switches clear bit 0x100 and flip field[+20] to 0.
+    """
+    name = (prefix + ".switch").encode("ascii")
+    sig = struct.pack("<H", len(name)) + name + struct.pack("<H", len(name)) + name
+    pos = data.find(sig)
+    if pos == -1:
+        return None
+    start = max(0, pos - 64)
+    end = min(len(data), pos + 450)
+    win = data[start:end]
+    bs = _BitReader(win)
+    markers = _find_bit_markers_stdlib(win)
+    fs: list[tuple[int, int]] = []
+    prev = 0
+    end_bits = len(win) * 8
+    for h in markers:
+        if h < prev:
+            continue
+        fs.append((prev, h - prev))
+        prev = h + 32
+    fs.append((prev, end_bits - prev))
+
+    rel_bit = (pos - start) * 8
+    idx = next((j for j, (s, n) in enumerate(fs) if s <= rel_bit < s + n), None)
+    if idx is None or idx - 1 < 0 or idx + 20 >= len(fs):
+        return None
+    if fs[idx - 1][1] != 32 or fs[idx + 20][1] != 8:
+        return None
+    flags = bs.get(*fs[idx - 1])
+    can_activate = bs.get(*fs[idx + 20])
+    return (flags & 0x100) == 0 and can_activate == 0
+
+
+def scan_fear1_intel(data: bytes) -> list[str]:
+    """Scan a base F.E.A.R. .sav buffer and return canonical 'world:prefix' IDs of collected intel items."""
+    if len(data) < 64 or data[:8] != _SAV_HEADER:
+        return []
+    collected: list[str] = []
+    for world_key, (fp, prefixes) in FEAR1_INTEL_WORLDS.items():
+        if fp not in data:
+            continue
+        for pref in prefixes:
+            if is_jupiter_switch_activated(data, pref) is True:
+                collected.append(f"{world_key}:{pref}")
+        break
+    return collected
+
+
 def parse_fear_sav(data: bytes) -> dict[str, Any] | None:
     """Parse an uncompressed F.E.A.R. .sav bitstream file (pure stdlib).
 
@@ -597,6 +680,7 @@ def parse_fear_sav(data: bytes) -> dict[str, Any] | None:
         "slowmo_player_controlled": False,
         "gear": {},
         "global_vars": {},
+        "collected_intel": scan_fear1_intel(data),
     }
 
     # 1. Mission manager: count, mission names, current index
@@ -751,6 +835,7 @@ def _default_persistent_state() -> dict[str, Any]:
         "run_last_world": "",
         "save_last_world": "",
         "endgame_seen": False,
+        "collected_intel": [],
         "unlocked": [],
     }
 
@@ -1038,6 +1123,19 @@ class FearAchievementTracker:
         dirty = False
 
         world = normalize_world_name(parsed_sav.get("world") or parsed_sav.get("mission") or "")
+        # Persist collected phones/laptops across checkpoints, quicksaves, manual saves, and level reloads
+        found_intel = parsed_sav.get("collected_intel") or []
+        if found_intel:
+            known = set(self.state.get("collected_intel") or [])
+            before_cnt = len(known)
+            known.update(found_intel)
+            if len(known) != before_cnt:
+                self.state["collected_intel"] = sorted(known)
+                dirty = True
+            if len(known) >= FEAR1_INTEL_TOTAL:
+                self._mark_unlocked(out, "intel", f"Collected all {len(known)}/{FEAR1_INTEL_TOTAL} phones & laptops")
+                dirty = True
+
         max_hp = parsed_sav.get("max_health")
         max_slowmo = parsed_sav.get("max_slowmo")
 

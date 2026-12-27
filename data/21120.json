@@ -8,118 +8,111 @@
       "slug": "arrival-at-the-scene",
       "title": "Arrival At the Scene",
       "description": "Complete the Perseus Mandate campaign through \"Underneath\".",
-      "points": 80,
+      "points": 70,
       "category": "Progression",
       "order": 0,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "arrival-at-the-scene.png",
-      "icon_locked": "locked/arrival-at-the-scene.png"
+      "icon": "icons/21120/arrival-at-the-scene.png",
+      "lockedIcon": "icons/21120/locked/arrival-at-the-scene.png"
     },
     {
       "slug": "understanding-the-enemy",
       "title": "Understanding the Enemy",
       "description": "Complete the Perseus Mandate campaign through \"Disturbance\".",
-      "points": 80,
+      "points": 70,
       "category": "Progression",
       "order": 1,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "understanding-the-enemy.png",
-      "icon_locked": "locked/understanding-the-enemy.png"
+      "icon": "icons/21120/understanding-the-enemy.png",
+      "lockedIcon": "icons/21120/locked/understanding-the-enemy.png"
     },
     {
       "slug": "beginning-of-the-end",
       "title": "Beginning of the End",
       "description": "Complete the Perseus Mandate campaign through \"The Plaza Chase\".",
-      "points": 80,
+      "points": 70,
       "category": "Progression",
       "order": 2,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "beginning-of-the-end.png",
-      "icon_locked": "locked/beginning-of-the-end.png"
+      "icon": "icons/21120/beginning-of-the-end.png",
+      "lockedIcon": "icons/21120/locked/beginning-of-the-end.png"
     },
     {
       "slug": "former-foes",
       "title": "Former Foes",
       "description": "Complete the Perseus Mandate campaign through \"Basecamp\".",
-      "points": 80,
+      "points": 70,
       "category": "Progression",
       "order": 3,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "former-foes.png",
-      "icon_locked": "locked/former-foes.png"
+      "icon": "icons/21120/former-foes.png",
+      "lockedIcon": "icons/21120/locked/former-foes.png"
     },
     {
       "slug": "a-darker-place",
       "title": "A Darker Place",
       "description": "Complete the Perseus Mandate campaign through \"Labyrinth\".",
-      "points": 80,
+      "points": 70,
       "category": "Progression",
       "order": 4,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "a-darker-place.png",
-      "icon_locked": "locked/a-darker-place.png"
+      "icon": "icons/21120/a-darker-place.png",
+      "lockedIcon": "icons/21120/locked/a-darker-place.png"
     },
     {
       "slug": "you-like-the-juice",
       "title": "You Like the Juice",
       "description": "Find every booster in the Perseus Mandate campaign.",
-      "points": 120,
+      "points": 100,
       "category": "Collection",
       "order": 5,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "you-like-the-juice.png",
-      "icon_locked": "locked/you-like-the-juice.png"
+      "icon": "icons/21120/you-like-the-juice.png",
+      "lockedIcon": "icons/21120/locked/you-like-the-juice.png"
+    },
+    {
+      "slug": "detective",
+      "title": "Detective",
+      "description": "Find all phone messages and laptops in the Perseus Mandate campaign.",
+      "points": 100,
+      "category": "Collection",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/21120/detective.png",
+      "lockedIcon": "icons/21120/locked/detective.png"
     },
     {
       "slug": "an-end-to-fear",
       "title": "An End to FEAR",
       "description": "Complete the Perseus Mandate campaign.",
-      "points": 130,
+      "points": 120,
       "category": "Completion",
-      "order": 6,
+      "order": 7,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "an-end-to-fear.png",
-      "icon_locked": "locked/an-end-to-fear.png"
+      "icon": "icons/21120/an-end-to-fear.png",
+      "lockedIcon": "icons/21120/locked/an-end-to-fear.png"
     },
     {
       "slug": "nothing-to-fear",
       "title": "Nothing to FEAR",
       "description": "Complete the Perseus Mandate campaign on Extreme difficulty.",
-      "points": 200,
+      "points": 190,
       "category": "Completion",
-      "order": 7,
+      "order": 8,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "nothing-to-fear.png",
-      "icon_locked": "locked/nothing-to-fear.png"
+      "icon": "icons/21120/nothing-to-fear.png",
+      "lockedIcon": "icons/21120/locked/nothing-to-fear.png"
     },
     {
       "slug": "mastered-your-fear",
       "title": "Mastered Your FEAR",
       "description": "Complete the Perseus Mandate campaign without dying.",
-      "points": 150,
+      "points": 140,
       "category": "Challenge",
-      "order": 8,
+      "order": 9,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "mastered-your-fear.png",
-      "icon_locked": "locked/mastered-your-fear.png"
+      "icon": "icons/21120/mastered-your-fear.png",
+      "lockedIcon": "icons/21120/locked/mastered-your-fear.png"
     }
   ]
 }

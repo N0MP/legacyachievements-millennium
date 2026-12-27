@@ -81,6 +81,28 @@ EP_MISSION_TO_WORLD: dict[str, str] = {
     "xp_hos03": "hospital_03",
 }
 
+# Verified Extraction Point voicemail phones (3 in Interval 02 Flight + 3 in Interval 04 Malice = 6)
+EP_INTEL_PHONES: tuple[str, ...] = (
+    "A01-Phone01",
+    "B02-Phone01",
+    "B05-PR-Phone01",
+    "C01-Phone00",
+    "C02-Phone00",
+    "C03-Phone00",
+)
+
+
+def scan_ep_phones(data: bytes) -> list[str]:
+    """Return list of answered Extraction Point voicemail phone prefixes in a .sav buffer."""
+    if len(data) < 64 or data[:8] != fw._SAV_HEADER:
+        return []
+    found: list[str] = []
+    for pref in EP_INTEL_PHONES:
+        if fw.is_jupiter_switch_activated(data, pref) is True:
+            found.append(pref)
+    return found
+
+
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "entering-desolation": {
         "title": "Entering Desolation",
@@ -99,28 +121,35 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "living-in-fear": {
         "title": "Living in Fear",
         "description": "Complete the Extraction Point campaign.",
-        "points": 175,
+        "points": 150,
         "category": "Completion",
         "hidden": False,
     },
     "mastery-of-fear": {
         "title": "Mastery of Fear",
         "description": "Complete the Extraction Point campaign on Extreme.",
-        "points": 300,
+        "points": 275,
         "category": "Completion",
         "hidden": False,
     },
     "achievement-boost": {
         "title": "Achievement Boost",
         "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-        "points": 175,
+        "points": 150,
+        "category": "Collection",
+        "hidden": False,
+    },
+    "take-a-message": {
+        "title": "Take a Message",
+        "description": "Answer all phone messages in the Extraction Point campaign.",
+        "points": 100,
         "category": "Collection",
         "hidden": False,
     },
     "no-batteries": {
         "title": "No Batteries",
         "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
-        "points": 125,
+        "points": 100,
         "category": "Challenge",
         "hidden": False,
     },
@@ -372,6 +401,7 @@ class EpAchievementTracker:
             "run_flashlight_depleted": False,
             "save_last_world": "",
             "endgame_seen": False,
+            "collected_phones": [],
         }
 
     def _load_state(self) -> dict[str, Any]:
@@ -499,6 +529,18 @@ class EpAchievementTracker:
         out: list[tuple[str, str]] = []
         dirty = False
 
+        found_phones = parsed_sav.get("collected_phones") or []
+        if found_phones:
+            known = set(self.state.get("collected_phones") or [])
+            before_cnt = len(known)
+            known.update(found_phones)
+            if len(known) != before_cnt:
+                self.state["collected_phones"] = sorted(known)
+                dirty = True
+            if len(known) >= len(EP_INTEL_PHONES):
+                self._mark_unlocked(out, "take-a-message", f"Answered all {len(known)}/{len(EP_INTEL_PHONES)} phones")
+                dirty = True
+
         max_hp = parsed_sav.get("max_health")
         max_slowmo = parsed_sav.get("max_slowmo")
         if max_hp is not None and max_slowmo is not None:
@@ -605,7 +647,7 @@ class FearExtractionPointAdapter(GameAdapter):
                 if "working" in low_parts:
                     continue
                 lname = p.name.lower()
-                if lname in ("reload.sav", "save1001.ini"):
+                if lname == "save1001.ini" or (lname.endswith(".sav") and lname != "kpalv.sav"):
                     key = str(p).lower()
                     if key not in seen:
                         seen.add(key)
@@ -622,6 +664,7 @@ class FearExtractionPointAdapter(GameAdapter):
             sav = fw.parse_fear_sav(data)
             if sav is not None:
                 sav["kind"] = "sav"
+                sav["collected_phones"] = scan_ep_phones(data)
             return sav
         text = data.decode("latin1", errors="ignore")
         if "[Game]" in text and "EndGame" in text:

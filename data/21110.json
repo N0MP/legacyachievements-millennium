@@ -12,10 +12,8 @@
       "category": "Progression",
       "order": 0,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "entering-desolation.png",
-      "icon_locked": "locked/entering-desolation.png"
+      "icon": "icons/21110/entering-desolation.png",
+      "lockedIcon": "icons/21110/locked/entering-desolation.png"
     },
     {
       "slug": "confronting-the-leviathans",
@@ -25,62 +23,63 @@
       "category": "Progression",
       "order": 1,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "confronting-the-leviathans.png",
-      "icon_locked": "locked/confronting-the-leviathans.png"
+      "icon": "icons/21110/confronting-the-leviathans.png",
+      "lockedIcon": "icons/21110/locked/confronting-the-leviathans.png"
     },
     {
       "slug": "living-in-fear",
       "title": "Living in Fear",
       "description": "Complete the Extraction Point campaign.",
-      "points": 175,
+      "points": 150,
       "category": "Completion",
       "order": 2,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "living-in-fear.png",
-      "icon_locked": "locked/living-in-fear.png"
+      "icon": "icons/21110/living-in-fear.png",
+      "lockedIcon": "icons/21110/locked/living-in-fear.png"
     },
     {
       "slug": "mastery-of-fear",
       "title": "Mastery of Fear",
       "description": "Complete the Extraction Point campaign on Extreme.",
-      "points": 300,
+      "points": 275,
       "category": "Completion",
       "order": 3,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "mastery-of-fear.png",
-      "icon_locked": "locked/mastery-of-fear.png"
+      "icon": "icons/21110/mastery-of-fear.png",
+      "lockedIcon": "icons/21110/locked/mastery-of-fear.png"
     },
     {
       "slug": "achievement-boost",
       "title": "Achievement Boost",
       "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-      "points": 175,
+      "points": 150,
       "category": "Collection",
       "order": 4,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "achievement-boost.png",
-      "icon_locked": "locked/achievement-boost.png"
+      "icon": "icons/21110/achievement-boost.png",
+      "lockedIcon": "icons/21110/locked/achievement-boost.png"
+    },
+    {
+      "slug": "take-a-message",
+      "title": "Take a Message",
+      "description": "Answer all phone messages in the Extraction Point campaign.",
+      "points": 100,
+      "category": "Collection",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/21110/take-a-message.png",
+      "lockedIcon": "icons/21110/locked/take-a-message.png"
     },
     {
       "slug": "no-batteries",
       "title": "No Batteries",
       "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
-      "points": 125,
+      "points": 100,
       "category": "Challenge",
-      "order": 5,
+      "order": 6,
       "hidden": false,
-      "unlocked": false,
-      "unlocked_at": 0,
-      "icon": "no-batteries.png",
-      "icon_locked": "locked/no-batteries.png"
+      "icon": "icons/21110/no-batteries.png",
+      "lockedIcon": "icons/21110/locked/no-batteries.png"
     }
   ]
 }
