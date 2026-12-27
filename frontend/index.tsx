@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.4.1";
+const VERSION = "0.4.2";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -1340,9 +1340,9 @@ async function openSettingsModal(doc: Document): Promise<void> {
                   '">' + esc(notice) + "</div>"
                 : "") +
             '<div style="display:flex;flex-direction:column;gap:10px;">' +
-            '<label style="display:block;"><div style="font-size:11px;color:#8f98a0;margin-bottom:4px;">LegacyAchievements Username</div>' +
+            '<label style="display:block;"><div style="font-size:11px;color:#8f98a0;margin-bottom:4px;">LegacyAchievements Username <span style="color:#67707b;">(optional override)</span></div>' +
             '<input data-la-username type="text" value="' + esc(s?.username ?? "") + '" style="width:100%;box-sizing:border-box;background:#101822;color:#fff;border:1px solid #2a475e;border-radius:2px;padding:7px 9px;font-size:13px;" /></label>' +
-            '<label style="display:block;"><div style="font-size:11px;color:#8f98a0;margin-bottom:4px;">API Token</div>' +
+            '<label style="display:block;"><div style="font-size:11px;color:#8f98a0;margin-bottom:4px;">API Token <span style="color:#67707b;">(optional, to upload unlocks to your website profile)</span></div>' +
             '<input data-la-token type="password" placeholder="' + esc(apiPlaceholder) + '" style="width:100%;box-sizing:border-box;background:#101822;color:#fff;border:1px solid #2a475e;border-radius:2px;padding:7px 9px;font-size:13px;" /></label>' +
             '<label style="display:block;"><div style="font-size:11px;color:#8f98a0;margin-bottom:4px;">Preview Bypass Token <span style="color:#67707b;">(optional)</span></div>' +
             '<input data-la-bypass type="password" placeholder="' + esc(bypassPlaceholder) + '" style="width:100%;box-sizing:border-box;background:#101822;color:#fff;border:1px solid #2a475e;border-radius:2px;padding:7px 9px;font-size:13px;" /></label>' +
@@ -1353,7 +1353,7 @@ async function openSettingsModal(doc: Document): Promise<void> {
             "</div>" +
             '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">' +
             '<button type="button" data-la-cancel style="background:#2a3542;color:#c7d5e0;border:none;border-radius:2px;padding:8px 14px;font-size:13px;cursor:pointer;">Close</button>' +
-            '<button type="button" data-la-save style="background:linear-gradient(90deg,#47bfff,#1a44c2);color:#fff;border:none;border-radius:2px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;">Save &amp; Connect</button>' +
+            '<button type="button" data-la-save style="background:linear-gradient(90deg,#47bfff,#1a44c2);color:#fff;border:none;border-radius:2px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;">Save</button>' +
             "</div>" +
             '<details style="margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px;">' +
             '<summary style="cursor:pointer;color:#8f98a0;font-size:11px;">Recent Watcher Log</summary>' +

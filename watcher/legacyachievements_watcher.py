@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.4.1).
+r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.4.2).
 
 Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Batman: The Videogame (Steam AppID 21000) — LiveSplit V4 RAM hooks + save parser (19/19 working achievements, 1,000 points)
@@ -52,21 +52,25 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.4.1"
+WATCHER_VERSION = "0.4.2"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
 DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "site_url": "https://legacyachievements.vercel.app",
     "username": "",
+    "steam_id": "",
+    "steam_persona_name": "",
     "password": "",
     "api_token": "",
     "vercel_bypass_token": "",
     "auto_start": True,
+    "auto_sync": True,
     "games": [21000, 213330, 32440, 32330],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
+    "auto_update": True,
     "auto_update_plugin": True,
     "test_unlock_slug": "theatrical-pursuits",
     "steam_library_export": True,
@@ -541,7 +545,7 @@ def _site_base(cfg: dict[str, Any]) -> str:
 def _icon_headers(cfg: dict[str, Any], url: str) -> dict[str, str]:
     headers = {
         "Accept": "image/png,image/*;q=0.8,*/*;q=0.1",
-        "User-Agent": "LegacyAchievementsWatcher/0.4.1",
+        "User-Agent": "LegacyAchievementsWatcher/0.4.2",
     }
     bypass = str(cfg.get("vercel_bypass_token") or "").strip()
     base = _site_base(cfg)
@@ -1360,7 +1364,7 @@ class MultiGameWatcher:
 
         def launch_sync() -> None:
             nonlocal worker
-            if sync_remote and (worker is None or not worker.is_alive()):
+            if sync_remote and lb1.config_flag(self.cfg, "auto_sync", True) and (worker is None or not worker.is_alive()):
                 worker = threading.Thread(target=background_sync, name="legacyachievements-live-sync", daemon=True)
                 worker.start()
 
@@ -1533,7 +1537,15 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    cfg = load_multi_config(Path(args.config) if args.config else None)
+    explicit = Path(args.config) if args.config else None
+    if not args.diff_saves:
+        try:
+            import auto_config
+            auto_config.initialize(primary_config_path(), fallback_config_path(), DEFAULT_MULTI_CONFIG,
+                                   explicit=explicit, log=log)
+        except Exception as exc:
+            log(f"Automatic configuration skipped ({type(exc).__name__}).")
+    cfg = load_multi_config(explicit)
 
     if args.diff_saves:
         return run_diff_saves(args.diff_saves[0], args.diff_saves[1], args.out or None)

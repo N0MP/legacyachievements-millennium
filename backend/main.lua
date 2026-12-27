@@ -1,4 +1,4 @@
--- LegacyAchievements Millennium backend (Lua) — v0.4.1 All-in-One Plugin.
+-- LegacyAchievements Millennium backend (Lua) — v0.4.2 All-in-One Plugin.
 --
 -- Manages the bundled Python multi-game watcher (watcher/legacyachievements_watcher.py):
 --   - Auto-starts silently on Steam startup (on_load) with zero console window
@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.4.1"
+local PLUGIN_VERSION = "0.4.2"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -613,6 +613,254 @@ local function parse_appid(v)
 end
 
 -- ---------------------------------------------------------------- settings & watcher lifecycle
+
+local function parse_steam_loginusers(text)
+    if type(text) ~= "string" then return nil end
+    text = text:gsub("^\239\187\191", "")
+    local tokens = {}
+    local i = 1
+    while i <= #text do
+        local c = text:sub(i, i)
+        if c:match("%s") then
+            i = i + 1
+        elseif text:sub(i, i + 1) == "//" then
+            local nl = text:find("\n", i, true)
+            i = nl and (nl + 1) or (#text + 1)
+        elseif c == "{" or c == "}" then
+            tokens[#tokens + 1] = { kind = c, value = c }
+            i = i + 1
+        elseif c == '"' then
+            local j = i + 1
+            local chars = {}
+            local closed = false
+            while j <= #text do
+                local d = text:sub(j, j)
+                if d == "\\" and j < #text then
+                    local e = text:sub(j + 1, j + 1)
+                    if e == '"' or e == "\\" then
+                        chars[#chars + 1] = e
+                    else
+                        chars[#chars + 1] = d .. e
+                    end
+                    j = j + 2
+                elseif d == '"' then
+                    closed = true
+                    j = j + 1
+                    break
+                else
+                    chars[#chars + 1] = d
+                    j = j + 1
+                end
+            end
+            if not closed then return nil end
+            tokens[#tokens + 1] = { kind = "s", value = table.concat(chars) }
+            i = j
+        else
+            local value = text:match('^[^\r\n\t {}"]+', i)
+            if not value then return nil end
+            tokens[#tokens + 1] = { kind = "s", value = value }
+            i = i + #value
+        end
+    end
+
+    local index = 1
+    local function parse(nested)
+        local out = {}
+        while index <= #tokens do
+            local t = tokens[index]
+            index = index + 1
+            if t.kind == "}" then
+                if nested then return out end
+                return nil
+            end
+            if t.kind ~= "s" then return nil end
+            local v = tokens[index]
+            index = index + 1
+            if not v then return nil end
+            if v.kind == "{" then
+                local child = parse(true)
+                if not child then return nil end
+                out[t.value] = child
+            elseif v.kind == "s" then
+                out[t.value] = v.value
+            else
+                return nil
+            end
+        end
+        if nested then return nil end
+        return out
+    end
+
+    local doc = parse(false)
+    if not doc then return nil end
+    local users = nil
+    for k, v in pairs(doc) do
+        if k:lower() == "users" and type(v) == "table" then users = v end
+    end
+    if not users then return nil end
+
+    local chosen_id, chosen = nil, nil
+    local best = -1
+    for id, info in pairs(users) do
+        if type(id) == "string" and id:match("^%d+$") and #id == 17 and type(info) == "table" then
+            local fields = {}
+            for k, v in pairs(info) do fields[tostring(k):lower()] = v end
+            local recent = tostring(fields.mostrecent or ""):lower()
+            local score = tonumber(fields.timestamp) or 0
+            if recent == "1" or recent == "true" then
+                chosen_id, chosen = id, fields
+                break
+            elseif score > best then
+                best = score
+                chosen_id, chosen = id, fields
+            end
+        end
+    end
+    if not chosen_id then return nil end
+    local persona = trim(as_string(chosen.personaname) or "")
+    if persona == "" then persona = chosen_id end
+    return { steam_id = chosen_id, persona_name = persona }
+end
+
+local function detect_steam_user()
+    local candidates = {}
+    local override = os.getenv("LEGACYACHIEVEMENTS_STEAM_DIR")
+    if override and override ~= "" then
+        candidates[#candidates + 1] = override
+    else
+        local ok, steam = pcall(function()
+            if type(millennium.steam_path) == "function" then return millennium.steam_path() end
+            return nil
+        end)
+        if ok and type(steam) == "string" and steam ~= "" then candidates[#candidates + 1] = steam end
+
+        local root = plugin_root():gsub("[/\\]+$", "")
+        local normalized = root:gsub("\\", "/")
+        local steam_root = normalized:match("^(.*)/[Mm][Ii][Ll][Ll][Ee][Nn][Nn][Ii][Uu][Mm]/[Pp][Ll][Uu][Gg][Ii][Nn][Ss]/[^/]+$")
+        if steam_root then candidates[#candidates + 1] = steam_root end
+
+        for _, env in ipairs({ "PROGRAMFILES(X86)", "PROGRAMFILES", "PROGRAMW6432" }) do
+            local value = os.getenv(env)
+            if value and value ~= "" then candidates[#candidates + 1] = value .. "\\Steam" end
+        end
+        if is_windows() then
+            candidates[#candidates + 1] = "C:\\Program Files (x86)\\Steam"
+            candidates[#candidates + 1] = "C:\\Program Files\\Steam"
+        else
+            local home = os.getenv("HOME") or ""
+            candidates[#candidates + 1] = home .. "/.steam/steam"
+            candidates[#candidates + 1] = home .. "/.local/share/Steam"
+        end
+    end
+
+    for _, steam in ipairs(candidates) do
+        local sep = steam:find("\\", 1, true) and "\\" or "/"
+        local text = read_file(steam:gsub("[/\\]+$", "") .. sep .. "config" .. sep .. "loginusers.vdf")
+        if text then
+            local ok, user = pcall(parse_steam_loginusers, text)
+            if ok and user then return user end
+        end
+    end
+    return nil
+end
+
+local function config_blank(v)
+    return v == nil or (type(v) == "string" and trim(v) == "")
+end
+
+local function initialize_config()
+    local p = config_path()
+    local saved = {}
+    local source = p
+    if not file_exists(p) then
+        local fallback = plugin_root() .. "/watcher/config.json"
+        if file_exists(fallback) then source = fallback end
+    end
+    if file_exists(source) then
+        local text = read_file(source)
+        local doc = text and decode_json(text) or nil
+        if type(doc) ~= "table" or is_array(doc) then
+            log_warn("Existing configuration is unreadable; leaving it unchanged.")
+            return false
+        end
+        saved = doc
+    end
+
+    local defaults = {
+        site_url = DEFAULT_SITE_URL,
+        username = "",
+        steam_id = "",
+        steam_persona_name = "",
+        password = "",
+        api_token = "",
+        vercel_bypass_token = "",
+        auto_start = true,
+        auto_sync = true,
+        auto_update = true,
+        auto_update_plugin = true,
+        games = { 21000, 213330, 32440, 32330 },
+        poll_seconds = 0.4,
+        catalog_sync_interval_seconds = 1800,
+        sync_timeout_seconds = 6,
+        test_unlock_slug = "theatrical-pursuits",
+        steam_library_export = true,
+        toast_sound_enabled = true,
+        toast_sound_path = "",
+        save_dirs = {},
+    }
+    local changed = not file_exists(p)
+
+    if saved.auto_update == nil and saved.auto_update_plugin ~= nil then
+        saved.auto_update = saved.auto_update_plugin
+        changed = true
+    elseif saved.auto_update ~= nil and saved.auto_update_plugin == nil then
+        saved.auto_update_plugin = saved.auto_update
+        changed = true
+    end
+
+    for k, v in pairs(defaults) do
+        if saved[k] == nil then
+            saved[k] = v
+            changed = true
+        end
+    end
+
+    if config_blank(saved.site_url) then
+        saved.site_url = DEFAULT_SITE_URL
+        changed = true
+    end
+
+    if config_blank(saved.username) or config_blank(saved.steam_id) then
+        local user = detect_steam_user()
+        if user then
+            if config_blank(saved.steam_id) then
+                saved.steam_id = user.steam_id
+                changed = true
+            end
+            if config_blank(saved.steam_persona_name) and tostring(saved.steam_id) == user.steam_id then
+                saved.steam_persona_name = user.persona_name
+                changed = true
+            end
+            if config_blank(saved.username) then
+                saved.username = user.persona_name
+                changed = true
+            end
+        end
+    end
+
+    if changed then
+        ensure_dir(data_dir())
+        local encoded = encode_json(saved)
+        if not encoded then return false end
+        local ok, err = write_file_atomic(p, encoded .. "\n")
+        if not ok then
+            log_warn("Could not create automatic configuration: " .. tostring(err))
+            return false
+        end
+    end
+    return true
+end
+
 
 local function load_config()
     local cfg = {
@@ -1424,6 +1672,10 @@ local function on_load()
     log_info("backend " .. PLUGIN_VERSION .. " loaded with Millennium " .. tostring(millennium.version and millennium.version() or "?"))
     log_info("plugin root: " .. plugin_root())
     log_info("data dir: " .. data_dir())
+    local ok_init, init_err = pcall(initialize_config)
+    if not ok_init then
+        log_warn("Automatic configuration skipped: " .. tostring(init_err))
+    end
 
     if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" then
         local ok_boot, boot_err = pcall(function()

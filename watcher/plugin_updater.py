@@ -119,7 +119,8 @@ def install(root: Path, files: dict[str, bytes]) -> None:
 def check_for_update(cfg: dict, log=print, root: Path = PLUGIN_ROOT, getter=None) -> dict:
     """Check and install a newer release. Never raises."""
     try:
-        if cfg.get("auto_update_plugin", True) in (False, 0, "0", "false"):
+        if (cfg.get("auto_update_plugin", True) in (False, 0, "0", "false")
+                or cfg.get("auto_update", True) in (False, 0, "0", "false")):
             return {"status": "disabled"}
         root = Path(root)
         if (root / ".git").exists():
