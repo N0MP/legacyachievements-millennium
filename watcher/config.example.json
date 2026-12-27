@@ -20,7 +20,8 @@
     15710,
     9480,
     46500,
-    46510
+    46510,
+    17410
   ],
   "poll_seconds": 0.4,
   "catalog_sync_interval_seconds": 1800,
