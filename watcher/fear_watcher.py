@@ -1482,3 +1482,213 @@ class FearMemoryReader:
         self.server_size = 0
         self.begin_global = 0
         self.end_global = 0
+
+
+# ---------------------------------------------------------------------------
+# Shared LithTech Jupiter EX HRECORD & CArsenal weapon-kill attribution
+# Verified against live Steam FEARXP.exe / FEARXP2.exe probe (16-byte CRecord:
+# +0x00 const char* m_pszName, +0x04 HCATEGORY, +0x08 nAttrs, +0x0C pAttrs).
+# ---------------------------------------------------------------------------
+
+def read_hrecord_name(backend: MemoryBackend | None, hrecord: int) -> str:
+    """Resolve an untagged LithTech Jupiter EX HRECORD pointer to its ASCII record name.
+
+    Live probe verified that HRECORD points directly (unmasked) to a 16-byte CRecord
+    whose first 32-bit word (+0x00) is a char* into the loaded GameDatabase string pool.
+    """
+    if backend is None or not valid_ptr(hrecord):
+        return ""
+    raw_ptr = backend.read_bytes(hrecord, 4)
+    if not raw_ptr or len(raw_ptr) != 4:
+        return ""
+    name_ptr = struct.unpack("<I", raw_ptr)[0]
+    if not valid_ptr(name_ptr):
+        return ""
+    raw_name = backend.read_bytes(name_ptr, 64)
+    if not raw_name:
+        return ""
+    nul = raw_name.find(b"\x00")
+    if nul != -1:
+        raw_name = raw_name[:nul]
+    if not (2 <= len(raw_name) <= 64):
+        return ""
+    if not all(0x20 <= b <= 0x7E for b in raw_name):
+        return ""
+    return raw_name.decode("ascii")
+
+
+def canonicalize_fear_weapon_name(raw_name: str | None) -> str | None:
+    """Map a LithTech GameDatabase weapon/ammo record name to a canonical weapon key."""
+    if not raw_name:
+        return None
+    norm = "".join(ch for ch in raw_name.lower() if ch.isalnum())
+    if not norm:
+        return None
+    if "grenadelauncher" in norm or "k3bt" in norm:
+        return "grenade_launcher"
+    if "lasercarbine" in norm or "type12" in norm or "laser" in norm:
+        return "laser_carbine"
+    if "minigun" in norm or "tg2a" in norm or "chaingun" in norm:
+        return "minigun"
+    if "lightning" in norm or "lp4" in norm:
+        return "lightning_arc"
+    if "advancedrifle" in norm or "ves" in norm or "ve5" in norm:
+        return "advanced_rifle"
+    if "assaultrifle" in norm or "g2a2" in norm:
+        return "assault_rifle"
+    if "pistol" in norm or "at14" in norm:
+        return "pistol"
+    if "shotgun" in norm or "vk12" in norm:
+        return "shotgun"
+    if "submachine" in norm or "smg" in norm or "rpl" in norm:
+        return "submachine_gun"
+    if "semiauto" in norm or "asprifle" in norm or norm == "asp":
+        return "asp_rifle"
+    if "nailgun" in norm or "penetrator" in norm:
+        return "penetrator"
+    if "cannon" in norm or "mp50" in norm:
+        return "repeating_cannon"
+    if "plasma" in norm or "particle" in norm or "type7" in norm:
+        return "particle_weapon"
+    if "missile" in norm or "rocket" in norm or "mod3" in norm:
+        return "rocket_launcher"
+    if "prox" in norm or "mine" in norm:
+        return "proximity_mine"
+    if "remote" in norm or "detonator" in norm or "m77" in norm:
+        return "remote_bomb"
+    if "turret" in norm:
+        return "deployable_turret"
+    if "frag" in norm or "grenade" in norm:
+        return "frag_grenade"
+    return None
+
+
+ORDNANCE_TTL_SECONDS: dict[str, float] = {
+    "frag_grenade": 10.0,
+    "grenade_launcher": 10.0,
+    "rocket_launcher": 10.0,
+    "proximity_mine": 120.0,
+    "remote_bomb": 120.0,
+    "deployable_turret": 120.0,
+}
+
+THROWABLE_KEYS: frozenset[str] = frozenset({
+    "frag_grenade",
+    "proximity_mine",
+    "remote_bomb",
+    "deployable_turret",
+})
+
+
+class WeaponKillAttributor:
+    """Attributes live MissionStats.dwNumEnemyKills increments to canonical weapons.
+
+    Combines:
+      1. Direct HRECORD -> ASCII record name resolution on CArsenal.m_hCurWeapon.
+      2. CArsenal.m_pAmmo per-slot decrement tracking (auto-binding unknown handles
+         and catching delayed kills from grenades, mines, remote bombs, and turrets).
+    """
+
+    def __init__(self, ammo_index_to_weapon: dict[int, str]) -> None:
+        self.ammo_index_to_weapon = dict(ammo_index_to_weapon)
+        self._last_player_ptr: int = 0
+        self._prev_kills: int | None = None
+        self._prev_shots: int | None = None
+        self._prev_ammo: tuple[int, ...] | None = None
+        self._handle_to_weapon: dict[int, str] = {}
+        self._active_ordnance: list[tuple[str, float]] = []
+
+    def reset(self) -> None:
+        self._last_player_ptr = 0
+        self._prev_kills = None
+        self._prev_shots = None
+        self._prev_ammo = None
+        self._active_ordnance.clear()
+
+    def process_sample(
+        self,
+        *,
+        player_ptr: int,
+        cur_weapon_handle: int,
+        cur_weapon_name: str,
+        ammo: tuple[int, ...],
+        shots_fired: int,
+        enemy_kills: int,
+        now_ts: float | None = None,
+    ) -> list[tuple[str, int]]:
+        """Return list of (canonical_weapon_key, kill_delta) attributed on this poll."""
+        if player_ptr == 0:
+            return []
+        ts = time.monotonic() if now_ts is None else now_ts
+
+        # Prune expired ordnance entries
+        self._active_ordnance = [
+            (wk, exp) for (wk, exp) in self._active_ordnance if exp >= ts
+        ]
+
+        canon_cur = canonicalize_fear_weapon_name(cur_weapon_name)
+        if canon_cur and cur_weapon_handle:
+            self._handle_to_weapon[cur_weapon_handle] = canon_cur
+
+        # New player object (level transition / reload): establish baseline only
+        if player_ptr != self._last_player_ptr:
+            self._last_player_ptr = player_ptr
+            self._prev_kills = enemy_kills
+            self._prev_shots = shots_fired
+            self._prev_ammo = ammo
+            self._active_ordnance.clear()
+            return []
+
+        decremented_guns: list[str] = []
+        decremented_throwables: list[str] = []
+        if self._prev_ammo is not None and ammo:
+            n = min(len(self._prev_ammo), len(ammo))
+            for idx in range(n):
+                if ammo[idx] < self._prev_ammo[idx]:
+                    wk = self.ammo_index_to_weapon.get(idx)
+                    if wk:
+                        if wk in THROWABLE_KEYS:
+                            decremented_throwables.append(wk)
+                        else:
+                            decremented_guns.append(wk)
+                        if wk in ORDNANCE_TTL_SECONDS:
+                            self._active_ordnance.append((wk, ts + ORDNANCE_TTL_SECONDS[wk]))
+
+        # Bind current weapon handle from gun ammo decrement as fallback
+        if cur_weapon_handle and len(decremented_guns) == 1 and cur_weapon_handle not in self._handle_to_weapon:
+            self._handle_to_weapon[cur_weapon_handle] = decremented_guns[0]
+
+        prev_kills = self._prev_kills
+        prev_shots = self._prev_shots
+        self._prev_kills = enemy_kills
+        self._prev_shots = shots_fired
+        self._prev_ammo = ammo
+
+        if prev_kills is None or enemy_kills <= prev_kills:
+            return []
+        dk = enemy_kills - prev_kills
+        if dk > 20:
+            # Guard against bogus counter jump on reload/corruption
+            return []
+
+        shots_inc = (prev_shots is not None and shots_fired > prev_shots)
+
+        # Attribution priority:
+        # 1. If a throwable decremented this tick and no gun shot fired -> that throwable.
+        # 2. If no gun shot fired and active ordnance exists -> most recent active ordnance.
+        # 3. Equipped weapon via HRECORD name -> gun ammo decrement this tick -> learned handle map.
+        chosen: str | None = None
+        if not shots_inc and decremented_throwables:
+            chosen = decremented_throwables[-1]
+        elif not shots_inc and self._active_ordnance:
+            chosen = self._active_ordnance[-1][0]
+        else:
+            chosen = canon_cur
+            if chosen is None and decremented_guns:
+                chosen = decremented_guns[-1]
+            if chosen is None and cur_weapon_handle:
+                chosen = self._handle_to_weapon.get(cur_weapon_handle)
+
+        if not chosen:
+            return []
+        return [(chosen, dk)]

@@ -38,11 +38,39 @@ CLIENT_FLASHLIGHT_RECHARGE_OFF = 0x211674  # float (5.0)
 OFF_M_FMAXHITPOINTS = 0x754        # f32
 OFF_M_FHITPOINTS = 0x758           # f32
 OFF_M_DESTRUCTIBLEFLAGS = 0x768    # u8 (bit 0x02 = dead)
+OFF_M_HCURWEAPON = 0x81C           # u32 (CArsenal.m_hCurWeapon -> HRECORD)
+OFF_M_PAMMO = 0x824                # u32* (CArsenal.m_pAmmo -> 44 x int32)
+EP_AMMO_COUNT = 44
 OFF_M_EPLAYERSTATE = 0xB1C         # i32 (1=alive, 2=dead)
+OFF_DW_NUM_SHOTS_FIRED = 0x253C    # u32
 OFF_DW_NUM_ENEMY_KILLS = 0x2550    # u32
 OFF_DW_NUM_TIMES_KILLED = 0x255C   # u32
 OFF_M_FSLOWMO_MAX = 0x25F0         # f32
 PLAYER_READ_SIZE = 0x2620
+
+# Verified Extraction Point CArsenal.m_pAmmo indices (FEARXP_Trainer.CT + live Steam probe)
+EP_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
+    1: "assault_rifle",
+    5: "repeating_cannon",
+    8: "deployable_turret",
+    10: "frag_grenade",
+    13: "laser_carbine",
+    25: "minigun",
+    26: "rocket_launcher",
+    27: "penetrator",
+    31: "pistol",
+    32: "particle_weapon",
+    33: "proximity_mine",
+    34: "remote_bomb",
+    36: "asp_rifle",
+    38: "shotgun",
+    39: "submachine_gun",
+}
+
+EP_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int, str], ...] = (
+    ("laser-showoff-ep", "laser_carbine", 30, "Type-12 Laser Carbine"),
+    ("minigun-marauder-ep", "minigun", 30, "TG-2A Minigun"),
+)
 
 EP_WORLDS: tuple[str, ...] = (
     "xp_intro",
@@ -107,35 +135,35 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "entering-desolation": {
         "title": "Entering Desolation",
         "description": 'Complete the Extraction Point campaign through "Holiday".',
-        "points": 100,
+        "points": 80,
         "category": "Progression",
         "hidden": False,
     },
     "confronting-the-leviathans": {
         "title": "Confronting the Leviathans",
         "description": 'Complete the Extraction Point campaign through "The L".',
-        "points": 125,
+        "points": 100,
         "category": "Progression",
         "hidden": False,
     },
     "living-in-fear": {
         "title": "Living in Fear",
         "description": "Complete the Extraction Point campaign.",
-        "points": 150,
+        "points": 120,
         "category": "Completion",
         "hidden": False,
     },
     "mastery-of-fear": {
         "title": "Mastery of Fear",
         "description": "Complete the Extraction Point campaign on Extreme.",
-        "points": 275,
+        "points": 220,
         "category": "Completion",
         "hidden": False,
     },
     "achievement-boost": {
         "title": "Achievement Boost",
         "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-        "points": 150,
+        "points": 120,
         "category": "Collection",
         "hidden": False,
     },
@@ -151,6 +179,20 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
         "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
         "points": 100,
         "category": "Challenge",
+        "hidden": False,
+    },
+    "laser-showoff-ep": {
+        "title": "Laser Showoff - EP",
+        "description": "Kill 30 enemies with the Type-12 Laser Carbine in the Extraction Point campaign.",
+        "points": 80,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "minigun-marauder-ep": {
+        "title": "Minigun Marauder - EP",
+        "description": "Kill 30 enemies with the TG-2A Minigun in the Extraction Point campaign.",
+        "points": 80,
+        "category": "Combat",
         "hidden": False,
     },
 }
@@ -226,8 +268,12 @@ class EpRamSnapshot:
     hp: float = 0.0
     max_hp: float = 0.0
     max_slowmo: float = 0.0
+    shots_fired: int = 0
     enemy_kills: int = 0
     times_killed: int = 0
+    cur_weapon_handle: int = 0
+    cur_weapon_name: str = ""
+    ammo: tuple[int, ...] = ()
     flashlight_charge: float | None = None
     flashlight_max: float | None = None
 
@@ -361,9 +407,19 @@ class EpMemoryReader:
         snap.hp = struct.unpack_from("<f", pbuf, OFF_M_FHITPOINTS)[0]
         snap.destructible_flags = pbuf[OFF_M_DESTRUCTIBLEFLAGS]
         snap.player_state = struct.unpack_from("<i", pbuf, OFF_M_EPLAYERSTATE)[0]
+        snap.shots_fired = struct.unpack_from("<I", pbuf, OFF_DW_NUM_SHOTS_FIRED)[0]
         snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
         snap.times_killed = struct.unpack_from("<I", pbuf, OFF_DW_NUM_TIMES_KILLED)[0]
         snap.max_slowmo = struct.unpack_from("<f", pbuf, OFF_M_FSLOWMO_MAX)[0]
+        h_wep = struct.unpack_from("<I", pbuf, OFF_M_HCURWEAPON)[0]
+        snap.cur_weapon_handle = h_wep
+        if h_wep:
+            snap.cur_weapon_name = fw.read_hrecord_name(self.backend, h_wep)
+        ammo_ptr = struct.unpack_from("<I", pbuf, OFF_M_PAMMO)[0]
+        if fw.valid_ptr(ammo_ptr):
+            abuf = self.backend.read_bytes(ammo_ptr, EP_AMMO_COUNT * 4)
+            if abuf and len(abuf) == EP_AMMO_COUNT * 4:
+                snap.ammo = struct.unpack(f"<{EP_AMMO_COUNT}i", abuf)
         return snap
 
     def close(self) -> None:
@@ -390,6 +446,7 @@ class EpAchievementTracker:
         self._last_world: str = ""
         self._hospital03_active_gameplay: bool = False
         self._prev_cutscene: int = 0
+        self._weapon_attributor = fw.WeaponKillAttributor(EP_AMMO_INDEX_TO_WEAPON)
 
     def _default_state(self) -> dict[str, Any]:
         return {
@@ -402,6 +459,7 @@ class EpAchievementTracker:
             "save_last_world": "",
             "endgame_seen": False,
             "collected_phones": [],
+            "weapon_kills": {},
         }
 
     def _load_state(self) -> dict[str, Any]:
@@ -428,6 +486,7 @@ class EpAchievementTracker:
         self._last_world = ""
         self._hospital03_active_gameplay = False
         self._prev_cutscene = 0
+        self._weapon_attributor.reset()
 
     def _mark_unlocked(self, out: list[tuple[str, str]], slug: str, reason: str) -> None:
         if slug not in ACHIEVEMENT_CATALOG:
@@ -497,6 +556,26 @@ class EpAchievementTracker:
                 if snap.max_hp >= 155.0 and snap.max_slowmo >= 12.25:
                     self._mark_unlocked(out, "achievement-boost", f"RAM max HP {snap.max_hp:.0f} & SlowMo {snap.max_slowmo:.2f}s")
                     dirty = True
+
+        # Weapon-specific kill tracking (HRECORD name + CArsenal.m_pAmmo)
+        if snap.player_ptr != 0:
+            attributed = self._weapon_attributor.process_sample(
+                player_ptr=snap.player_ptr,
+                cur_weapon_handle=snap.cur_weapon_handle,
+                cur_weapon_name=snap.cur_weapon_name,
+                ammo=snap.ammo,
+                shots_fired=snap.shots_fired,
+                enemy_kills=snap.enemy_kills,
+            )
+            if attributed:
+                wkills = self.state.setdefault("weapon_kills", {})
+                for wkey, dk in attributed:
+                    wkills[wkey] = int(wkills.get(wkey) or 0) + dk
+                dirty = True
+                for slug, wkey, target, label in EP_WEAPON_KILL_TARGETS:
+                    cnt = int(wkills.get(wkey) or 0)
+                    if cnt >= target:
+                        self._mark_unlocked(out, slug, f"{cnt}/{target} kills with {label}")
 
         # Flashlight battery check (persist failure across reloads)
         if alive and snap.cutscene == 0 and snap.flashlight_charge is not None:

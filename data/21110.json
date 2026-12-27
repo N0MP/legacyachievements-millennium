@@ -2,13 +2,13 @@
   "format": "legacyachievements-library-v1",
   "appid": 21110,
   "game": "F.E.A.R.: Extraction Point",
-  "note": "6 verified single-player achievements (1,000 points): 2 story transitions (Reload.sav + live RAM), 1 booster collection (save + RAM), 2 campaign completion & Extreme mastery achievements, and 1 live RAM No Batteries flashlight challenge. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\21110.json written by the watcher overrides this one.",
+  "note": "9 verified single-player achievements (1,000 points): 2 story transitions, campaign completion & Extreme mastery, boosters, Take a Message (all 6 phones), No Batteries flashlight challenge, and 2 live-RAM weapon-kill achievements (Laser Showoff & Minigun Marauder).",
   "achievements": [
     {
       "slug": "entering-desolation",
       "title": "Entering Desolation",
       "description": "Complete the Extraction Point campaign through \"Holiday\".",
-      "points": 100,
+      "points": 80,
       "category": "Progression",
       "order": 0,
       "hidden": false,
@@ -19,7 +19,7 @@
       "slug": "confronting-the-leviathans",
       "title": "Confronting the Leviathans",
       "description": "Complete the Extraction Point campaign through \"The L\".",
-      "points": 125,
+      "points": 100,
       "category": "Progression",
       "order": 1,
       "hidden": false,
@@ -30,7 +30,7 @@
       "slug": "living-in-fear",
       "title": "Living in Fear",
       "description": "Complete the Extraction Point campaign.",
-      "points": 150,
+      "points": 120,
       "category": "Completion",
       "order": 2,
       "hidden": false,
@@ -41,7 +41,7 @@
       "slug": "mastery-of-fear",
       "title": "Mastery of Fear",
       "description": "Complete the Extraction Point campaign on Extreme.",
-      "points": 275,
+      "points": 220,
       "category": "Completion",
       "order": 3,
       "hidden": false,
@@ -52,7 +52,7 @@
       "slug": "achievement-boost",
       "title": "Achievement Boost",
       "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-      "points": 150,
+      "points": 120,
       "category": "Collection",
       "order": 4,
       "hidden": false,
@@ -80,6 +80,28 @@
       "hidden": false,
       "icon": "icons/21110/no-batteries.png",
       "lockedIcon": "icons/21110/locked/no-batteries.png"
+    },
+    {
+      "slug": "laser-showoff-ep",
+      "title": "Laser Showoff - EP",
+      "description": "Kill 30 enemies with the Type-12 Laser Carbine in the Extraction Point campaign.",
+      "points": 80,
+      "category": "Combat",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/21110/laser-showoff-ep.png",
+      "lockedIcon": "icons/21110/locked/laser-showoff-ep.png"
+    },
+    {
+      "slug": "minigun-marauder-ep",
+      "title": "Minigun Marauder - EP",
+      "description": "Kill 30 enemies with the TG-2A Minigun in the Extraction Point campaign.",
+      "points": 80,
+      "category": "Combat",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/21110/minigun-marauder-ep.png",
+      "lockedIcon": "icons/21110/locked/minigun-marauder-ep.png"
     }
   ]
 }

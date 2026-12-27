@@ -31,11 +31,47 @@ EXE_CUTSCENE_OFFSET = 0x216DC4   # int32: 0 == gameplay, nonzero == cutscene act
 
 # Verified server Gam*.tmp CPlayerObj offsets (via EchoPatch-safe PlayerObjList AOB)
 OFF_M_FMAXHITPOINTS = 0x7AC        # f32 (candidate aligned with client CPlayerStats)
+OFF_M_HCURWEAPON = 0x870           # u32 (CArsenal.m_hCurWeapon -> HRECORD)
+OFF_M_PAMMO = 0x878                # u32* (CArsenal.m_pAmmo -> 56 x int32)
+PM_AMMO_COUNT = 56
 OFF_M_EPLAYERSTATE = 0xC8C         # i32 (1=alive, 2=dead)
+OFF_DW_NUM_SHOTS_FIRED = 0x264C    # u32
 OFF_DW_NUM_ENEMY_KILLS = 0x2660    # u32
 OFF_DW_NUM_TIMES_KILLED = 0x266C   # u32
 OFF_M_FSLOWMO_MAX = 0x2700         # f32
 PLAYER_READ_SIZE = 0x2720
+
+# Verified Perseus Mandate CArsenal.m_pAmmo indices (FEARXP2_Trainer.CT + live Steam scan)
+PM_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
+    0: "advanced_rifle",
+    2: "assault_rifle",
+    7: "repeating_cannon",
+    9: "lightning_arc",
+    12: "deployable_turret",
+    14: "frag_grenade",
+    15: "grenade_launcher",
+    19: "laser_carbine",
+    36: "minigun",
+    37: "rocket_launcher",
+    38: "penetrator",
+    42: "pistol",
+    43: "particle_weapon",
+    44: "proximity_mine",
+    45: "remote_bomb",
+    47: "asp_rifle",
+    49: "shotgun",
+    50: "submachine_gun",
+}
+
+PM_ARMS_MASTER_WEAPONS: frozenset[str] = frozenset(PM_AMMO_INDEX_TO_WEAPON.values())
+
+PM_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int, str], ...] = (
+    ("laser-showoff-pm", "laser_carbine", 30, "Type-12 Laser Carbine"),
+    ("minigun-marauder-pm", "minigun", 30, "TG-2A Minigun"),
+    ("high-tech-hitman", "lightning_arc", 20, "LP4 Lightning Arc"),
+    ("an-advanced-arsenal", "advanced_rifle", 30, "VES Advanced Rifle"),
+    ("the-bouncing-boom", "grenade_launcher", 20, "K3-BT Grenade Launcher"),
+)
 
 # Verified client Gam*.tmp CPlayerStats offsets
 CLIENT_MAX_HEALTH_OFF = 0x23248C   # int32 (CPlayerStats + 0x0C)
@@ -141,71 +177,113 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "arrival-at-the-scene": {
         "title": "Arrival At the Scene",
         "description": 'Complete the Perseus Mandate campaign through "Underneath".',
-        "points": 70,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "understanding-the-enemy": {
         "title": "Understanding the Enemy",
         "description": 'Complete the Perseus Mandate campaign through "Disturbance".',
-        "points": 70,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "beginning-of-the-end": {
         "title": "Beginning of the End",
         "description": 'Complete the Perseus Mandate campaign through "The Plaza Chase".',
-        "points": 70,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "former-foes": {
         "title": "Former Foes",
         "description": 'Complete the Perseus Mandate campaign through "Basecamp".',
-        "points": 70,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "a-darker-place": {
         "title": "A Darker Place",
         "description": 'Complete the Perseus Mandate campaign through "Labyrinth".',
-        "points": 70,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "you-like-the-juice": {
         "title": "You Like the Juice",
         "description": "Find every booster in the Perseus Mandate campaign.",
-        "points": 100,
+        "points": 70,
         "category": "Collection",
         "hidden": False,
     },
     "detective": {
         "title": "Detective",
         "description": "Find all phone messages and laptops in the Perseus Mandate campaign.",
-        "points": 100,
+        "points": 70,
         "category": "Collection",
         "hidden": False,
     },
     "an-end-to-fear": {
         "title": "An End to FEAR",
         "description": "Complete the Perseus Mandate campaign.",
-        "points": 120,
+        "points": 90,
         "category": "Completion",
         "hidden": False,
     },
     "nothing-to-fear": {
         "title": "Nothing to FEAR",
         "description": "Complete the Perseus Mandate campaign on Extreme difficulty.",
-        "points": 190,
+        "points": 140,
         "category": "Completion",
         "hidden": False,
     },
     "mastered-your-fear": {
         "title": "Mastered Your FEAR",
         "description": "Complete the Perseus Mandate campaign without dying.",
-        "points": 140,
+        "points": 110,
         "category": "Challenge",
+        "hidden": False,
+    },
+    "laser-showoff-pm": {
+        "title": "Laser Showoff - PM",
+        "description": "Kill 30 enemies with the Type-12 Laser Carbine in the Perseus Mandate campaign.",
+        "points": 50,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "minigun-marauder-pm": {
+        "title": "Minigun Marauder - PM",
+        "description": "Kill 30 enemies with the TG-2A Minigun in the Perseus Mandate campaign.",
+        "points": 50,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "high-tech-hitman": {
+        "title": "High-Tech Hitman",
+        "description": "Kill 20 enemies with the LP4 Lightning Arc Weapon in the Perseus Mandate campaign.",
+        "points": 50,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "an-advanced-arsenal": {
+        "title": "An Advanced Arsenal",
+        "description": "Kill 30 enemies with the VES Advanced Rifle in the Perseus Mandate campaign.",
+        "points": 50,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "the-bouncing-boom": {
+        "title": "The Bouncing Boom",
+        "description": "Kill 20 enemies with the K3-BT Grenade Launcher in the Perseus Mandate campaign.",
+        "points": 50,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "arms-master": {
+        "title": "Arms Master",
+        "description": "Kill enemies with every weapon at least once in the Perseus Mandate campaign.",
+        "points": 70,
+        "category": "Combat",
         "hidden": False,
     },
 }
@@ -290,8 +368,12 @@ class PmRamSnapshot:
     player_state: int = 0
     max_hp: float = 0.0
     max_slowmo: float = 0.0
+    shots_fired: int = 0
     enemy_kills: int = 0
     times_killed: int = 0
+    cur_weapon_handle: int = 0
+    cur_weapon_name: str = ""
+    ammo: tuple[int, ...] = ()
 
 
 class PmMemoryReader:
@@ -401,9 +483,19 @@ class PmMemoryReader:
         snap.player_ptr = player_ptr
         snap.max_hp = struct.unpack_from("<f", pbuf, OFF_M_FMAXHITPOINTS)[0]
         snap.player_state = struct.unpack_from("<i", pbuf, OFF_M_EPLAYERSTATE)[0]
+        snap.shots_fired = struct.unpack_from("<I", pbuf, OFF_DW_NUM_SHOTS_FIRED)[0]
         snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
         snap.times_killed = struct.unpack_from("<I", pbuf, OFF_DW_NUM_TIMES_KILLED)[0]
         snap.max_slowmo = struct.unpack_from("<f", pbuf, OFF_M_FSLOWMO_MAX)[0]
+        h_wep = struct.unpack_from("<I", pbuf, OFF_M_HCURWEAPON)[0]
+        snap.cur_weapon_handle = h_wep
+        if h_wep:
+            snap.cur_weapon_name = fw.read_hrecord_name(self.backend, h_wep)
+        ammo_ptr = struct.unpack_from("<I", pbuf, OFF_M_PAMMO)[0]
+        if fw.valid_ptr(ammo_ptr):
+            abuf = self.backend.read_bytes(ammo_ptr, PM_AMMO_COUNT * 4)
+            if abuf and len(abuf) == PM_AMMO_COUNT * 4:
+                snap.ammo = struct.unpack(f"<{PM_AMMO_COUNT}i", abuf)
         return snap
 
     def close(self) -> None:
@@ -430,6 +522,7 @@ class PmAchievementTracker:
         self._last_player_ptr: int = 0
         self._prev_times_killed: int | None = None
         self._prev_player_state: int | None = None
+        self._weapon_attributor = fw.WeaponKillAttributor(PM_AMMO_INDEX_TO_WEAPON)
 
     def _default_state(self) -> dict[str, Any]:
         return {
@@ -442,6 +535,8 @@ class PmAchievementTracker:
             "run_deaths": 0,
             "save_last_world": "",
             "collected_intel": [],
+            "weapon_kills": {},
+            "arms_master_weapons": [],
         }
 
     def _load_state(self) -> dict[str, Any]:
@@ -469,6 +564,7 @@ class PmAchievementTracker:
         self._last_player_ptr = 0
         self._prev_times_killed = None
         self._prev_player_state = None
+        self._weapon_attributor.reset()
 
     def _mark_unlocked(self, out: list[tuple[str, str]], slug: str, reason: str) -> None:
         if slug not in ACHIEVEMENT_CATALOG:
@@ -576,6 +672,31 @@ class PmAchievementTracker:
                     if snap.max_hp >= 150.0 and snap.max_slowmo >= 13.0:
                         self._mark_unlocked(out, "you-like-the-juice", f"RAM max HP {snap.max_hp:.0f} & SlowMo {snap.max_slowmo:.2f}s")
                         dirty = True
+
+            # Weapon-specific kill tracking (HRECORD name + CArsenal.m_pAmmo)
+            attributed = self._weapon_attributor.process_sample(
+                player_ptr=snap.player_ptr,
+                cur_weapon_handle=snap.cur_weapon_handle,
+                cur_weapon_name=snap.cur_weapon_name,
+                ammo=snap.ammo,
+                shots_fired=snap.shots_fired,
+                enemy_kills=snap.enemy_kills,
+            )
+            if attributed:
+                wkills = self.state.setdefault("weapon_kills", {})
+                arms_set = set(self.state.get("arms_master_weapons") or [])
+                for wkey, dk in attributed:
+                    wkills[wkey] = int(wkills.get(wkey) or 0) + dk
+                    if wkey in PM_ARMS_MASTER_WEAPONS:
+                        arms_set.add(wkey)
+                self.state["arms_master_weapons"] = sorted(arms_set)
+                dirty = True
+                for slug, wkey, target, label in PM_WEAPON_KILL_TARGETS:
+                    cnt = int(wkills.get(wkey) or 0)
+                    if cnt >= target:
+                        self._mark_unlocked(out, slug, f"{cnt}/{target} kills with {label}")
+                if len(arms_set) >= len(PM_ARMS_MASTER_WEAPONS):
+                    self._mark_unlocked(out, "arms-master", f"Kills with all {len(arms_set)}/{len(PM_ARMS_MASTER_WEAPONS)} campaign weapons")
 
         if dirty or out:
             self.save_state()
