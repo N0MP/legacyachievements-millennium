@@ -6,7 +6,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 
 | Game | Achievements | Points |
 |---|---:|---:|
-| LEGO Batman: The Videogame | 19 | 1,000 |
+| LEGO Batman: The Videogame | 40 | 1,000 |
 | LEGO Batman 2: DC Super Heroes | 33 | 1,000 |
 | LEGO Star Wars: The Complete Saga | 38 | 1,000 |
 | LEGO Indiana Jones: The Original Adventures | 24 | 1,000 |

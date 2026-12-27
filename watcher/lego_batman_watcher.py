@@ -1493,6 +1493,57 @@ ACHIEVEMENT_CATEGORIES: dict[str, str] = {
 }
 
 
+
+# 40 live achievements (1,000 points); original 19 retain their existing fallback.
+LEGACY_ACHIEVEMENT_SLUGS = frozenset(ACHIEVEMENT_CATALOG)
+_LIVE_CATALOG = [
+    ('hero', 'Hero', 'Complete the first episode - Hero.', 35, 'Progression'),
+    ('super-hero', 'Super Hero', 'Complete the second episode - Hero.', 35, 'Progression'),
+    ('crusader', 'Crusader', 'Complete the third episode - Hero.', 35, 'Progression'),
+    ('villain', 'Villain', 'Complete the first episode - Villain.', 35, 'Progression'),
+    ('super-villain', 'Super-villain', 'Complete the second episode - Villain.', 35, 'Progression'),
+    ('crime-lord', 'Crime Lord', 'Complete the third episode - Villain.', 35, 'Progression'),
+    ('sidekick', 'Sidekick', 'Complete a level in co-op.', 20, 'Challenge'),
+    ('memorabilia', 'Memorabilia', 'Collect all Memorabilia.', 50, 'Collection'),
+    ('league-of-assassins', 'League of Assassins', 'Unlock all the Villain characters.', 40, 'Collection'),
+    ('justice-league', 'Justice League', 'Unlock all the Hero characters.', 40, 'Collection'),
+    ('its-the-car-right', "It's the car, right?", 'Unlock all Vehicles (Hero/Villain).', 40, 'Collection'),
+    ('unbreakable', 'Unbreakable', 'Finish a level without dying (Character) with no extras.', 40, 'Challenge'),
+    ('the-city-is-safe-for-now', 'The city is safe... for now', '100% game completion.', 75, 'Mastery'),
+    ('vigilante', 'Vigilante', 'Rescue 25 civilians.', 35, 'Challenge'),
+    ('be-a-hero', 'Be a Hero', 'Super Hero on every level.', 55, 'Challenge'),
+    ('nice-outfit', 'Nice Outfit!', 'Collect all suits.', 30, 'Collection'),
+    ('dressed-to-impress', 'Dressed to Impress', 'Get all suit upgrades.', 30, 'Collection'),
+    ('the-richest-man-in-gotham', 'The Richest Man in Gotham', 'Max out the stud counter.', 55, 'Challenge'),
+    ('kill-a-moth', 'Kill-a moth', 'Defeat Killer Moth.', 30, 'Progression'),
+    ('1007-mountain-drive', '1007 Mountain Drive', 'Complete Wayne Manor bonus level.', 20, 'Progression'),
+    ('super-builder', 'Super Builder', 'Build 50 LEGO build-its.', 15, 'Challenge'),
+    ('the-most-dangerous-man-on-earth', 'The Most Dangerous Man on Earth', 'Defeat Joker, Two-Face, Riddler and Catwoman as Batman.', 15, 'Challenge'),
+    ('heads-i-win-tails-you-lose', 'Heads I win, tails you lose', 'Defeat 10 goons and 10 police officers with Two-Face in a level.', 15, 'Challenge'),
+    ('who-needs-curiosity', 'Who needs curiosity?', 'Defeat Catwoman 9 times.', 15, 'Challenge'),
+    ('shot-to-the-goon', 'Shot to the Goon', 'Defeat 8 goons in 8 seconds.', 15, 'Challenge'),
+    ('atomic-backbreaker', 'Atomic Backbreaker', 'As Bane do the Backbreaker on Batman.', 15, 'Challenge'),
+    ('oh-i-got-a-live-one-here', 'Oh, I got a live one here!', "Shock 30 people with Joker's hand buzzer.", 5, 'Challenge'),
+    ('smash-gordon', 'Smash Gordon', "Defeat Commissioner Gordon with Harley Quinn's hammer.", 15, 'Challenge'),
+    ('start-of-something-wonderful', 'Start of something wonderful', 'Shock the Joker with the Joker.', 10, 'Challenge'),
+    ('boy-wonder', 'Boy Wonder', 'Perform 20 backflips in a row with Robin.', 5, 'Challenge'),
+    ('thanks-a-million', 'Thanks a million', 'Complete Arkham Bonus level.', 20, 'Progression'),
+    ('is-it-a-bird-is-it-a-plane', 'Is it a bird? Is it a plane?', 'Glide for 9 seconds.', 5, 'Challenge'),
+    ('gentlemen-start-your-screaming', 'Gentlemen, start your screaming', 'Knock 5 people into the ground with a vehicle at once.', 10, 'Challenge'),
+    ('the-destroyer-of-worlds', 'The Destroyer of Worlds', 'Destroy 12 objects at once with Bat Bombs.', 10, 'Challenge'),
+    ('there-and-back', 'There and back', 'Destroy 10 objects in one Batarang throw.', 5, 'Challenge'),
+    ('kiss-from-a-rose', 'Kiss from a Rose', 'Eat 15 enemies with the Venus ride on.', 10, 'Challenge'),
+    ('ice-to-see-you', 'Ice to see you', 'Freeze 50 enemies with Mr. Freeze.', 10, 'Challenge'),
+    ('say-hello-to-my-little-friends', 'Say hello to my little friends', 'Destroy 20 policemen with penguin bombers.', 10, 'Challenge'),
+    ('down-the-rabbit-hole', 'Down the rabbit hole', "Use Mad Hatter's mind control to walk 5 enemies to their deaths.", 15, 'Challenge'),
+    ('eat-floor-high-fiber', 'Eat floor... High fiber', 'Slam 20 goons into the floor with Batman.', 10, 'Challenge'),
+]
+for _slug, _title, _description, _points, _category in _LIVE_CATALOG:
+    _meta = ACHIEVEMENT_CATALOG.setdefault(_slug, {"wired": True, "trigger": "live bridge"})
+    _meta.update(title=_title, description=_description, points=_points)
+ACHIEVEMENT_CATEGORIES.update({_entry[0]: _entry[4] for _entry in _LIVE_CATALOG})
+del _LIVE_CATALOG
+
 def _to_unix_seconds(value) -> int:
     """Accept seconds, milliseconds, or ISO-8601; return Unix seconds (0 = unknown)."""
     if isinstance(value, bool) or value is None:
@@ -1897,6 +1948,21 @@ class Watcher:
         self.level_death_read = False
         self.last_live_summary = None
         self.steam_export = SteamLibraryExport(cfg, self.client)
+        self.live_adapter = None
+
+    def poll_live_bridge(self, inspect: bool = False) -> None:
+        try:
+            if self.live_adapter is None:
+                from games.lb1_21000 import LegoBatman1Adapter
+                dry = bool(getattr(self.args, "dry_run", False))
+                self.live_adapter = LegoBatman1Adapter(
+                    auto_install=False if dry or inspect else None
+                )
+            for slug, reason in self.live_adapter.poll_telemetry():
+                if not inspect and slug not in self.unlocked_slugs:
+                    self.announce(slug, reason, sync=not self.args.no_sync)
+        except Exception as exc:
+            log(f"Live bridge poll skipped ({type(exc).__name__}).")
 
     def announce(self, slug: str, reason: str, sync: bool) -> None:
         if slug in self.unlocked_slugs:
@@ -2107,6 +2173,7 @@ class Watcher:
         missing_logged = False
         try:
             while True:
+                self.poll_live_bridge(inspect=inspect)
                 if sys.platform == "win32":
                     if self.memory.attach():
                         if not self.attached:

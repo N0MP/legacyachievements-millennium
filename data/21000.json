@@ -2,254 +2,1802 @@
   "format": "legacyachievements-library-v1",
   "appid": 21000,
   "game": "LEGO Batman: The Videogame",
-  "note": "19 working achievements (1,000 points): 17 save-file achievements and 2 live RAM events. The other 27 official achievements are backed up for possible later restoration. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\21000.json written by the watcher overrides this one.",
+  "description": "A LEGO action-adventure featuring Batman, Robin, and the villains of Gotham City.",
+  "note": "40 live achievements (1,000 points); the original 19 retain their save-file and memory fallback. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\21000.json written by the watcher overrides this one.",
   "achievements": [
     {
       "slug": "hero",
       "title": "Hero",
       "description": "Complete the first episode - Hero.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 0,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "hero.png",
-      "icon_locked": "locked/hero.png"
+      "icon_locked": "locked/hero.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "hero",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "hero"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x0000782F",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "super-hero",
       "title": "Super Hero",
       "description": "Complete the second episode - Hero.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 1,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "super-hero.png",
-      "icon_locked": "locked/super-hero.png"
+      "icon_locked": "locked/super-hero.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "super-hero",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "super-hero"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x00007883",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "crusader",
       "title": "Crusader",
       "description": "Complete the third episode - Hero.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 2,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "crusader.png",
-      "icon_locked": "locked/crusader.png"
+      "icon_locked": "locked/crusader.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "crusader",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "crusader"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x000078D7",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "villain",
       "title": "Villain",
       "description": "Complete the first episode - Villain.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 3,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "villain.png",
-      "icon_locked": "locked/villain.png"
+      "icon_locked": "locked/villain.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "villain",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "villain"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x0000791F",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "super-villain",
       "title": "Super-villain",
       "description": "Complete the second episode - Villain.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 4,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "super-villain.png",
-      "icon_locked": "locked/super-villain.png"
+      "icon_locked": "locked/super-villain.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "super-villain",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "super-villain"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x0000795B",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "crime-lord",
       "title": "Crime Lord",
       "description": "Complete the third episode - Villain.",
-      "points": 45,
+      "points": 35,
       "category": "Progression",
       "order": 5,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "crime-lord.png",
-      "icon_locked": "locked/crime-lord.png"
+      "icon_locked": "locked/crime-lord.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "crime-lord",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "crime-lord"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x00007997",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
     },
     {
       "slug": "sidekick",
       "title": "Sidekick",
       "description": "Complete a level in co-op.",
-      "points": 30,
+      "points": 20,
       "category": "Challenge",
       "order": 6,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "sidekick.png",
-      "icon_locked": "locked/sidekick.png"
+      "icon_locked": "locked/sidekick.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "sidekick",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "sidekick"
+        },
+        "save_poll": false
+      }
     },
     {
       "slug": "memorabilia",
       "title": "Memorabilia",
       "description": "Collect all Memorabilia.",
-      "points": 65,
+      "points": 50,
       "category": "Collection",
       "order": 7,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "memorabilia.png",
-      "icon_locked": "locked/memorabilia.png"
+      "icon_locked": "locked/memorabilia.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "memorabilia",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "memorabilia"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "league-of-assassins",
       "title": "League of Assassins",
       "description": "Unlock all the Villain characters.",
-      "points": 55,
+      "points": 40,
       "category": "Collection",
       "order": 8,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "league-of-assassins.png",
-      "icon_locked": "locked/league-of-assassins.png"
+      "icon_locked": "locked/league-of-assassins.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "league-of-assassins",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "league-of-assassins"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "justice-league",
       "title": "Justice League",
       "description": "Unlock all the Hero characters.",
-      "points": 55,
+      "points": 40,
       "category": "Collection",
       "order": 9,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "justice-league.png",
-      "icon_locked": "locked/justice-league.png"
+      "icon_locked": "locked/justice-league.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "justice-league",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "justice-league"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "its-the-car-right",
       "title": "It's the car, right?",
       "description": "Unlock all Vehicles (Hero/Villain).",
-      "points": 55,
+      "points": 40,
       "category": "Collection",
       "order": 10,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "its-the-car-right.png",
-      "icon_locked": "locked/its-the-car-right.png"
+      "icon_locked": "locked/its-the-car-right.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "its-the-car-right",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "its-the-car-right"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "unbreakable",
       "title": "Unbreakable",
       "description": "Finish a level without dying (Character) with no extras.",
-      "points": 55,
+      "points": 40,
       "category": "Challenge",
       "order": 11,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "unbreakable.png",
-      "icon_locked": "locked/unbreakable.png"
+      "icon_locked": "locked/unbreakable.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "unbreakable",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "unbreakable"
+        },
+        "save_poll": false
+      }
     },
     {
       "slug": "the-city-is-safe-for-now",
       "title": "The city is safe... for now",
       "description": "100% game completion.",
-      "points": 100,
+      "points": 75,
       "category": "Mastery",
       "order": 12,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "the-city-is-safe-for-now.png",
-      "icon_locked": "locked/the-city-is-safe-for-now.png"
+      "icon_locked": "locked/the-city-is-safe-for-now.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "the-city-is-safe-for-now",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-city-is-safe-for-now"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "vigilante",
       "title": "Vigilante",
       "description": "Rescue 25 civilians.",
-      "points": 45,
+      "points": 35,
       "category": "Challenge",
       "order": 13,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "vigilante.png",
-      "icon_locked": "locked/vigilante.png"
+      "icon_locked": "locked/vigilante.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "vigilante",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "vigilante"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "be-a-hero",
       "title": "Be a Hero",
       "description": "Super Hero on every level.",
-      "points": 75,
+      "points": 55,
       "category": "Challenge",
       "order": 14,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "be-a-hero.png",
-      "icon_locked": "locked/be-a-hero.png"
+      "icon_locked": "locked/be-a-hero.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "be-a-hero",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "be-a-hero"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "nice-outfit",
       "title": "Nice Outfit!",
       "description": "Collect all suits.",
-      "points": 40,
+      "points": 30,
       "category": "Collection",
       "order": 15,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "nice-outfit.png",
-      "icon_locked": "locked/nice-outfit.png"
+      "icon_locked": "locked/nice-outfit.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "nice-outfit",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "nice-outfit"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "dressed-to-impress",
       "title": "Dressed to Impress",
       "description": "Get all suit upgrades.",
-      "points": 40,
+      "points": 30,
       "category": "Collection",
       "order": 16,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "dressed-to-impress.png",
-      "icon_locked": "locked/dressed-to-impress.png"
+      "icon_locked": "locked/dressed-to-impress.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "dressed-to-impress",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "dressed-to-impress"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "the-richest-man-in-gotham",
       "title": "The Richest Man in Gotham",
       "description": "Max out the stud counter.",
-      "points": 75,
+      "points": 55,
       "category": "Challenge",
       "order": 17,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "the-richest-man-in-gotham.png",
-      "icon_locked": "locked/the-richest-man-in-gotham.png"
+      "icon_locked": "locked/the-richest-man-in-gotham.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "the-richest-man-in-gotham",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-richest-man-in-gotham"
+        },
+        "save_poll": true
+      }
     },
     {
       "slug": "kill-a-moth",
       "title": "Kill-a moth",
       "description": "Defeat Killer Moth.",
-      "points": 40,
+      "points": 30,
       "category": "Progression",
       "order": 18,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
       "icon": "kill-a-moth.png",
-      "icon_locked": "locked/kill-a-moth.png"
+      "icon_locked": "locked/kill-a-moth.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "kill-a-moth",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "kill-a-moth"
+        },
+        "save_poll": true,
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "offset": "0x000078CB",
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "1007-mountain-drive",
+      "title": "1007 Mountain Drive",
+      "description": "Complete Wayne Manor bonus level.",
+      "points": 20,
+      "category": "Progression",
+      "order": 19,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "1007-mountain-drive.png",
+      "icon_locked": "locked/1007-mountain-drive.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "1007-mountain-drive",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "1007-mountain-drive"
+        },
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "area_array": "0x00ACA554",
+          "area_count": "0x00ACA560",
+          "area_stride": "0xBC",
+          "area_identifier_offset": "0x40",
+          "area_identifier": "WayneManor",
+          "area_save_offset": "0x77D8",
+          "area_save_stride": 12,
+          "completed_offset": 3,
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        },
+        "hooks": [
+          {
+            "name": "complete",
+            "address": "0x0060EFF0",
+            "aob": "A1 9C A8 AC 00 85 C0 C7 05 5C 7D A9 00 01 00 00 00",
+            "kind": "pre"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "super-builder",
+      "title": "Super Builder",
+      "description": "Build 50 LEGO build-its.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 20,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "super-builder.png",
+      "icon_locked": "locked/super-builder.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "super-builder",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "super-builder"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.super-builder",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "build",
+            "address": "0x005CCE70",
+            "aob": "56 8B 74 24 08 B0 02 84 46 76 88 46 71",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "build_state_offset": "0x71",
+          "exclude_state": 2
+        }
+      }
+    },
+    {
+      "slug": "the-most-dangerous-man-on-earth",
+      "title": "The Most Dangerous Man on Earth",
+      "description": "Defeat Joker, Two-Face, Riddler and Catwoman as Batman.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 21,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "the-most-dangerous-man-on-earth.png",
+      "icon_locked": "locked/the-most-dangerous-man-on-earth.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "the-most-dangerous-man-on-earth",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-most-dangerous-man-on-earth"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.the-most-dangerous-man-on-earth",
+          "op": ">=",
+          "value": 4,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "hit",
+            "address": "0x0043EE70",
+            "aob": "A1 94 08 96 00 83 EC 3C 53 33 DB 3B C3",
+            "kind": "wrap"
+          },
+          {
+            "name": "kill",
+            "address": "0x0043B970",
+            "aob": "83 EC 34 83 3D 64 AE 93 00 00 C7 04 24 00 00 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "shock_kill",
+            "address": "0x00430320",
+            "aob": "E8 D4 1D FD FF 0F B6 87 DA 09 00 00",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "attacker": "Batman",
+          "victims": [
+            "Joker",
+            "Two-Face",
+            "Riddler",
+            "Catwoman"
+          ],
+          "story_mode": true,
+          "mask": "bosses_mask"
+        }
+      }
+    },
+    {
+      "slug": "heads-i-win-tails-you-lose",
+      "title": "Heads I win, tails you lose",
+      "description": "Defeat 10 goons and 10 police officers with Two-Face in a level.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 22,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "heads-i-win-tails-you-lose.png",
+      "icon_locked": "locked/heads-i-win-tails-you-lose.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "heads-i-win-tails-you-lose",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "heads-i-win-tails-you-lose"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.heads-i-win-tails-you-lose",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x0043B970",
+            "aob": "83 EC 34 83 3D 64 AE 93 00 00 C7 04 24 00 00 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "hit",
+            "address": "0x0043EE70",
+            "aob": "A1 94 08 96 00 83 EC 3C 53 33 DB 3B C3",
+            "kind": "wrap"
+          },
+          {
+            "name": "shock_kill",
+            "address": "0x00430320",
+            "aob": "E8 D4 1D FD FF 0F B6 87 DA 09 00 00",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "attacker": "Two-Face",
+          "goons": 10,
+          "police": 10,
+          "reset": "area"
+        }
+      }
+    },
+    {
+      "slug": "who-needs-curiosity",
+      "title": "Who needs curiosity?",
+      "description": "Defeat Catwoman 9 times.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 23,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "who-needs-curiosity.png",
+      "icon_locked": "locked/who-needs-curiosity.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "who-needs-curiosity",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "who-needs-curiosity"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.who-needs-curiosity",
+          "op": ">=",
+          "value": 9,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x0043B970",
+            "aob": "83 EC 34 83 3D 64 AE 93 00 00 C7 04 24 00 00 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "hit",
+            "address": "0x0043EE70",
+            "aob": "A1 94 08 96 00 83 EC 3C 53 33 DB 3B C3",
+            "kind": "wrap"
+          },
+          {
+            "name": "shock_kill",
+            "address": "0x00430320",
+            "aob": "E8 D4 1D FD FF 0F B6 87 DA 09 00 00",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "victims": [
+            "Catwoman",
+            "Catwoman 2"
+          ],
+          "player_attributed": true,
+          "excluded_kill_reasons": [
+            4,
+            5
+          ]
+        }
+      }
+    },
+    {
+      "slug": "shot-to-the-goon",
+      "title": "Shot to the Goon",
+      "description": "Defeat 8 goons in 8 seconds.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 24,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "shot-to-the-goon.png",
+      "icon_locked": "locked/shot-to-the-goon.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "shot-to-the-goon",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "shot-to-the-goon"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.shot-to-the-goon",
+          "op": ">=",
+          "value": 8,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x0043B970",
+            "aob": "83 EC 34 83 3D 64 AE 93 00 00 C7 04 24 00 00 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "hit",
+            "address": "0x0043EE70",
+            "aob": "A1 94 08 96 00 83 EC 3C 53 33 DB 3B C3",
+            "kind": "wrap"
+          },
+          {
+            "name": "shock_kill",
+            "address": "0x00430320",
+            "aob": "E8 D4 1D FD FF 0F B6 87 DA 09 00 00",
+            "kind": "call"
+          },
+          {
+            "name": "frame",
+            "address": "0x005A128F",
+            "aob": "E8 FC FD FF FF 68 60 60 A9 00 E8 F2",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "window_seconds": 8,
+          "player_attributed": true
+        }
+      }
+    },
+    {
+      "slug": "atomic-backbreaker",
+      "title": "Atomic Backbreaker",
+      "description": "As Bane do the Backbreaker on Batman.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 25,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "atomic-backbreaker.png",
+      "icon_locked": "locked/atomic-backbreaker.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "atomic-backbreaker",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "atomic-backbreaker"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.atomic-backbreaker",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "special_start",
+            "address": "0x0062F750",
+            "aob": "83 EC 14 56 8B 74 24 1C 85 F6 0F 84 F4 03 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "special_finish",
+            "address": "0x0062FB60",
+            "aob": "8B 0D 00 D8 AC 00 55 56",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "attacker": "Bane",
+          "victim": "Batman",
+          "context": "0x74"
+        }
+      }
+    },
+    {
+      "slug": "oh-i-got-a-live-one-here",
+      "title": "Oh, I got a live one here!",
+      "description": "Shock 30 people with Joker's hand buzzer.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 26,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "oh-i-got-a-live-one-here.png",
+      "icon_locked": "locked/oh-i-got-a-live-one-here.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "oh-i-got-a-live-one-here",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "oh-i-got-a-live-one-here"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.oh-i-got-a-live-one-here",
+          "op": ">=",
+          "value": 30,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "shock",
+            "address": "0x004302DE",
+            "aob": "80 BF 4C 02 00 00 FF 74 14 6A 01 6A",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "attacker": "Joker"
+        }
+      }
+    },
+    {
+      "slug": "smash-gordon",
+      "title": "Smash Gordon",
+      "description": "Defeat Commissioner Gordon with Harley Quinn's hammer.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 27,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "smash-gordon.png",
+      "icon_locked": "locked/smash-gordon.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "smash-gordon",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "smash-gordon"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.smash-gordon",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "hit",
+            "address": "0x0043EE70",
+            "aob": "A1 94 08 96 00 83 EC 3C 53 33 DB 3B C3",
+            "kind": "wrap"
+          }
+        ],
+        "conditions": {
+          "attacker": "Harley Quinn",
+          "victim": "Commissioner Gordon",
+          "melee_only": true
+        }
+      }
+    },
+    {
+      "slug": "start-of-something-wonderful",
+      "title": "Start of something wonderful",
+      "description": "Shock the Joker with the Joker.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 28,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "start-of-something-wonderful.png",
+      "icon_locked": "locked/start-of-something-wonderful.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "start-of-something-wonderful",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "start-of-something-wonderful"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.start-of-something-wonderful",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "shock",
+            "address": "0x004302DE",
+            "aob": "80 BF 4C 02 00 00 FF 74 14 6A 01 6A",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "attacker": "Joker",
+          "victim": "Joker"
+        }
+      }
+    },
+    {
+      "slug": "boy-wonder",
+      "title": "Boy Wonder",
+      "description": "Perform 20 backflips in a row with Robin.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 29,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "boy-wonder.png",
+      "icon_locked": "locked/boy-wonder.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "boy-wonder",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "boy-wonder"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.boy-wonder",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "backflip",
+            "address": "0x005D0080",
+            "aob": "51 8B 0D D8 04 96 00 83 F9 FF",
+            "kind": "wrap"
+          },
+          {
+            "name": "backflip_update",
+            "address": "0x005D0160",
+            "aob": "51 A1 D8 04 96 00 83 F8 FF 0F 84 28",
+            "kind": "pre"
+          },
+          {
+            "name": "frame",
+            "address": "0x005A128F",
+            "aob": "E8 FC FD FF FF 68 60 60 A9 00 E8 F2",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "character": "Robin",
+          "context": "0x20",
+          "landing_window_seconds": 1
+        }
+      }
+    },
+    {
+      "slug": "thanks-a-million",
+      "title": "Thanks a million",
+      "description": "Complete Arkham Bonus level.",
+      "points": 20,
+      "category": "Progression",
+      "order": 30,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "thanks-a-million.png",
+      "icon_locked": "locked/thanks-a-million.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "thanks-a-million",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "thanks-a-million"
+        },
+        "memory": {
+          "process": "LEGOBatman.exe",
+          "pointer": "0x009C59CC",
+          "area_array": "0x00ACA554",
+          "area_count": "0x00ACA560",
+          "area_stride": "0xBC",
+          "area_identifier_offset": "0x40",
+          "area_identifier": "ArkhamAsylum",
+          "area_save_offset": "0x77D8",
+          "area_save_stride": 12,
+          "completed_offset": 3,
+          "data_type": "u8",
+          "op": "==",
+          "value": 1
+        },
+        "hooks": [
+          {
+            "name": "complete",
+            "address": "0x0060EFF0",
+            "aob": "A1 9C A8 AC 00 85 C0 C7 05 5C 7D A9 00 01 00 00 00",
+            "kind": "pre"
+          }
+        ]
+      }
+    },
+    {
+      "slug": "is-it-a-bird-is-it-a-plane",
+      "title": "Is it a bird? Is it a plane?",
+      "description": "Glide for 9 seconds.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 31,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "is-it-a-bird-is-it-a-plane.png",
+      "icon_locked": "locked/is-it-a-bird-is-it-a-plane.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "is-it-a-bird-is-it-a-plane",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "is-it-a-bird-is-it-a-plane"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.is-it-a-bird-is-it-a-plane",
+          "op": ">=",
+          "value": 9,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "glide_start",
+            "address": "0x005D0350",
+            "aob": "8B 0D 78 04 96 00 83 F9 FF 0F 84 95 00 00 00",
+            "kind": "wrap"
+          },
+          {
+            "name": "glide_update",
+            "address": "0x005D0400",
+            "aob": "A1 78 04 96 00 83 EC 28",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "context": "0x4F",
+          "seconds": 9
+        }
+      }
+    },
+    {
+      "slug": "gentlemen-start-your-screaming",
+      "title": "Gentlemen, start your screaming",
+      "description": "Knock 5 people into the ground with a vehicle at once.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 32,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "gentlemen-start-your-screaming.png",
+      "icon_locked": "locked/gentlemen-start-your-screaming.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "gentlemen-start-your-screaming",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "gentlemen-start-your-screaming"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.gentlemen-start-your-screaming",
+          "op": ">=",
+          "value": 5,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "flatten",
+            "address": "0x00631670",
+            "aob": "83 EC 0C 56 57 8B 7C 24 18 8B 97 FC 01 00 00",
+            "kind": "wrap"
+          }
+        ],
+        "conditions": {
+          "context": "0x3D",
+          "simultaneous": true,
+          "distinct": true
+        }
+      }
+    },
+    {
+      "slug": "the-destroyer-of-worlds",
+      "title": "The Destroyer of Worlds",
+      "description": "Destroy 12 objects at once with Bat Bombs.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 33,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "the-destroyer-of-worlds.png",
+      "icon_locked": "locked/the-destroyer-of-worlds.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "the-destroyer-of-worlds",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-destroyer-of-worlds"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.the-destroyer-of-worlds",
+          "op": ">=",
+          "value": 12,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "explosion_add",
+            "address": "0x005F6DF0",
+            "aob": "A1 D8 A1 AC 00 D9 44 24 08 56 8D 34",
+            "kind": "pre"
+          },
+          {
+            "name": "batbomb",
+            "address": "0x005D5DCA",
+            "aob": "E8 21 10 02 00 8A 4E 5C",
+            "kind": "call"
+          },
+          {
+            "name": "batbomb_followup",
+            "address": "0x005D5E4C",
+            "aob": "E8 9F 0F 02 00 8B 46 34",
+            "kind": "call"
+          },
+          {
+            "name": "explosion_update",
+            "address": "0x005F6F10",
+            "aob": "81 EC 9C 01 00 00 53 55",
+            "kind": "wrap"
+          },
+          {
+            "name": "explosion_destroy",
+            "address": "0x005DD923",
+            "aob": "E8 F8 C4 FF FF 83 C4 18",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "detonator_type": 0,
+          "distinct": true
+        }
+      }
+    },
+    {
+      "slug": "there-and-back",
+      "title": "There and back",
+      "description": "Destroy 10 objects in one Batarang throw.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 34,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "there-and-back.png",
+      "icon_locked": "locked/there-and-back.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "there-and-back",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "there-and-back"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.there-and-back",
+          "op": ">=",
+          "value": 10,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "batarang_start",
+            "address": "0x0040E207",
+            "aob": "C6 82 8A 01 00 00 00 8B 86 48 11 00",
+            "kind": "pre"
+          },
+          {
+            "name": "batarang_destroy",
+            "address": "0x00411488",
+            "aob": "E8 93 89 1C 00 83 C4 18",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "distinct": true,
+          "reset": "new throw"
+        }
+      }
+    },
+    {
+      "slug": "kiss-from-a-rose",
+      "title": "Kiss from a Rose",
+      "description": "Eat 15 enemies with the Venus ride on.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 35,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "kiss-from-a-rose.png",
+      "icon_locked": "locked/kiss-from-a-rose.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "kiss-from-a-rose",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "kiss-from-a-rose"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.kiss-from-a-rose",
+          "op": ">=",
+          "value": 15,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "eat",
+            "address": "0x004BFDF7",
+            "aob": "E8 FD 22 F4 FF 83 C4 0C",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "eater": "Venus ride-on",
+          "player_controlled": true
+        }
+      }
+    },
+    {
+      "slug": "ice-to-see-you",
+      "title": "Ice to see you",
+      "description": "Freeze 50 enemies with Mr. Freeze.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 36,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "ice-to-see-you.png",
+      "icon_locked": "locked/ice-to-see-you.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "ice-to-see-you",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "ice-to-see-you"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.ice-to-see-you",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "freeze",
+            "address": "0x00430CA0",
+            "aob": "A1 6C 05 AB 00 56 8B 74 24 08 89 46 68",
+            "kind": "wrap"
+          }
+        ],
+        "conditions": {
+          "attacker": "Mr. Freeze",
+          "frozen_flag": "0x4000",
+          "new_freeze_only": true
+        }
+      }
+    },
+    {
+      "slug": "say-hello-to-my-little-friends",
+      "title": "Say hello to my little friends",
+      "description": "Destroy 20 policemen with penguin bombers.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 37,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "say-hello-to-my-little-friends.png",
+      "icon_locked": "locked/say-hello-to-my-little-friends.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "say-hello-to-my-little-friends",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "say-hello-to-my-little-friends"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.say-hello-to-my-little-friends",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "penguin_kill",
+            "address": "0x005F74FB",
+            "aob": "E8 85 B1 E0 FF 83 C4 18",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "explosion_type": 1,
+          "return_value": 2,
+          "victim": "police"
+        }
+      }
+    },
+    {
+      "slug": "down-the-rabbit-hole",
+      "title": "Down the rabbit hole",
+      "description": "Use Mad Hatter's mind control to walk 5 enemies to their deaths.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 38,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "down-the-rabbit-hole.png",
+      "icon_locked": "locked/down-the-rabbit-hole.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "down-the-rabbit-hole",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "down-the-rabbit-hole"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.down-the-rabbit-hole",
+          "op": ">=",
+          "value": 5,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "kill",
+            "address": "0x0043B970",
+            "aob": "83 EC 34 83 3D 64 AE 93 00 00 C7 04 24 00 00 00 00",
+            "kind": "wrap"
+          }
+        ],
+        "conditions": {
+          "victim_flags_offset": "0x1418",
+          "victim_flags_mask": "0x800",
+          "context": "0x2B",
+          "kill_enabled_address": "0x0093AE64"
+        }
+      }
+    },
+    {
+      "slug": "eat-floor-high-fiber",
+      "title": "Eat floor... High fiber",
+      "description": "Slam 20 goons into the floor with Batman.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 39,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "eat-floor-high-fiber.png",
+      "icon_locked": "locked/eat-floor-high-fiber.png",
+      "trigger_rule": {
+        "type": "lb1_21000",
+        "achievement": "eat-floor-high-fiber",
+        "read_only": true,
+        "live": {
+          "process": "LEGOBatman.exe",
+          "module": "LEGOBatman.exe",
+          "telemetry": "lb1_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lb1_live_state.json",
+          "format": "legacyachievements-lb1-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "eat-floor-high-fiber"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.eat-floor-high-fiber",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "special_finish",
+            "address": "0x0062FB60",
+            "aob": "8B 0D 00 D8 AC 00 55 56",
+            "kind": "pre"
+          }
+        ],
+        "conditions": {
+          "attacker": "Batman",
+          "victim": "goon"
+        }
+      }
     }
   ]
 }
