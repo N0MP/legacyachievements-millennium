@@ -10,6 +10,7 @@ from .fear2_16450 import Fear2Adapter
 from .lb1_21000 import LegoBatman1Adapter
 from .lb2_213330 import LegoBatman2Adapter
 from .lij_32330 import LegoIndianaJonesAdapter
+from .morrowind_22320 import MorrowindAdapter
 from .tcs_32440 import LegoStarWarsTCSAdapter
 
 ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
@@ -21,9 +22,10 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     21110: FearExtractionPointAdapter,
     21120: FearPerseusMandateAdapter,
     16450: Fear2Adapter,
+    22320: MorrowindAdapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
@@ -45,6 +47,11 @@ def find_adapter_for_process(exe_name: str, adapters: dict[int, GameAdapter]) ->
     return None
 
 
+def all_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
+    ids = tuple(int(a) for a in (appids if appids is not None else DEFAULT_ACTIVE_APPIDS))
+    return {aid: get_adapter(aid) for aid in ids if aid in ADAPTER_CLASSES}
+
+
 __all__ = [
     "ADAPTER_CLASSES",
     "DEFAULT_ACTIVE_APPIDS",
@@ -57,6 +64,8 @@ __all__ = [
     "FearExtractionPointAdapter",
     "FearPerseusMandateAdapter",
     "Fear2Adapter",
+    "MorrowindAdapter",
+    "all_adapters",
     "create_adapters",
     "diff_binary_saves",
     "find_adapter_for_process",

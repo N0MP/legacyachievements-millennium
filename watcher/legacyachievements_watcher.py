@@ -58,7 +58,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.7.0"
+WATCHER_VERSION = "0.8.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -72,7 +72,7 @@ DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "vercel_bypass_token": "",
     "auto_start": True,
     "auto_sync": True,
-    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450],
+    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
@@ -1194,6 +1194,16 @@ class MultiGameWatcher:
                 log(f"Unlock rule sync skipped ({exc}).")
         self.reload_rules()
 
+    def poll_telemetry(self) -> None:
+        for appid, adapter in self.adapters.items():
+            fn = getattr(adapter, "poll_telemetry", None)
+            if callable(fn):
+                try:
+                    for slug, reason in fn():
+                        self.announce(appid, slug, reason, sync=not self.args.no_sync)
+                except Exception as exc:
+                    log(f"[{appid}] Telemetry poll skipped ({type(exc).__name__}).")
+
     def capture_calibration(self) -> None:
         try:
             self.calibration.poll(self.adapters, lambda aid: _extra_save_dirs(self.cfg, aid))
@@ -1238,6 +1248,11 @@ class MultiGameWatcher:
                                     parsed,
                                     is_reload_sav=(path.name.lower() == "reload.sav"),
                                     is_initial_scan=(prev is None),
+                                )
+                            elif appid == 22320:
+                                unlocks = adapter.evaluate_save_unlocks(
+                                    parsed,
+                                    timestamp=snap.get("mtime"),
                                 )
                             else:
                                 unlocks = adapter.evaluate_save_unlocks(parsed)
@@ -1521,6 +1536,7 @@ class MultiGameWatcher:
                 self.reload_rules()
                 self.poll_processes(inspect=inspect)
                 self.poll_saves(announce_missing=False)
+                self.poll_telemetry()
                 self.capture_calibration()
                 if sync_remote and (time.monotonic() - last_sync) >= sync_interval:
                     launch_sync()
@@ -1633,7 +1649,7 @@ def run_diff_saves(old_path: str, new_path: str, out_file: str | None = None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="LegacyAchievements unified multi-game watcher")
-    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450) or 'auto'")
+    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320) or 'auto'")
     p.add_argument("--config", default="", help="Optional explicit path to config.json")
     p.add_argument("--test-unlock", action="store_true", help="Show toast and sync one test achievement")
     p.add_argument("--slug", default="", help="Achievement slug for --test-unlock")
