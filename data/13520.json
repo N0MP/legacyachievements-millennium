@@ -1,0 +1,239 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 13520,
+  "game": "Far Cry",
+  "note": "21 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "wildlife-safari",
+      "title": "Wildlife Safari",
+      "description": "Complete Dam level without equipping a weapon on person (mounted weapons are allowed).",
+      "points": 100,
+      "category": "Base game",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/13520/wildlife-safari.png",
+      "lockedIcon": "icons/13520/locked/wildlife-safari.png"
+    },
+    {
+      "slug": "specops-training",
+      "title": "SpecOps Training",
+      "description": "Do not die while Doyle hacks the entry gates.",
+      "points": 100,
+      "category": "Base game",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/13520/specops-training.png",
+      "lockedIcon": "icons/13520/locked/specops-training.png"
+    },
+    {
+      "slug": "in-the-zoo",
+      "title": "In the Zoo",
+      "description": "Complete Treehouse without dying.",
+      "points": 100,
+      "category": "Base game",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/13520/in-the-zoo.png",
+      "lockedIcon": "icons/13520/locked/in-the-zoo.png"
+    },
+    {
+      "slug": "hot-zone-date",
+      "title": "Hot Zone Date",
+      "description": "Do not let Valerie die even once in Swamp.",
+      "points": 100,
+      "category": "Base game",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/13520/hot-zone-date.png",
+      "lockedIcon": "icons/13520/locked/hot-zone-date.png"
+    },
+    {
+      "slug": "carver-style",
+      "title": "Carver Style",
+      "description": "Complete the game in Hard or Realistic difficulty.",
+      "points": 100,
+      "category": "Base game",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/13520/carver-style.png",
+      "lockedIcon": "icons/13520/locked/carver-style.png"
+    },
+    {
+      "slug": "ninja-jack",
+      "title": "Ninja Jack",
+      "description": "Collect the Key card in Research without alerting anybody!",
+      "points": 50,
+      "category": "Base game",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/13520/ninja-jack.png",
+      "lockedIcon": "icons/13520/locked/ninja-jack.png"
+    },
+    {
+      "slug": "contained-evolution",
+      "title": "Contained Evolution",
+      "description": "Defeat Krieger.",
+      "points": 75,
+      "category": "Base game",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/13520/contained-evolution.png",
+      "lockedIcon": "icons/13520/locked/contained-evolution.png"
+    },
+    {
+      "slug": "call-drops",
+      "title": "Call Drops",
+      "description": "Kill the Traitor with a melee attack.",
+      "points": 50,
+      "category": "Base game",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/13520/call-drops.png",
+      "lockedIcon": "icons/13520/locked/call-drops.png"
+    },
+    {
+      "slug": "hurt-who-me",
+      "title": "\"Hurt? Who me?\"",
+      "description": "Complete a level with full health and armor.",
+      "points": 75,
+      "category": "Base game",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/13520/hurt-who-me.png",
+      "lockedIcon": "icons/13520/locked/hurt-who-me.png"
+    },
+    {
+      "slug": "of-ravens-and-crowes",
+      "title": "Of Ravens And Crowes",
+      "description": "Kill Crowe with a headshot.",
+      "points": 50,
+      "category": "Base game",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/13520/of-ravens-and-crowes.png",
+      "lockedIcon": "icons/13520/locked/of-ravens-and-crowes.png"
+    },
+    {
+      "slug": "reenlisted",
+      "title": "Reenlisted",
+      "description": "Complete Training mission.",
+      "points": 15,
+      "category": "Base game",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/13520/reenlisted.png",
+      "lockedIcon": "icons/13520/locked/reenlisted.png"
+    },
+    {
+      "slug": "offline-interaction",
+      "title": "Offline Interaction",
+      "description": "Complete Pier Mission.",
+      "points": 25,
+      "category": "Base game",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/13520/offline-interaction.png",
+      "lockedIcon": "icons/13520/locked/offline-interaction.png"
+    },
+    {
+      "slug": "mean-steam-machine",
+      "title": "Mean Steam Machine",
+      "description": "Complete Steam Mission.",
+      "points": 25,
+      "category": "Base game",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/13520/mean-steam-machine.png",
+      "lockedIcon": "icons/13520/locked/mean-steam-machine.png"
+    },
+    {
+      "slug": "differing-opinions",
+      "title": "Differing Opinions",
+      "description": "Complete Rebellion Mission.",
+      "points": 25,
+      "category": "Base game",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/13520/differing-opinions.png",
+      "lockedIcon": "icons/13520/locked/differing-opinions.png"
+    },
+    {
+      "slug": "operation-we-want-peace",
+      "title": "Operation We Want Peace",
+      "description": "Complete Swamp Mission.",
+      "points": 25,
+      "category": "Base game",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/13520/operation-we-want-peace.png",
+      "lockedIcon": "icons/13520/locked/operation-we-want-peace.png"
+    },
+    {
+      "slug": "unleashed-fury",
+      "title": "Unleashed Fury",
+      "description": "Complete Volcano Mission.",
+      "points": 25,
+      "category": "Base game",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/13520/unleashed-fury.png",
+      "lockedIcon": "icons/13520/locked/unleashed-fury.png"
+    },
+    {
+      "slug": "uneven-terrain",
+      "title": "Uneven Terrain",
+      "description": "Run over 5 enemies while driving a vehicle",
+      "points": 10,
+      "category": "Base game",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/13520/uneven-terrain.png",
+      "lockedIcon": "icons/13520/locked/uneven-terrain.png"
+    },
+    {
+      "slug": "flight-simulation",
+      "title": "Flight Simulation",
+      "description": "Fall over 150m and survive.",
+      "points": 10,
+      "category": "Base game",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/13520/flight-simulation.png",
+      "lockedIcon": "icons/13520/locked/flight-simulation.png"
+    },
+    {
+      "slug": "long-distance-correspondence",
+      "title": "Long Distance Correspondence",
+      "description": "Get a headshot kill from 500m.",
+      "points": 15,
+      "category": "Base game",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/13520/long-distance-correspondence.png",
+      "lockedIcon": "icons/13520/locked/long-distance-correspondence.png"
+    },
+    {
+      "slug": "oceanic-vista",
+      "title": "Oceanic Vista",
+      "description": "Score 1 kill each from a land, maritime and aerial vehicle.",
+      "points": 15,
+      "category": "Base game",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/13520/oceanic-vista.png",
+      "lockedIcon": "icons/13520/locked/oceanic-vista.png"
+    },
+    {
+      "slug": "bonding-experiences",
+      "title": "Bonding Experiences",
+      "description": "In Bunker, make the Mercs and the caged Trigens mingle with each other",
+      "points": 10,
+      "category": "Base game",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/13520/bonding-experiences.png",
+      "lockedIcon": "icons/13520/locked/bonding-experiences.png"
+    }
+  ]
+}
