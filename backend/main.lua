@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.32.1"
+local PLUGIN_VERSION = "0.33.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -361,6 +361,11 @@ local function icon_data_url(appid, name, live_slug, locked)
         name = locked and ("locked/" .. live_slug .. ".png") or (live_slug .. ".png")
     else
         candidates[#candidates + 1] = { path = libicons .. name:gsub("/", sep), live = true }
+    end
+    if appid == 32440 then
+        local bundled_name = locked and ("locked/" .. (live_slug or "") .. ".png") or ((live_slug or "") .. ".png")
+        if not live_slug then bundled_name = name end
+        table.insert(candidates, 1, { path = root .. "/data/icons/32440/" .. bundled_name })
     end
     candidates[#candidates + 1] = { path = root .. "/data/icons/" .. tostring(appid) .. "/" .. name }
     candidates[#candidates + 1] = { path = root .. "\\data\\icons\\" .. tostring(appid) .. "\\" .. name:gsub("/", "\\") }
@@ -1497,6 +1502,34 @@ function get_library_achievements(appid_arg)
                 merged[i] = entry
             end
             doc = { game = doc.game or doc.title or bundled.game, achievements = merged, unlocked = doc.unlocked }
+        end
+    end
+
+    if appid == 32440 and source == "live" then
+        -- Older synced catalogs may contain only twelve LEGO Star Wars achievements.
+        -- Display the bundled set while preserving unlocks and rarity.
+        local text = read_file(bundled_path)
+        if not text then text = read_file(bundled_path_win) end
+        local bundled = text and decode_json(text) or nil
+        if type(bundled) == "table" and type(bundled.achievements) == "table" then
+            local previous = {}
+            for _, entry in ipairs(doc.achievements) do previous[entry.slug] = entry end
+            local unlocks = {}
+            collect_unlocks(doc, unlocks)
+            local merged = {}
+            for i, current in ipairs(bundled.achievements) do
+                local entry = {}
+                for k, v in pairs(current) do entry[k] = v end
+                local old = previous[current.slug]
+                entry.unlocked = unlocks[current.slug] ~= nil
+                entry.unlocked_at = unlocks[current.slug] or 0
+                if old then
+                    entry.global_pct = old.global_pct or old.unlockPercent or 0
+                    entry.unlockPercent = entry.global_pct
+                end
+                merged[i] = entry
+            end
+            doc = { game = doc.game or bundled.game, achievements = merged }
         end
     end
 
