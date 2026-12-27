@@ -79,7 +79,7 @@ def test_catalog_trigger_rules_points_and_manifest_match():
     manifest = json.loads((STORE / "8000.json").read_text())
     cat = tra.CATALOG
     assert manifest["appid"] == 8000
-    assert len(cat) == 16 == len(manifest["achievements"])
+    assert len(cat) == 24 == len(manifest["achievements"])
     assert sum(a["points"] for a in cat.values()) == 1000 == sum(a["points"] for a in manifest["achievements"])
     assert tuple(cat) == bridge.SLUGS
     by_slug = {a["slug"]: a for a in manifest["achievements"]}
@@ -101,7 +101,7 @@ def test_catalog_trigger_rules_points_and_manifest_match():
             assert raw[:8] == b"\x89PNG\r\n\x1a\n", m[key]
             assert struct.unpack(">II", raw[16:24]) == (256, 256)
     icons = list((STORE / "icons" / "8000").glob("*.png")) + list((STORE / "icons" / "8000" / "locked").glob("*.png"))
-    assert len(icons) == 32
+    assert len(icons) == 48
 
 
 def test_bridge_slug_table_matches_catalog():
@@ -358,7 +358,7 @@ def test_dll_exports_cover_tra_winmm_imports():
     assert needed <= exports
     assert hashlib.sha256(EXE.read_bytes()).hexdigest() == bridge.SUPPORTED_SHA256
     sigs = json.loads((EXTRAS / "tra_signatures.json").read_text())
-    assert len(sigs) == 21 and all(s["matches"] == 1 for s in sigs)
+    assert len(sigs) == 28 and all(s["matches"] == 1 for s in sigs)
 
 
 # ----- plugin registration -----

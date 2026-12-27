@@ -29,14 +29,16 @@ static const char* const kSlugs[] = {
     "croft_manor", "weapon_master_iii", "weapon_master_i", "weapon_master_ii",
     "peruvian_tomb_raider", "greek_tomb_raider", "egyptian_tomb_raider", "lost_island_tomb_raider",
     "easy_game", "medium_game", "hard_game",
-    "croft_manor_speed_run", "peruvian_speed_run", "greek_speed_run", "egyptian_speed_run", "lost_island_speed_run"
+    "croft_manor_speed_run", "peruvian_speed_run", "greek_speed_run", "egyptian_speed_run", "lost_island_speed_run",
+    "iron_raider_peru", "iron_raider_greece", "iron_raider_egypt", "iron_raider_lost_island", "slayer_ii", "slayer_iii", "slayer_iv", "central_shaft_survivor"
 };
-constexpr int kCount = 16;
+constexpr int kCount = 24;
 
 struct Groups {
     bool profile = false;
     bool weapons = false;
     bool diagnostics = false;
+    bool challenges = false;
 };
 
 inline uint32_t U32(const uint8_t* p) {
@@ -76,7 +78,7 @@ inline size_t CountMatches(const std::vector<uint8_t>& image, const TraSignature
 
 inline Groups Verify(const Reader& read, uint32_t base, const std::vector<uint8_t>& image,
                      const std::function<void(const TraSignature&, bool)>& report = {}) {
-    Groups g{true, true, true};
+    Groups g{true, true, true, true};
     for (const auto& s : kTraSignatures) {
         size_t first = 0;
         bool ok = Match(read, base, s) && CountMatches(image, s, &first) == 1 && first + kScanRva == s.rva;
@@ -84,6 +86,7 @@ inline Groups Verify(const Reader& read, uint32_t base, const std::vector<uint8_
         if (!ok) {
             if (!std::strcmp(s.group, "profile")) g.profile = false;
             else if (!std::strcmp(s.group, "weapons")) g.weapons = false;
+            else if (!std::strcmp(s.group, "challenges")) g.challenges = false;
             else g.diagnostics = false;
         }
     }
@@ -106,7 +109,19 @@ struct State {
     bool deathValid = false, dead = false;
     bool superActionValid = false, superAction = false;
     uint32_t unlocked = 0;
+    bool challengeValid = false;
+    bool timeTrial = false;
+    bool restoring = false;
+    bool menu = false;
+    uint8_t saveFlags = 0;
+    int challengeRegion = -1;
+    int level = -1;
+    int mainState = 0;
+    char playerArea[21] = {};
 };
+
+inline void ReadChallenge(const Reader& read, uint32_t base, const Groups& g, State& s);
+inline bool SameChallenge(const State& a, const State& b);
 
 inline uint32_t EvaluateProfile(const uint8_t* p) {
     if (U16(p + 2) != 0x0C29) return 0;
@@ -145,6 +160,8 @@ inline uint32_t EvaluateProfile(const uint8_t* p) {
 inline bool ValidProfile(const uint8_t* p) {
     return U16(p + 2) == 0x0C29 && U32(p + 0x20) <= 2;
 }
+
+#include "tra_challenges.h"
 
 inline State ReadOnce(const Reader& read, uint32_t base, const Groups& g) {
     State s{};
@@ -207,6 +224,7 @@ inline State ReadOnce(const Reader& read, uint32_t base, const Groups& g) {
             s.dead = state == 0x10;
         }
     }
+    ReadChallenge(read, base, g, s);
     return s;
 }
 
@@ -215,9 +233,20 @@ inline State ReadState(const Reader& read, uint32_t base, const Groups& g) {
     for (int attempt = 0; attempt < 3; ++attempt) {
         a = ReadOnce(read, base, g);
         b = ReadOnce(read, base, g);
-        if (a.profileValid == b.profileValid && a.weaponsValid == b.weaponsValid &&
-            a.unlocked == b.unlocked && std::memcmp(a.profile, b.profile, sizeof(a.profile)) == 0)
+        bool profileSame = a.profileValid == b.profileValid && a.weaponsValid == b.weaponsValid &&
+            a.unlocked == b.unlocked && std::memcmp(a.profile, b.profile, sizeof(a.profile)) == 0;
+        bool challengeSame = SameChallenge(a, b);
+        if (profileSame && (challengeSame || attempt == 2)) {
+            if (!challengeSame) {
+                b.challengeValid = false;
+                if ((a.deathValid && a.dead) || (b.deathValid && b.dead)) {
+                    b.deathValid = true;
+                    b.dead = true;
+                }
+                b.restoring = a.restoring || b.restoring;
+            }
             return b;
+        }
     }
     // Do not publish a torn profile or weapon state.
     b.profileValid = false;
@@ -225,6 +254,16 @@ inline State ReadState(const Reader& read, uint32_t base, const Groups& g) {
     b.unlocked = 0;
     b.magnums = b.uzis = b.shotgun = false;
     std::memset(b.profile, 0, sizeof(b.profile));
+    if (!SameChallenge(a, b)) {
+        // Preserve an observed death or restore, but never advance a challenge
+        // from an inconsistent snapshot.
+        b.challengeValid = false;
+        if ((a.deathValid && a.dead) || (b.deathValid && b.dead)) {
+            b.deathValid = true;
+            b.dead = true;
+        }
+        b.restoring = a.restoring || b.restoring;
+    }
     return b;
 }
 }  // namespace tra

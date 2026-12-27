@@ -160,12 +160,30 @@ static uint32_t LoadPrevious() {
 static bool AtomicWrite(const wchar_t* name, const std::string& data) {
     std::wstring path = g_dir + L"\\" + name;
     std::wstring tmp = path + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
-    HANDLE h = CreateFileW(tmp.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    constexpr DWORD sharing = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    HANDLE h = INVALID_HANDLE_VALUE;
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        h = CreateFileW(tmp.c_str(), GENERIC_WRITE, sharing, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) break;
+        DWORD error = GetLastError();
+        if (attempt == 4 || (error != ERROR_SHARING_VIOLATION && error != ERROR_ACCESS_DENIED &&
+                             error != ERROR_LOCK_VIOLATION)) break;
+        Sleep(2);
+    }
     if (h == INVALID_HANDLE_VALUE) return false;
     DWORD written = 0;
     bool ok = WriteFile(h, data.data(), DWORD(data.size()), &written, nullptr) && written == data.size();
     CloseHandle(h);
-    if (ok) ok = MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+    if (ok) {
+        ok = false;
+        for (int attempt = 0; attempt < 5; ++attempt) {
+            if (MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+                ok = true;
+                break;
+            }
+            if (attempt < 4) Sleep(2);
+        }
+    }
     if (!ok) DeleteFileW(tmp.c_str());
     return ok;
 }
@@ -192,7 +210,8 @@ static bool Publish(const char* status, const tra::Groups& g, const tra::State& 
     s += ",\"updated_at_ms\":" + std::to_string(UnixMs());
     s += ",\"status\":\"" + std::string(status) + "\"";
     s += std::string(",\"hooks\":{\"profile\":") + Bool(g.profile) + ",\"weapons\":" + Bool(g.weapons) +
-         ",\"diagnostics\":" + Bool(g.diagnostics) + "}";
+         ",\"diagnostics\":" + Bool(g.diagnostics) +
+         ",\"challenges\":" + Bool(g.challenges && g.diagnostics) + "}";
     s += ",\"unlocked\":[" + list + "]";
     s += ",\"profile_hex\":";
     if (st.profileValid) {
@@ -211,6 +230,10 @@ static bool Publish(const char* status, const tra::Groups& g, const tra::State& 
     s += ",\"super_action\":" + std::string(st.superActionValid ? Bool(st.superAction) : "null");
     s += ",\"observed_deaths\":" + std::to_string(d.deaths);
     s += ",\"observed_super_actions\":" + std::to_string(d.superActions);
+    s += ",\"level\":" + (st.challengeValid ? std::to_string(st.level) : std::string("null"));
+    s += ",\"player_area\":\"" + Escape(st.playerArea) + "\"";
+    s += ",\"restoring\":" + std::string(st.challengeValid ? Bool(st.restoring) : "null");
+    s += ",\"time_trial\":" + std::string(st.challengeValid ? Bool(st.timeTrial) : "null");
     s += "}}\n";
     return AtomicWrite(L"tra_live_state.json", s);
 }
@@ -232,6 +255,9 @@ static std::string ChangeKey(const tra::State& s) {
     k += std::to_string(s.region);
     k += s.area;
     k += char(s.dead); k += char(s.superAction);
+    k += std::to_string(s.level);
+    k += s.playerArea;
+    k += char(s.restoring); k += char(s.timeTrial); k += char(s.menu);
     return k;
 }
 
@@ -252,6 +278,7 @@ static DWORD WINAPI Worker(LPVOID) {
     tra::State st{};
     tra::Groups g{};
     Diagnostics d{};
+    tra::ChallengeTracker challenges;
     Log("Bridge started; base=0x%08X.", unsigned(base));
     Publish("starting", g, st, unlocked, session, d);
 
@@ -296,7 +323,7 @@ static DWORD WINAPI Worker(LPVOID) {
         Publish("disabled", g, st, unlocked, session, d);
         return 0;
     }
-    Log("Live tracking active: profile=%d weapons=%d diagnostics=%d.", int(g.profile), int(g.weapons), int(g.diagnostics));
+    Log("Live tracking active: profile=%d weapons=%d diagnostics=%d challenges=%d.", int(g.profile), int(g.weapons), int(g.diagnostics), int(g.challenges));
 
     bool dirty = true, writeError = false;
     DWORD lastWrite = 0, lastVerify = GetTickCount();
@@ -305,9 +332,9 @@ static DWORD WINAPI Worker(LPVOID) {
         DWORD now = GetTickCount();
         if (now - lastVerify >= 1000) {
             lastVerify = now;
-            bool* flags[] = {&g.profile, &g.weapons, &g.diagnostics};
-            const char* names[] = {"profile", "weapons", "diagnostics"};
-            for (int i = 0; i < 3; ++i) {
+            bool* flags[] = {&g.profile, &g.weapons, &g.diagnostics, &g.challenges};
+            const char* names[] = {"profile", "weapons", "diagnostics", "challenges"};
+            for (int i = 0; i < 4; ++i) {
                 if (*flags[i] && !tra::GroupMatches(read, uint32_t(base), names[i])) {
                     *flags[i] = false;
                     dirty = true;
@@ -332,6 +359,11 @@ static DWORD WINAPI Worker(LPVOID) {
         if (st.superActionValid) {
             if (st.superAction && !d.wasSuper) ++d.superActions;
             d.wasSuper = st.superAction;
+        }
+        if (g.challenges && g.diagnostics) {
+            st.unlocked |= challenges.Update(st);
+        } else {
+            challenges = tra::ChallengeTracker{};
         }
         uint32_t fresh = st.unlocked & ~unlocked;
         for (int i = 0; i < tra::kCount; ++i)

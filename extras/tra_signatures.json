@@ -166,5 +166,61 @@
     "rva": 1693646,
     "bytes": "8B 44 24 18 89 9E 3C 02 00 00 89 1D 0C C9 86 00 89 58 0C",
     "matches": 1
+  },
+  {
+    "name": "challenge_restore",
+    "group": "challenges",
+    "va": 6052448,
+    "rva": 1858144,
+    "bytes": "8B 0D F4 83 83 00 81 C9 00 00 20 00 53 8B 5C 24 08 56 8B 35 74 F3 88 00 57 8B 3D 70 F3 88 00 89 0D F4 83 83 00 B9 00 5F 00 00 F3 A5 33 C0 84 DB",
+    "matches": 1
+  },
+  {
+    "name": "challenge_restore_clear",
+    "group": "challenges",
+    "va": 4587728,
+    "rva": 393424,
+    "bytes": "E8 9B EE FF FF A1 F4 83 83 00 A9 00 00 20 00 74 0A 25 FF FF DF FF A3 F4 83 83 00",
+    "matches": 1
+  },
+  {
+    "name": "challenge_main_state",
+    "group": "challenges",
+    "va": 4587128,
+    "rva": 392824,
+    "bytes": "A1 38 88 83 00 A3 3C 88 83 00 48 83 F8 09 BE 02 00 00 00 B9 03 00 00 00 BB 06 00 00 00 0F 87 61 0F 00 00 FF 24 85 BC 0E 46 00",
+    "matches": 1
+  },
+  {
+    "name": "challenge_replay",
+    "group": "challenges",
+    "va": 4542848,
+    "rva": 348544,
+    "bytes": "56 8B 35 04 54 89 00 85 F6 74 0C D9 44 24 08 E8 F0 15 1E 00 88 46 09 5E C3 CC",
+    "matches": 1
+  },
+  {
+    "name": "challenge_level",
+    "group": "challenges",
+    "va": 4545392,
+    "rva": 351088,
+    "bytes": "8B 44 24 04 56 8B 35 04 54 89 00 85 F6 A3 10 54 66 00 0F 84 2F 01 00 00 D9 44 24 08 E8 F3 0B 1E 00 D9 44 24 08 D8 1D 2C F8 65 00 66 89 46 0C",
+    "matches": 1
+  },
+  {
+    "name": "challenge_player_area",
+    "group": "challenges",
+    "va": 6041520,
+    "rva": 1847216,
+    "bytes": "A1 3C 83 83 00 85 C0 74 17 0F BF 80 B2 00 00 00 50 E8 BA 78 01 00 8B E8 83 C4 04 83 C5 0C EB 05 BD FC 83 83 00",
+    "matches": 1
+  },
+  {
+    "name": "challenge_stream_units",
+    "group": "challenges",
+    "va": 6137984,
+    "rva": 1943680,
+    "bytes": "56 8B 74 24 08 33 C0 33 D2 B9 78 E3 8A 00 8B FF 80 79 04 02 75 04 39 31 74 0E 83 C1 5C 42 81 F9 10 E7 8A 00 7C EA 5E C3 6B D2 5C 81 C2 78 E3 8A 00 8B C2 5E C3 CC CC CC",
+    "matches": 1
   }
 ]

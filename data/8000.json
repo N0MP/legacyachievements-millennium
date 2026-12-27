@@ -3,13 +3,13 @@
   "appid": 8000,
   "game": "Tomb Raider: Anniversary",
   "description": "Retrace Lara Croft's original globe-trotting adventure across Peru, Greece, Egypt, and the Lost Island in pursuit of the legendary Scion of Atlantis.",
-  "note": "16 achievements (1,000 points exact).",
+  "note": "24 achievements (1,000 points exact).",
   "achievements": [
     {
       "slug": "croft_manor",
       "title": "Croft Manor",
       "description": "Completed all challenges in the Croft Manor.",
-      "points": 45,
+      "points": 25,
       "category": "Exploration",
       "order": 0,
       "hidden": true,
@@ -26,7 +26,7 @@
       "slug": "weapon_master_iii",
       "title": "Weapon Master III",
       "description": "Collect the Shotgun weapon.",
-      "points": 25,
+      "points": 15,
       "category": "Combat",
       "order": 1,
       "hidden": false,
@@ -43,7 +43,7 @@
       "slug": "weapon_master_i",
       "title": "Weapon Master I",
       "description": "Collect the Magnum weapon.",
-      "points": 25,
+      "points": 15,
       "category": "Combat",
       "order": 2,
       "hidden": false,
@@ -60,7 +60,7 @@
       "slug": "weapon_master_ii",
       "title": "Weapon Master II",
       "description": "Collect the Uzi weapon.",
-      "points": 25,
+      "points": 15,
       "category": "Combat",
       "order": 3,
       "hidden": false,
@@ -77,7 +77,7 @@
       "slug": "peruvian_tomb_raider",
       "title": "Peruvian Tomb Raider",
       "description": "Collect all the artifacts and relics in Peru.",
-      "points": 95,
+      "points": 55,
       "category": "Collectibles",
       "order": 4,
       "hidden": false,
@@ -94,7 +94,7 @@
       "slug": "greek_tomb_raider",
       "title": "Greek Tomb Raider",
       "description": "Collect all the artifacts and relics in Greece.",
-      "points": 95,
+      "points": 55,
       "category": "Collectibles",
       "order": 5,
       "hidden": false,
@@ -111,7 +111,7 @@
       "slug": "egyptian_tomb_raider",
       "title": "Egyptian Tomb Raider",
       "description": "Collect all the artifacts and relics in Egypt.",
-      "points": 95,
+      "points": 55,
       "category": "Collectibles",
       "order": 6,
       "hidden": false,
@@ -128,7 +128,7 @@
       "slug": "lost_island_tomb_raider",
       "title": "Lost Island Tomb Raider",
       "description": "Collect all the artifacts and relics in Lost Island.",
-      "points": 95,
+      "points": 55,
       "category": "Collectibles",
       "order": 7,
       "hidden": false,
@@ -145,7 +145,7 @@
       "slug": "easy_game",
       "title": "Easy Game",
       "description": "Complete the game on Easy difficulty.",
-      "points": 45,
+      "points": 25,
       "category": "Story",
       "order": 8,
       "hidden": false,
@@ -161,7 +161,7 @@
       "slug": "medium_game",
       "title": "Medium Game",
       "description": "Complete the game on Medium difficulty (includes Easy Game achievement).",
-      "points": 55,
+      "points": 35,
       "category": "Story",
       "order": 9,
       "hidden": false,
@@ -177,7 +177,7 @@
       "slug": "hard_game",
       "title": "Hard Game",
       "description": "Complete the game on Hard difficulty (includes Easy and Medium Game achievements).",
-      "points": 100,
+      "points": 60,
       "category": "Story",
       "order": 10,
       "hidden": false,
@@ -193,7 +193,7 @@
       "slug": "croft_manor_speed_run",
       "title": "Croft Manor Speed Run",
       "description": "Complete the Croft Manor Time Trial.",
-      "points": 60,
+      "points": 40,
       "category": "Challenge",
       "order": 11,
       "hidden": false,
@@ -209,7 +209,7 @@
       "slug": "peruvian_speed_run",
       "title": "Peruvian Speed Run",
       "description": "Complete all the Peru Time Trials.",
-      "points": 60,
+      "points": 40,
       "category": "Challenge",
       "order": 12,
       "hidden": false,
@@ -225,7 +225,7 @@
       "slug": "greek_speed_run",
       "title": "Greek Speed Run",
       "description": "Complete all the Greece Time Trials.",
-      "points": 60,
+      "points": 40,
       "category": "Challenge",
       "order": 13,
       "hidden": false,
@@ -241,7 +241,7 @@
       "slug": "egyptian_speed_run",
       "title": "Egyptian Speed Run",
       "description": "Complete all the Egypt Time Trials.",
-      "points": 60,
+      "points": 40,
       "category": "Challenge",
       "order": 14,
       "hidden": false,
@@ -257,7 +257,7 @@
       "slug": "lost_island_speed_run",
       "title": "Lost Island Speed Run",
       "description": "Complete all the Lost Island Time Trials.",
-      "points": 60,
+      "points": 40,
       "category": "Challenge",
       "order": 15,
       "hidden": false,
@@ -267,6 +267,275 @@
         "type": "tra_profile",
         "chapter": "lost_island",
         "time_trial": true
+      }
+    },
+    {
+      "slug": "iron_raider_peru",
+      "title": "IRON Raider in Peru",
+      "description": "Complete Peru without dying.",
+      "points": 50,
+      "category": "Challenge",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/8000/iron_raider_peru.png",
+      "lockedIcon": "icons/8000/locked/iron_raider_peru.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_region",
+        "region": 1,
+        "start_level": 1,
+        "end_level": 4,
+        "start_areas": [
+          "pu1"
+        ],
+        "completion_region": 2,
+        "completion_level": 5,
+        "field": "iron_raider_peru",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "iron_raider_greece",
+      "title": "IRON Raider in Greece",
+      "description": "Complete Greece without dying.",
+      "points": 50,
+      "category": "Challenge",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/8000/iron_raider_greece.png",
+      "lockedIcon": "icons/8000/locked/iron_raider_greece.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_region",
+        "region": 2,
+        "start_level": 5,
+        "end_level": 8,
+        "start_areas": [
+          "gr1",
+          "cn4"
+        ],
+        "completion_region": 3,
+        "completion_level": 9,
+        "field": "iron_raider_greece",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "iron_raider_egypt",
+      "title": "IRON Raider in Egypt",
+      "description": "Complete Egypt without dying.",
+      "points": 55,
+      "category": "Challenge",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/8000/iron_raider_egypt.png",
+      "lockedIcon": "icons/8000/locked/iron_raider_egypt.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_region",
+        "region": 3,
+        "start_level": 9,
+        "end_level": 11,
+        "start_areas": [
+          "eg1",
+          "cn9"
+        ],
+        "completion_region": 4,
+        "completion_level": 12,
+        "field": "iron_raider_egypt",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "iron_raider_lost_island",
+      "title": "IRON Raider on Lost Island",
+      "description": "Complete Lost Island without dying.",
+      "points": 55,
+      "category": "Challenge",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/8000/iron_raider_lost_island.png",
+      "lockedIcon": "icons/8000/locked/iron_raider_lost_island.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_region",
+        "region": 4,
+        "start_level": 12,
+        "end_level": 14,
+        "start_areas": [
+          "lc1",
+          "cn8"
+        ],
+        "completion_save_flag": 64,
+        "field": "iron_raider_lost_island",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "slayer_ii",
+      "title": "Slayer II",
+      "description": "Defeat the Twin Centaur Bosses without dying (Greece).",
+      "points": 40,
+      "category": "Combat",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/8000/slayer_ii.png",
+      "lockedIcon": "icons/8000/locked/slayer_ii.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_boss",
+        "region": 2,
+        "level": 8,
+        "before_areas": [
+          "gr18",
+          "gr27"
+        ],
+        "areas": [
+          "gr29",
+          "gr30"
+        ],
+        "completion_region": 3,
+        "completion_level": 9,
+        "field": "slayer_ii",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "slayer_iii",
+      "title": "Slayer III",
+      "description": "Defeat the Torso Boss without dying (Lost Island).",
+      "points": 40,
+      "category": "Combat",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/8000/slayer_iii.png",
+      "lockedIcon": "icons/8000/locked/slayer_iii.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_boss",
+        "region": 4,
+        "level": 14,
+        "before_areas": [
+          "lc16"
+        ],
+        "areas": [
+          "lc17"
+        ],
+        "completion_areas": [
+          "lc18"
+        ],
+        "field": "slayer_iii",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "slayer_iv",
+      "title": "Slayer IV",
+      "description": "Defeat Natla without dying (Lost Island).",
+      "points": 55,
+      "category": "Combat",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/8000/slayer_iv.png",
+      "lockedIcon": "icons/8000/locked/slayer_iv.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_boss",
+        "region": 4,
+        "level": 14,
+        "before_areas": [
+          "lc19"
+        ],
+        "areas": [
+          "lc20"
+        ],
+        "completion_save_flag": 64,
+        "field": "slayer_iv",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
+      }
+    },
+    {
+      "slug": "central_shaft_survivor",
+      "title": "Central Shaft Survivor",
+      "description": "Completed the central shaft in the Lost Island without dying.",
+      "points": 45,
+      "category": "Challenge",
+      "order": 23,
+      "hidden": true,
+      "icon": "icons/8000/central_shaft_survivor.png",
+      "lockedIcon": "icons/8000/locked/central_shaft_survivor.png",
+      "trigger_rule": {
+        "type": "tra_live_challenge",
+        "challenge": "no_death_area",
+        "region": 4,
+        "level": 13,
+        "before_areas": [
+          "lc12"
+        ],
+        "areas": [
+          "lc13"
+        ],
+        "completion_areas": [
+          "lc14"
+        ],
+        "field": "central_shaft_survivor",
+        "op": "==",
+        "value": true,
+        "invalidate_on": [
+          "death",
+          "restore",
+          "time_trial",
+          "main_menu"
+        ]
       }
     }
   ]

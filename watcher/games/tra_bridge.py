@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import sys
 import tempfile
 from pathlib import Path
@@ -27,17 +28,64 @@ SLUGS = (
     "croft_manor", "weapon_master_iii", "weapon_master_i", "weapon_master_ii",
     "peruvian_tomb_raider", "greek_tomb_raider", "egyptian_tomb_raider", "lost_island_tomb_raider",
     "easy_game", "medium_game", "hard_game",
-    "croft_manor_speed_run", "peruvian_speed_run", "greek_speed_run", "egyptian_speed_run", "lost_island_speed_run",
+    "croft_manor_speed_run", "peruvian_speed_run", "greek_speed_run", "egyptian_speed_run", "lost_island_speed_run",    "iron_raider_peru",
+    "iron_raider_greece",
+    "iron_raider_egypt",
+    "iron_raider_lost_island",
+    "slayer_ii",
+    "slayer_iii",
+    "slayer_iv",
+    "central_shaft_survivor",
 )
 PROFILE_BYTES = 0x34C
 _HEX = set("0123456789abcdefABCDEF")
 
 
+def _read_shared_windows(path: Path) -> bytes:
+    """Open the live file without preventing the bridge from replacing it."""
+    import ctypes
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = kernel32.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, wintypes.LPVOID,
+                       wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    close = kernel32.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+    # GENERIC_READ; FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE; OPEN_EXISTING
+    handle = create(str(path), 0x80000000, 0x1 | 0x2 | 0x4, None, 3, 0x80, None)
+    if handle is None or handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        fd = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except OSError:
+        close(handle)
+        raise
+    with os.fdopen(fd, "rb") as f:
+        return f.read(MAX_STATE_BYTES + 1)
+
+
+def _read_live_bytes(path: Path) -> bytes:
+    for attempt in range(5):
+        try:
+            if sys.platform == "win32":
+                return _read_shared_windows(path)
+            with path.open("rb") as f:
+                return f.read(MAX_STATE_BYTES + 1)
+        except PermissionError:
+            if attempt == 4:
+                raise
+            time.sleep(0.002)
+    raise OSError("Unable to read live state")
+
+
 def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
     """Read and validate tra_live_state.json exactly as tra_winmm_bridge.cpp writes it."""
     try:
-        with Path(path or live_state_path()).open("rb") as f:
-            raw = f.read(MAX_STATE_BYTES + 1)
+        raw = _read_live_bytes(Path(path or live_state_path()))
         if len(raw) > MAX_STATE_BYTES:
             return None
         doc = json.loads(raw.decode("utf-8-sig"))
@@ -58,6 +106,8 @@ def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
         return None
     hooks = doc.get("hooks")
     if not isinstance(hooks, dict) or any(type(hooks.get(k)) is not bool for k in ("profile", "weapons", "diagnostics")):
+        return None
+    if "challenges" in hooks and type(hooks["challenges"]) is not bool:
         return None
     unlocked = doc.get("unlocked")
     if not isinstance(unlocked, list) or any(not isinstance(x, str) for x in unlocked):
@@ -86,6 +136,14 @@ def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
             return None
     for key in ("observed_deaths", "observed_super_actions"):
         if type(diag.get(key)) is not int or diag[key] < 0:
+            return None
+    # Optional fields added in v0.44.0; older v1 bridge documents remain valid.
+    if diag.get("level") is not None and type(diag["level"]) is not int:
+        return None
+    if "player_area" in diag and not isinstance(diag["player_area"], str):
+        return None
+    for key in ("restoring", "time_trial"):
+        if diag.get(key) is not None and type(diag[key]) is not bool:
             return None
     return doc
 

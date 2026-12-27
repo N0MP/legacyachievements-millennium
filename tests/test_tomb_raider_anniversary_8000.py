@@ -29,7 +29,7 @@ def unlocked_slugs(path: Path) -> set[str]:
 
 
 def test_catalog_sums_to_1000_points():
-    assert len(ADAPTER.catalog) == 16
+    assert len(ADAPTER.catalog) == 24
     assert sum(a["points"] for a in ADAPTER.catalog.values()) == 1000
     for slug, meta in ADAPTER.catalog.items():
         assert meta["points"] > 0
