@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.4.2";
+const VERSION = "0.5.0";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);

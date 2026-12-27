@@ -10,6 +10,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | LEGO Batman 2: DC Super Heroes | 27 | 1,000 |
 | LEGO Star Wars: The Complete Saga | 12 | 1,000 |
 | LEGO Indiana Jones: The Original Adventures | 24 | 1,000 |
+| F.E.A.R. | 15 | 1,000 |
 
 ## Install
 

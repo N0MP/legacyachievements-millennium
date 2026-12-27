@@ -1,4 +1,4 @@
-"""Background live catalog, icon and unlock-rule synchronization (v0.4.2)."""
+"""Background live catalog, icon and unlock-rule synchronization (v0.5.0)."""
 from __future__ import annotations
 
 import hashlib
@@ -20,7 +20,7 @@ from typing import Any
 import calibration
 import lego_batman_watcher as lb1
 
-VERSION = "0.4.2"
+VERSION = "0.5.0"
 MIN_CACHE_VERSION = "0.4.0"
 DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
