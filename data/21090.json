@@ -163,7 +163,7 @@
     {
       "slug": "suicide-king",
       "title": "Suicide King",
-      "description": "Kill yourself 5 times in the Campaign or Instant Action.",
+      "description": "Kill yourself 5 times in the Campaign.",
       "points": 35,
       "category": "Combat",
       "order": 12,
@@ -176,7 +176,7 @@
     {
       "slug": "medic",
       "title": "Medic!",
-      "description": "Use 50 Medkits in the Campaign or Instant Action.",
+      "description": "Use 50 Medkits in the Campaign.",
       "points": 55,
       "category": "Combat",
       "order": 13,
@@ -189,7 +189,7 @@
     {
       "slug": "bullet-sponge",
       "title": "Bullet Sponge",
-      "description": "Use 50 armor vests in the Campaign or Instant Action.",
+      "description": "Use 50 armor vests in the Campaign.",
       "points": 55,
       "category": "Combat",
       "order": 14,
