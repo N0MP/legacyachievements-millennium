@@ -58,7 +58,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.10.0"
+WATCHER_VERSION = "0.11.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -72,7 +72,7 @@ DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "vercel_bypass_token": "",
     "auto_start": True,
     "auto_sync": True,
-    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200],
+    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
@@ -1649,7 +1649,7 @@ def run_diff_saves(old_path: str, new_path: str, out_file: str | None = None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="LegacyAchievements unified multi-game watcher")
-    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200) or 'auto'")
+    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700) or 'auto'")
     p.add_argument("--config", default="", help="Optional explicit path to config.json")
     p.add_argument("--test-unlock", action="store_true", help="Show toast and sync one test achievement")
     p.add_argument("--slug", default="", help="Achievement slug for --test-unlock")
