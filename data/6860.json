@@ -1,0 +1,272 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 6860,
+  "game": "Hitman: Blood Money",
+  "note": "24 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "01_1st_mission_complete",
+      "title": "1st mission complete",
+      "description": "Complete Death of a Showman on any difficulty.",
+      "points": 25,
+      "category": "Campaign",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/6860/01_1st_mission_complete.png",
+      "lockedIcon": "icons/6860/locked/01_1st_mission_complete.png"
+    },
+    {
+      "slug": "02_rookie_mode_complete",
+      "title": "Rookie mode complete",
+      "description": "Complete the game on Rookie difficulty.",
+      "points": 25,
+      "category": "Campaign",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/6860/02_rookie_mode_complete.png",
+      "lockedIcon": "icons/6860/locked/02_rookie_mode_complete.png"
+    },
+    {
+      "slug": "03_normal_mode_complete",
+      "title": "Normal mode complete",
+      "description": "Complete the game on Normal difficulty.",
+      "points": 50,
+      "category": "Campaign",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/6860/03_normal_mode_complete.png",
+      "lockedIcon": "icons/6860/locked/03_normal_mode_complete.png"
+    },
+    {
+      "slug": "04_expert_mode_complete",
+      "title": "Expert mode complete",
+      "description": "Complete the game on Expert difficulty.",
+      "points": 75,
+      "category": "Campaign",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/6860/04_expert_mode_complete.png",
+      "lockedIcon": "icons/6860/locked/04_expert_mode_complete.png"
+    },
+    {
+      "slug": "05_professional_mode_complete",
+      "title": "Professional mode complete",
+      "description": "Complete the game on Professional difficulty.",
+      "points": 150,
+      "category": "Campaign",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/6860/05_professional_mode_complete.png",
+      "lockedIcon": "icons/6860/locked/05_professional_mode_complete.png"
+    },
+    {
+      "slug": "06_redemption",
+      "title": "Redemption",
+      "description": "Kill everyone in Requiem.",
+      "points": 50,
+      "category": "Campaign",
+      "order": 5,
+      "hidden": true,
+      "icon": "icons/6860/06_redemption.png",
+      "lockedIcon": "icons/6860/locked/06_redemption.png"
+    },
+    {
+      "slug": "07_accidents_do_happen",
+      "title": "Accidents do happen...",
+      "description": "Perform a successful accident kill.",
+      "points": 20,
+      "category": "Combat",
+      "order": 6,
+      "hidden": true,
+      "icon": "icons/6860/07_accidents_do_happen.png",
+      "lockedIcon": "icons/6860/locked/07_accidents_do_happen.png"
+    },
+    {
+      "slug": "08_47_kills",
+      "title": "47 kills",
+      "description": "Complete a mission with exactly 47 kills.",
+      "points": 20,
+      "category": "Combat",
+      "order": 7,
+      "hidden": true,
+      "icon": "icons/6860/08_47_kills.png",
+      "lockedIcon": "icons/6860/locked/08_47_kills.png"
+    },
+    {
+      "slug": "09_5_normal_silent_assassins",
+      "title": "5 Normal Silent Assassins",
+      "description": "Achieve 5 Silent Assassin ratings on Normal difficulty.",
+      "points": 25,
+      "category": "Ratings",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/6860/09_5_normal_silent_assassins.png",
+      "lockedIcon": "icons/6860/locked/09_5_normal_silent_assassins.png"
+    },
+    {
+      "slug": "10_5_expert_silent_assassins",
+      "title": "5 Expert Silent Assassins",
+      "description": "Achieve 5 Silent Assassin ratings on Expert difficulty.",
+      "points": 50,
+      "category": "Ratings",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/6860/10_5_expert_silent_assassins.png",
+      "lockedIcon": "icons/6860/locked/10_5_expert_silent_assassins.png"
+    },
+    {
+      "slug": "11_5_professional_silent_assassins",
+      "title": "5 Professional Silent Assassins",
+      "description": "Achieve 5 Silent Assassin ratings on Professional difficulty.",
+      "points": 100,
+      "category": "Ratings",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/6860/11_5_professional_silent_assassins.png",
+      "lockedIcon": "icons/6860/locked/11_5_professional_silent_assassins.png"
+    },
+    {
+      "slug": "12_silent_assassin",
+      "title": "Silent Assassin",
+      "description": "Achieve a Silent Assassin rating.",
+      "points": 25,
+      "category": "Ratings",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/6860/12_silent_assassin.png",
+      "lockedIcon": "icons/6860/locked/12_silent_assassin.png"
+    },
+    {
+      "slug": "13_notorious",
+      "title": "Notorious",
+      "description": "Complete a mission with 100/100 notoriety.",
+      "points": 50,
+      "category": "Ratings",
+      "order": 12,
+      "hidden": true,
+      "icon": "icons/6860/13_notorious.png",
+      "lockedIcon": "icons/6860/locked/13_notorious.png"
+    },
+    {
+      "slug": "14_all_firearms_collected",
+      "title": "All firearms collected",
+      "description": "Collect all firearms to display in the Hideout.",
+      "points": 100,
+      "category": "Equipment",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/6860/14_all_firearms_collected.png",
+      "lockedIcon": "icons/6860/locked/14_all_firearms_collected.png"
+    },
+    {
+      "slug": "15_fully_customised_silverballers",
+      "title": "Fully customised Silverballers",
+      "description": "Purchase all Silverballers upgrades.",
+      "points": 25,
+      "category": "Equipment",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/6860/15_fully_customised_silverballers.png",
+      "lockedIcon": "icons/6860/locked/15_fully_customised_silverballers.png"
+    },
+    {
+      "slug": "16_fully_customised_smg_tactical",
+      "title": "Fully Customised SMG Tactical",
+      "description": "Purchase all SMG Tactical upgrades.",
+      "points": 25,
+      "category": "Equipment",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/6860/16_fully_customised_smg_tactical.png",
+      "lockedIcon": "icons/6860/locked/16_fully_customised_smg_tactical.png"
+    },
+    {
+      "slug": "17_fully_customised_sp12_shotgun",
+      "title": "Fully Customised SP12 Shotgun",
+      "description": "Purchase all SP12 Shotgun upgrades.",
+      "points": 25,
+      "category": "Equipment",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/6860/17_fully_customised_sp12_shotgun.png",
+      "lockedIcon": "icons/6860/locked/17_fully_customised_sp12_shotgun.png"
+    },
+    {
+      "slug": "18_fully_customised_m4",
+      "title": "Fully Customised M4",
+      "description": "Purchase all M4 upgrades.",
+      "points": 25,
+      "category": "Equipment",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/6860/18_fully_customised_m4.png",
+      "lockedIcon": "icons/6860/locked/18_fully_customised_m4.png"
+    },
+    {
+      "slug": "19_fully_customised_w2000_sniper",
+      "title": "Fully Customised W2000 Sniper",
+      "description": "Purchase all W2000 Sniper upgrades.",
+      "points": 25,
+      "category": "Equipment",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/6860/19_fully_customised_w2000_sniper.png",
+      "lockedIcon": "icons/6860/locked/19_fully_customised_w2000_sniper.png"
+    },
+    {
+      "slug": "20_special_rating",
+      "title": "Special Rating",
+      "description": "Achieve a special rating.",
+      "points": 20,
+      "category": "Ratings",
+      "order": 19,
+      "hidden": true,
+      "icon": "icons/6860/20_special_rating.png",
+      "lockedIcon": "icons/6860/locked/20_special_rating.png"
+    },
+    {
+      "slug": "21_tier_2_kruger_schmidt",
+      "title": "Tier 2 Kruger Schmidt",
+      "description": "Unlock tier 2 of the Kruger Schmidt upgrade shop.",
+      "points": 5,
+      "category": "Equipment",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/6860/21_tier_2_kruger_schmidt.png",
+      "lockedIcon": "icons/6860/locked/21_tier_2_kruger_schmidt.png"
+    },
+    {
+      "slug": "22_tier_3_kruger_schmidt",
+      "title": "Tier 3 Kruger Schmidt",
+      "description": "Unlock tier 3 of the Kruger Schmidt upgrade shop.",
+      "points": 15,
+      "category": "Equipment",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/6860/22_tier_3_kruger_schmidt.png",
+      "lockedIcon": "icons/6860/locked/22_tier_3_kruger_schmidt.png"
+    },
+    {
+      "slug": "23_tier_4_kruger_schmidt",
+      "title": "Tier 4 Kruger Schmidt",
+      "description": "Unlock tier 4 of the Kruger Schmidt upgrade shop.",
+      "points": 20,
+      "category": "Equipment",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/6860/23_tier_4_kruger_schmidt.png",
+      "lockedIcon": "icons/6860/locked/23_tier_4_kruger_schmidt.png"
+    },
+    {
+      "slug": "24_high_roller",
+      "title": "High Roller",
+      "description": "Accumulate a total of $5,000,000.",
+      "points": 50,
+      "category": "Equipment",
+      "order": 23,
+      "hidden": true,
+      "icon": "icons/6860/24_high_roller.png",
+      "lockedIcon": "icons/6860/locked/24_high_roller.png"
+    }
+  ]
+}

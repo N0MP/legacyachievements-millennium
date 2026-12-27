@@ -23,6 +23,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Syberia | 13 | 1,000 |
 | Syberia II | 12 | 1,000 |
 | Mirror's Edge | 44 | 1,000 |
+| Hitman: Blood Money | 24 | 1,000 |
 
 ## Install
 
