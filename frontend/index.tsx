@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.6.0";
+const VERSION = "0.24.0";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -40,6 +40,10 @@ interface PluginSettings {
     has_bypass_token: boolean;
     bypass_token_masked?: string;
     auto_start: boolean;
+    auto_update?: boolean;
+    update_status?: string;
+    update_message?: string;
+    update_restart_required?: boolean;
     configured: boolean;
     watcher_running: boolean;
     watcher_pid?: number | null;
@@ -1350,6 +1354,11 @@ async function openSettingsModal(doc: Document): Promise<void> {
             '<input data-la-url type="text" value="' + esc(s?.site_url ?? "https://legacyachievements.vercel.app") + '" style="width:100%;box-sizing:border-box;background:#101822;color:#c7d5e0;border:1px solid #2a475e;border-radius:2px;padding:7px 9px;font-size:12px;" /></label>' +
             '<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c7d5e0;cursor:pointer;margin-top:2px;">' +
             '<input data-la-autostart type="checkbox"' + (s?.auto_start !== false ? " checked" : "") + ' /> Auto-start watcher silently when Steam opens</label>' +
+            '<label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#c7d5e0;cursor:pointer;margin-top:2px;">' +
+            '<input data-la-autoupdate type="checkbox"' + (s?.auto_update !== false ? " checked" : "") + ' /> Automatically check for and install updates when Steam starts</label>' +
+            (s?.update_restart_required && s?.update_message
+                ? '<div style="font-size:11px;color:#a4d007;">' + esc(s.update_message) + '</div>'
+                : "") +
             "</div>" +
             '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">' +
             '<button type="button" data-la-cancel style="background:#2a3542;color:#c7d5e0;border:none;border-radius:2px;padding:8px 14px;font-size:13px;cursor:pointer;">Close</button>' +
@@ -1370,7 +1379,11 @@ async function openSettingsModal(doc: Document): Promise<void> {
             const site_url = (modal.querySelector("[data-la-url]") as HTMLInputElement | null)?.value.trim() ?? "";
             const auto_start = (modal.querySelector("[data-la-autostart]") as HTMLInputElement | null)?.checked ?? true;
 
-            const payload = JSON.stringify({ username, api_token, vercel_bypass_token, site_url, auto_start });
+            const updateBox = modal.querySelector("[data-la-autoupdate]") as HTMLInputElement | null;
+            const payload = JSON.stringify({
+                username, api_token, vercel_bypass_token, site_url, auto_start,
+                ...(updateBox ? { auto_update: updateBox.checked } : {}),
+            });
             const res = await parseBackend<PluginSettings>(await callSaveSettings({ payload }));
             if (res?.ok) {
                 settings = res;

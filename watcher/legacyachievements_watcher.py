@@ -41,6 +41,19 @@ APP_DIR = Path(__file__).resolve().parent
 if str(APP_DIR) not in sys.path:
     sys.path.insert(0, str(APP_DIR))
 
+if __name__ == "__main__":
+    # Register before loading game modules so an independent updater can stop us safely.
+    try:
+        import plugin_updater as _startup_updater
+        _startup_updater.register_watcher(
+            APP_DIR.parent, sys.argv[1:],
+            oneshot=any(a in sys.argv[1:] for a in (
+                "--sync-library", "--list-saves", "--test-unlock", "--inspect-save", "--diff-saves", "--help", "-h"
+            )) or any(a.startswith(("--inspect-save=", "--diff-saves=")) for a in sys.argv[1:]),
+        )
+    except Exception:
+        pass
+
 import lego_batman_watcher as lb1
 import fear_watcher as fw
 from games.fear_ep_21110 import EpMemoryReader
@@ -58,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.23.0"
+WATCHER_VERSION = "0.24.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -1476,29 +1489,25 @@ class MultiGameWatcher:
 
         completed = threading.Event()
         worker: threading.Thread | None = None
-        update_thread: threading.Thread | None = None
-        last_update_check = 0.0
 
         def launch_update_check() -> None:
-            nonlocal update_thread, last_update_check
-            if not sync_remote:
+            # Millennium's on_load starts an independent updater on every Steam startup.
+            if not sync_remote or inspect:
                 return
-            if update_thread is not None and update_thread.is_alive():
+            if os.environ.get("LEGACYACHIEVEMENTS_UPDATER_MANAGED") == "1":
                 return
-            if last_update_check and time.monotonic() - last_update_check < 6 * 3600:
-                return
-            last_update_check = time.monotonic()
-
-            def run_update() -> None:
-                try:
-                    import plugin_updater
-                    plugin_updater.check_for_update(dict(self.cfg), log=log)
-                except Exception as exc:
-                    log(f"Plugin update check skipped ({type(exc).__name__}).")
-
-            update_thread = threading.Thread(target=run_update, name="legacyachievements-updates", daemon=True)
-            update_thread.start()
-
+            try:
+                import plugin_updater
+                managed = user_data_dir() / "updater.managed"
+                if managed.is_file():
+                    return
+                if plugin_updater.is_disabled(dict(self.cfg)):
+                    return
+                if (PLUGIN_ROOT / ".git").exists() or (PLUGIN_ROOT / "metadata.json").is_file():
+                    return
+                plugin_updater.launch_from_watcher(PLUGIN_ROOT, config=self.args.config)
+            except Exception as exc:
+                log(f"Plugin update check skipped ({type(exc).__name__}).")
 
         def background_sync() -> None:
             try:
@@ -1566,7 +1575,6 @@ class MultiGameWatcher:
                 self.capture_calibration()
                 if sync_remote and (time.monotonic() - last_sync) >= sync_interval:
                     launch_sync()
-                    launch_update_check()
                     last_sync = time.monotonic()
                 time.sleep(poll_s)
         except KeyboardInterrupt:

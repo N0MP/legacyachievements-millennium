@@ -38,5 +38,6 @@
   "toast_sound_path": "",
   "save_dirs": {},
   "sync_timeout_seconds": 6,
+  "auto_update": true,
   "auto_update_plugin": true
 }

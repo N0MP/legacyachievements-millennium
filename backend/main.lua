@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.23.0"
+local PLUGIN_VERSION = "0.24.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -1068,6 +1068,15 @@ function build_windows_vbs(script_path, extra_args)
     return table.concat(lines, "\r\n") .. "\r\n"
 end
 
+local function updater_is_applying()
+    local dir, sep = data_dir()
+    local text = read_file(dir .. sep .. "updater.applying")
+    local doc = text and decode_json(text) or nil
+    if type(doc) ~= "table" then return false end
+    local stamp = tonumber(doc.time)
+    return stamp ~= nil and os.time() - stamp >= -5 and os.time() - stamp < 120
+end
+
 local function stop_watcher_internal()
     local pid = read_pid()
     local stopped = false
@@ -1101,6 +1110,9 @@ local function stop_watcher_internal()
 end
 
 local function start_watcher_internal(extra_args)
+    if updater_is_applying() then
+        return false, nil, "update_in_progress"
+    end
     local is_oneshot = type(extra_args) == "table" and #extra_args > 0
     local now = os.time()
     if not is_oneshot then
@@ -1229,9 +1241,24 @@ local function build_settings_payload(extra)
     local has_pw = trim(cfg.password) ~= ""
     local appids = collect_supported_appids()
 
+    local update_dir, update_sep = data_dir()
+    local update_text = read_file(update_dir .. update_sep .. "updater_state.json")
+    local update_state = update_text and decode_json(update_text) or {}
+    if type(update_state) ~= "table" then update_state = {} end
+    local function update_disabled(v)
+        return v == false or v == 0 or v == "0" or v == "false" or v == "no" or v == "off"
+    end
+
     local payload = {
         ok = true,
         version = PLUGIN_VERSION,
+        auto_update = not (update_disabled(cfg.auto_update) or update_disabled(cfg.auto_update_plugin)),
+        update_status = as_string(update_state.status) or "",
+        update_message = as_string(update_state.message) or "",
+        update_error = as_string(update_state.error) or "",
+        last_update_check = as_string(update_state.last_update_check) or "",
+        last_updated_version = as_string(update_state.last_updated_version) or "",
+        update_restart_required = update_state.restart_required == true,
         site_url = trim(cfg.site_url),
         username = trim(cfg.username),
         has_api_token = has_api,
@@ -1510,6 +1537,9 @@ end
 
 --- Saves settings to %LOCALAPPDATA%\LegacyAchievements\config.json and restarts watcher.
 function save_settings(arg)
+    if updater_is_applying() then
+        return encode_json({ ok = false, error = "An update is being installed. Please try again in a moment." })
+    end
     local incoming = nil
     if type(arg) == "string" then
         incoming = decode_json(arg)
@@ -1561,6 +1591,11 @@ function save_settings(arg)
         cfg.auto_start = as_bool(incoming.auto_start)
     end
 
+    if incoming.auto_update ~= nil then
+        cfg.auto_update = as_bool(incoming.auto_update)
+        cfg.auto_update_plugin = cfg.auto_update
+    end
+
     local ddir = data_dir()
     ensure_dir(ddir)
     ensure_dir(library_dir())
@@ -1604,6 +1639,9 @@ function get_watcher_status()
 end
 
 function restart_watcher()
+    if updater_is_applying() then
+        return encode_json(build_settings_payload({ ok = false, watcher_action = "update_in_progress" }))
+    end
     stop_watcher_internal()
     launch_attempts = 0
     last_launch_attempt_ts = nil
@@ -1618,6 +1656,11 @@ end
 
 function stop_watcher()
     auto_monitor = false
+    if updater_is_applying() then
+        local dir, sep = data_dir()
+        local f = io.open(dir .. sep .. "updater.no_restart", "wb")
+        if f then f:write("1"); f:close() end
+    end
     local stopped, old_pid = stop_watcher_internal()
     return encode_json(build_settings_payload({
         ok = true,
@@ -1668,6 +1711,67 @@ end
 
 -- ---------------------------------------------------------------- lifecycle
 
+local startup_update_launched = false
+
+local function start_update_check(watcher_starting)
+    if startup_update_launched then return end
+    startup_update_launched = true
+    local dir, sep = data_dir()
+    ensure_dir(dir)
+    local script = plugin_root():gsub("[/\\]+$", "") .. sep .. "watcher" .. sep .. "plugin_updater.py"
+    if is_windows() then script = script:gsub("/", "\\") end
+
+    local previous = read_file(dir .. sep .. "updater.session") or ""
+    local counter = (tonumber(previous:match("%-(%d+)$")) or 0) + 1
+    local session = tostring(os.time()) .. "-" .. tostring(math.floor((os.clock() * 1000000) % 1000000)) .. "-" .. tostring(counter)
+    local managed = dir .. sep .. "updater.managed"
+
+    local function put(path, value)
+        local f = io.open(path, "wb")
+        if not f then return false end
+        local ok = f:write(value)
+        f:close()
+        return ok and true or false
+    end
+
+    pcall(os.remove, managed)
+    if not file_exists(script) then
+        log_warn("Startup updater not found: " .. script)
+        return
+    end
+    if not put(dir .. sep .. "updater.session", session) or not put(managed, session) then
+        pcall(os.remove, managed)
+        log_warn("Could not initialize startup update check.")
+        return
+    end
+
+    local args = { "--startup", "--session", session }
+    if watcher_starting then args[#args + 1] = "--watcher-starting" end
+    local ok = false
+    if is_windows() then
+        local helper = dir .. "\\launch-updater.vbs"
+        if put(helper, utf16le(build_windows_vbs(script, args))) then
+            ok = run_hidden('wscript.exe //B //Nologo "' .. helper .. '"')
+        end
+        if not ok and type(utils.exec) == "function" then
+            ok = run_hidden(build_windows_launch_command(script, dir .. "\\updater.pid", args))
+        end
+    else
+        local quoted = "'" .. script:gsub("'", "'\\''") .. "'"
+        local arg_str = ""
+        for _, a in ipairs(args) do
+            arg_str = arg_str .. " '" .. a .. "'"
+        end
+        ok = run_hidden("nohup python3 -B " .. quoted .. arg_str .. " >/dev/null 2>&1 &")
+    end
+    if ok then
+        log_info("Started background update check.")
+    else
+        pcall(os.remove, managed)
+        log_warn("Could not start background update check; the watcher will try instead.")
+    end
+end
+
 local function on_load()
     log_info("backend " .. PLUGIN_VERSION .. " loaded with Millennium " .. tostring(millennium.version and millennium.version() or "?"))
     log_info("plugin root: " .. plugin_root())
@@ -1678,18 +1782,31 @@ local function on_load()
     end
 
     if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" then
+        local watcher_starting = false
+        -- Mark this session before launching the watcher to prevent a duplicate update check.
+        do
+            local dir, sep = data_dir()
+            ensure_dir(dir)
+            local f = io.open(dir .. sep .. "updater.managed", "wb")
+            if f then f:write("startup"); f:close() end
+        end
         local ok_boot, boot_err = pcall(function()
             local cfg = load_config()
             if cfg.auto_start ~= false then
                 auto_monitor = true
                 local ok, pid, state = start_watcher_internal()
                 log_info("auto-start watcher: ok=" .. tostring(ok) .. " state=" .. tostring(state) .. " pid=" .. tostring(pid))
+                watcher_starting = ok and state == "spawned"
             else
                 log_info("auto-start disabled in config.json")
             end
         end)
         if not ok_boot then
             log_warn("auto-start error (non-fatal): " .. tostring(boot_err))
+        end
+        local ok_update, update_err = pcall(start_update_check, watcher_starting)
+        if not ok_update then
+            log_warn("Startup update check skipped (non-fatal): " .. tostring(update_err))
         end
     end
 
@@ -1698,6 +1815,12 @@ end
 
 local function on_unload()
     auto_monitor = false
+    startup_update_launched = false
+    do
+        local dir, sep = data_dir()
+        pcall(os.remove, dir .. sep .. "updater.session")
+        pcall(os.remove, dir .. sep .. "updater.managed")
+    end
     stop_watcher_internal()
     log_info("backend unloaded cleanly")
 end

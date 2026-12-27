@@ -37,3 +37,15 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 1. Download the latest release zip from [Releases](https://github.com/N0MP/legacyachievements-millennium/releases/latest).
 2. Extract the legacyachievements folder into your Millennium plugins folder.
 3. Restart Steam and play!
+
+## Automatic updates
+
+Every time Steam starts, LegacyAchievements checks [GitHub Releases](https://github.com/N0MP/legacyachievements-millennium/releases/latest) in the background. If a newer version is available, it downloads the release, verifies its SHA-256 checksum, stops the watcher, installs the update, and restarts the watcher if it was running. Your settings, login details, and achievement progress are preserved.
+
+The watcher starts using the new version immediately. Restart Steam once more to load changes to the Steam interface. The LegacyAchievements settings window shows when an update has been installed.
+
+To turn off automatic updates, uncheck **Automatically check for and install updates when Steam starts** in the settings window, or set both `"auto_update"` and `"auto_update_plugin"` to `false` in `%LOCALAPPDATA%\LegacyAchievements\config.json`. Automatic updates are enabled by default.
+
+If an update fails or a file is locked, the plugin keeps or restores the previous version and tries again the next time Steam starts. Update details are recorded in `updater_state.json` and `updater.log` in the same folder as your configuration.
+
+Development checkouts (folders containing `.git`) and copies managed by the Millennium store are not updated by this updater.
