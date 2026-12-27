@@ -1,0 +1,151 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 46500,
+  "game": "Syberia",
+  "note": "13 achievements (1,000 points exact) based on the official Syberia trophy list, with the original achievement icons.",
+  "achievements": [
+    {
+      "slug": "welcome_to_valadilene",
+      "title": "Welcome to Valadilene",
+      "description": "Finish preparing for your arrival in Valadilene",
+      "points": 60,
+      "category": "Story",
+      "order": 0,
+      "hidden": true,
+      "icon": "icons/46500/welcome_to_valadilene.png",
+      "lockedIcon": "icons/46500/locked/welcome_to_valadilene.png"
+    },
+    {
+      "slug": "legacy_of_kate",
+      "title": "Legacy of Kate",
+      "description": "Familiarize yourself with the Voralberg will",
+      "points": 60,
+      "category": "Story",
+      "order": 1,
+      "hidden": true,
+      "icon": "icons/46500/legacy_of_kate.png",
+      "lockedIcon": "icons/46500/locked/legacy_of_kate.png"
+    },
+    {
+      "slug": "graduate",
+      "title": "Graduate",
+      "description": "Solve all the Barrockstadt University's problems",
+      "points": 60,
+      "category": "Story",
+      "order": 2,
+      "hidden": true,
+      "icon": "icons/46500/graduate.png",
+      "lockedIcon": "icons/46500/locked/graduate.png"
+    },
+    {
+      "slug": "all_quiet_on_the_eastern_front",
+      "title": "All quiet on the Eastern front",
+      "description": "Arrive at the space station",
+      "points": 60,
+      "category": "Story",
+      "order": 3,
+      "hidden": true,
+      "icon": "icons/46500/all_quiet_on_the_eastern_front.png",
+      "lockedIcon": "icons/46500/locked/all_quiet_on_the_eastern_front.png"
+    },
+    {
+      "slug": "a_space_odyssey",
+      "title": "A space odyssey",
+      "description": "Get the zeppelin off the ground with Boris' help",
+      "points": 60,
+      "category": "Story",
+      "order": 4,
+      "hidden": true,
+      "icon": "icons/46500/a_space_odyssey.png",
+      "lockedIcon": "icons/46500/locked/a_space_odyssey.png"
+    },
+    {
+      "slug": "the_origin",
+      "title": "The origin",
+      "description": "Talk to Helena",
+      "points": 60,
+      "category": "Story",
+      "order": 5,
+      "hidden": true,
+      "icon": "icons/46500/the_origin.png",
+      "lockedIcon": "icons/46500/locked/the_origin.png"
+    },
+    {
+      "slug": "the_great_escape",
+      "title": "The great escape",
+      "description": "Return to Aralbald and escape from the thief",
+      "points": 60,
+      "category": "Story",
+      "order": 6,
+      "hidden": true,
+      "icon": "icons/46500/the_great_escape.png",
+      "lockedIcon": "icons/46500/locked/the_great_escape.png"
+    },
+    {
+      "slug": "memory_of_the_amerzone",
+      "title": "Memory of the Amerzone",
+      "description": "Find an Amerzone speaking book",
+      "points": 60,
+      "category": "Collectibles",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/46500/memory_of_the_amerzone.png",
+      "lockedIcon": "icons/46500/locked/memory_of_the_amerzone.png"
+    },
+    {
+      "slug": "music_box",
+      "title": "Music Box",
+      "description": "Listen to all the cylinders in the train",
+      "points": 60,
+      "category": "Collectibles",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/46500/music_box.png",
+      "lockedIcon": "icons/46500/locked/music_box.png"
+    },
+    {
+      "slug": "on_the_way_to_syberia",
+      "title": "On the way to Syberia",
+      "description": "Finish the game",
+      "points": 100,
+      "category": "Story",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/46500/on_the_way_to_syberia.png",
+      "lockedIcon": "icons/46500/locked/on_the_way_to_syberia.png"
+    },
+    {
+      "slug": "gossip",
+      "title": "Gossip",
+      "description": "Talk with every character",
+      "points": 100,
+      "category": "Collectibles",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/46500/gossip.png",
+      "lockedIcon": "icons/46500/locked/gossip.png"
+    },
+    {
+      "slug": "snoop",
+      "title": "Snoop",
+      "description": "Find all the game items",
+      "points": 100,
+      "category": "Collectibles",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/46500/snoop.png",
+      "lockedIcon": "icons/46500/locked/snoop.png"
+    },
+    {
+      "slug": "old_school",
+      "title": "Old School",
+      "description": "Finish the game in difficult mode in less than 6 hours",
+      "points": 160,
+      "category": "Challenge",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/46500/old_school.png",
+      "lockedIcon": "icons/46500/locked/old_school.png"
+    }
+  ]
+}

@@ -58,7 +58,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.13.0"
+WATCHER_VERSION = "0.14.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -72,7 +72,7 @@ DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "vercel_bypass_token": "",
     "auto_start": True,
     "auto_sync": True,
-    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480],
+    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
@@ -1045,6 +1045,23 @@ class MultiGameSteamLibraryExport:
         self.write(f"unlocked {slug}")
 
 
+class WatcherProcessEntry(ctypes.Structure):
+    """PROCESSENTRY32W, matching the wide-character Toolhelp APIs."""
+
+    _fields_ = [
+        ("dwSize", ctypes.c_uint32),
+        ("cntUsage", ctypes.c_uint32),
+        ("th32ProcessID", ctypes.c_uint32),
+        ("th32DefaultHeapID", ctypes.c_size_t),
+        ("th32ModuleID", ctypes.c_uint32),
+        ("cntThreads", ctypes.c_uint32),
+        ("th32ParentProcessID", ctypes.c_uint32),
+        ("pcPriClassBase", ctypes.c_long),
+        ("dwFlags", ctypes.c_uint32),
+        ("szExeFile", ctypes.c_wchar * 260),
+    ]
+
+
 def find_running_supported_game(adapters: dict[int, GameAdapter]) -> tuple[GameAdapter | None, int | None, str | None]:
     """Scan Windows processes for any supported game executable."""
     if sys.platform != "win32":
@@ -1054,12 +1071,12 @@ def find_running_supported_game(adapters: dict[int, GameAdapter]) -> tuple[GameA
     if snap == lb1.INVALID_HANDLE_VALUE:
         return None, None, None
     try:
-        entry = lb1.PROCESSENTRY32()
-        entry.dwSize = ctypes.sizeof(lb1.PROCESSENTRY32)
+        entry = WatcherProcessEntry()
+        entry.dwSize = ctypes.sizeof(WatcherProcessEntry)
         if not kernel32.Process32FirstW(snap, ctypes.byref(entry)):
             return None, None, None
         while True:
-            adapter = find_adapter_for_process(entry.szExeFile, adapters)
+            adapter = find_adapter_for_process(entry.szExeFile, adapters, pid=int(entry.th32ProcessID))
             if adapter is not None:
                 return adapter, int(entry.th32ProcessID), entry.szExeFile
             if not kernel32.Process32NextW(snap, ctypes.byref(entry)):
@@ -1649,7 +1666,7 @@ def run_diff_saves(old_path: str, new_path: str, out_file: str | None = None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="LegacyAchievements unified multi-game watcher")
-    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480) or 'auto'")
+    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510) or 'auto'")
     p.add_argument("--config", default="", help="Optional explicit path to config.json")
     p.add_argument("--test-unlock", action="store_true", help="Show toast and sync one test achievement")
     p.add_argument("--slug", default="", help="Achievement slug for --test-unlock")

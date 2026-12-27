@@ -1,0 +1,140 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 46510,
+  "game": "Syberia II",
+  "note": "12 achievements (1,000 points exact) based on the official Syberia II trophy list, with the original achievement icons.",
+  "achievements": [
+    {
+      "slug": "doctor_walker",
+      "title": "Doctor Walker",
+      "description": "Take Hans to the Patriarch",
+      "points": 60,
+      "category": "Story",
+      "order": 0,
+      "hidden": true,
+      "icon": "icons/46510/doctor_walker.png",
+      "lockedIcon": "icons/46510/locked/doctor_walker.png"
+    },
+    {
+      "slug": "beastmaster",
+      "title": "Beastmaster",
+      "description": "Get a Youki friend",
+      "points": 60,
+      "category": "Story",
+      "order": 1,
+      "hidden": true,
+      "icon": "icons/46510/beastmaster.png",
+      "lockedIcon": "icons/46510/locked/beastmaster.png"
+    },
+    {
+      "slug": "flying_kate",
+      "title": "Flying Kate",
+      "description": "Use Boris's plane",
+      "points": 60,
+      "category": "Story",
+      "order": 2,
+      "hidden": true,
+      "icon": "icons/46510/flying_kate.png",
+      "lockedIcon": "icons/46510/locked/flying_kate.png"
+    },
+    {
+      "slug": "hansception",
+      "title": "Hansception",
+      "description": "Enter the dream",
+      "points": 60,
+      "category": "Story",
+      "order": 3,
+      "hidden": true,
+      "icon": "icons/46510/hansception.png",
+      "lockedIcon": "icons/46510/locked/hansception.png"
+    },
+    {
+      "slug": "heartless",
+      "title": "Heartless",
+      "description": "Witness Oscar's sacrifice",
+      "points": 60,
+      "category": "Story",
+      "order": 4,
+      "hidden": true,
+      "icon": "icons/46510/heartless.png",
+      "lockedIcon": "icons/46510/locked/heartless.png"
+    },
+    {
+      "slug": "at_the_edge_of_the_world",
+      "title": "At the edge of the world",
+      "description": "Find Syberia",
+      "points": 60,
+      "category": "Story",
+      "order": 5,
+      "hidden": true,
+      "icon": "icons/46510/at_the_edge_of_the_world.png",
+      "lockedIcon": "icons/46510/locked/at_the_edge_of_the_world.png"
+    },
+    {
+      "slug": "memory_from_aralbad",
+      "title": "Memory from Aralbad",
+      "description": "Read what happened to Helena Romanski",
+      "points": 60,
+      "category": "Story",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/46510/memory_from_aralbad.png",
+      "lockedIcon": "icons/46510/locked/memory_from_aralbad.png"
+    },
+    {
+      "slug": "trick_or_treat",
+      "title": "Trick or Treat",
+      "description": "Get Candyroff phone number",
+      "points": 60,
+      "category": "Story",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/46510/trick_or_treat.png",
+      "lockedIcon": "icons/46510/locked/trick_or_treat.png"
+    },
+    {
+      "slug": "among_our_own",
+      "title": "Among our own",
+      "description": "Finish the game",
+      "points": 120,
+      "category": "Story",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/46510/among_our_own.png",
+      "lockedIcon": "icons/46510/locked/among_our_own.png"
+    },
+    {
+      "slug": "gossip",
+      "title": "Gossip",
+      "description": "Talk with every character",
+      "points": 120,
+      "category": "Collectibles",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/46510/gossip.png",
+      "lockedIcon": "icons/46510/locked/gossip.png"
+    },
+    {
+      "slug": "snoop",
+      "title": "Snoop",
+      "description": "Find all the game items",
+      "points": 120,
+      "category": "Collectibles",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/46510/snoop.png",
+      "lockedIcon": "icons/46510/locked/snoop.png"
+    },
+    {
+      "slug": "old_school",
+      "title": "Old School",
+      "description": "Finish the game in difficult mode in less than 6 hours",
+      "points": 160,
+      "category": "Challenge",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/46510/old_school.png",
+      "lockedIcon": "icons/46510/locked/old_school.png"
+    }
+  ]
+}

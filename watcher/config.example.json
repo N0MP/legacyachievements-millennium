@@ -18,7 +18,9 @@
     12200,
     15700,
     15710,
-    9480
+    9480,
+    46500,
+    46510
   ],
   "poll_seconds": 0.4,
   "catalog_sync_interval_seconds": 1800,

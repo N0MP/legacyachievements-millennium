@@ -20,6 +20,8 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Oddworld: Abe's Oddysee | 31 | 1,000 |
 | Oddworld: Abe's Exoddus | 34 | 1,000 |
 | Saints Row 2 | 36 | 1,000 |
+| Syberia | 13 | 1,000 |
+| Syberia II | 12 | 1,000 |
 
 ## Install
 
