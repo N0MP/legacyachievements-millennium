@@ -1925,6 +1925,19 @@ class SteamLibraryExport:
         self.write(f"unlocked {slug}")
 
 
+def _legacy_protection(self):
+    guard = getattr(self, "_save_protection", None)
+    if guard is None:
+        from types import SimpleNamespace
+        from save_protection import SaveProtection
+        proxy = SimpleNamespace(adapters={}, active_process=None)
+        guard = self._save_protection = SaveProtection(proxy, log=log)
+    if self.live_adapter is not None:
+        guard.w.adapters[21000] = self.live_adapter
+    attached = bool(getattr(self, "attached", False))
+    guard.w.active_process = (21000, 0, "LEGOBatman.exe") if attached else None
+    return guard
+
 class Watcher:
     def __init__(self, cfg: dict, args: argparse.Namespace):
         self.cfg = cfg
@@ -1958,7 +1971,8 @@ class Watcher:
                 self.live_adapter = LegoBatman1Adapter(
                     auto_install=False if dry or inspect else None
                 )
-            for slug, reason in self.live_adapter.poll_telemetry():
+            unlocks = _legacy_protection(self).telemetry(21000, self.live_adapter, self.live_adapter.poll_telemetry)
+            for slug, reason in unlocks:
                 if not inspect and slug not in self.unlocked_slugs:
                     self.announce(slug, reason, sync=not self.args.no_sync)
         except Exception as exc:
@@ -1988,19 +2002,33 @@ class Watcher:
         elif meta is None:
             log(f"Popup shown for '{slug}', but the site sync did not succeed.")
 
-    def check_parsed_save(self, parsed: dict | None, source: str) -> None:
+    def check_parsed_save(self, parsed: dict | None, source: str,
+                          path: Path | None = None, snap: dict | None = None) -> None:
         if not parsed:
             return
         if parsed["checksum_ok"] is False:
             log(f"  {source}: checksum mismatch, so this save was not used for unlocks.")
             return
-        for slug, reason in save_unlocks(parsed):
+        guard = _legacy_protection(self)
+        result = save_unlocks(parsed)
+        current = {slug for slug, _ in result}
+        if path is not None and snap is not None:
+            unlocks = guard.save(21000, path, snap, parsed, result, current)
+        elif source == "in-memory save":
+            guard.observe(21000, "lb1:memory", current, source="in-memory save", reasons=dict(result))
+            unlocks = guard.drain(21000)
+        else:
+            unlocks = []
+        for slug, reason in unlocks:
             if slug not in self.unlocked_slugs:
                 self.announce(slug, f"{reason} ({source})", sync=not self.args.no_sync)
 
     def inspect_saves(self, announce_missing: bool = False) -> None:
         files = list_save_files()
+        guard = _legacy_protection(self)
+        guard.begin_saves(21000, files)
         if not files:
+            guard.end_saves(21000)
             if announce_missing:
                 checked = ", ".join(str(p) for p in save_dirs()) or "(LOCALAPPDATA/APPDATA not set)"
                 log(f"No LEGO Batman save file found yet. Checked: {checked}")
@@ -2024,8 +2052,9 @@ class Watcher:
                     log(f"  Save is {snap['size']} bytes, smaller than the 0x7E18-byte save block, so it was not parsed.")
                 else:
                     log("  Save: " + format_save(parsed))
-                    self.check_parsed_save(parsed, f"save file {path.name}")
+                    self.check_parsed_save(parsed, f"save file {path.name}", path=path, snap=snap)
             self.save_state[key] = snap
+        guard.end_saves(21000)
 
     def choose_shift(self) -> int:
         forced = str(self.cfg.get("memory_layout") or "auto").strip().lower()
@@ -2043,6 +2072,7 @@ class Watcher:
     def inspect_memory_save(self, shift: int, inspect: bool) -> None:
         block = self.memory.read_save_block(shift)
         if block is None:
+            _legacy_protection(self).invalidate(21000, "lb1:memory")
             if inspect and not self.mem_save_missing_logged:
                 log("In-memory save block not readable yet (no save loaded?).")
                 self.mem_save_missing_logged = True
@@ -2200,6 +2230,7 @@ class Watcher:
                             log("LEGOBatman.exe closed.")
                             self.memory.close()
                             self.attached = False
+                            _legacy_protection(self).invalidate(21000, "lb1:memory")
                         elif not missing_logged:
                             log("Waiting for LEGOBatman.exe...")
                             missing_logged = True

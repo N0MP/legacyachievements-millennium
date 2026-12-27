@@ -363,7 +363,11 @@ class GeometryWarsTests(unittest.TestCase):
         with mock.patch.object(w, "log"):
             watcher.poll_saves()
             watcher.poll_saves()
-        self.assertEqual([c.args[1] for c in watcher.announce.call_args_list], ["score-100000"])
+            self.assertEqual(watcher.announce.call_args_list, [])
+            path.write_bytes(leaderboard([250000]))
+            watcher.poll_saves()
+            watcher.poll_saves()
+        self.assertEqual([c.args[1] for c in watcher.announce.call_args_list], ["score-250000"])
         self.assertEqual(self.adapter.poll_telemetry(), [])
 
     def test_persistence_and_process_reattach(self):
@@ -462,13 +466,13 @@ class GeometryWarsTests(unittest.TestCase):
         self.assertIs(games.find_adapter_for_process("GeometryWars.exe", {8400: self.adapter}), self.adapter)
         lua = (PLUGIN / "backend/main.lua").read_text()
         self.assertRegex(lua, r"local SUPPORTED_DEFAULT = \{[^}]*\b8400\b")
-        self.assertIn('local PLUGIN_VERSION = "0.44.0"', lua)
+        self.assertIn('local PLUGIN_VERSION = "0.45.0"', lua)
         self.assertIn("appid == 8400", lua)
         for name in ("plugin.json", "package.json"):
-            self.assertEqual(json.loads((PLUGIN / name).read_text())["version"], "0.44.0")
+            self.assertEqual(json.loads((PLUGIN / name).read_text())["version"], "0.45.0")
         self.assertIn(8400, json.loads((PLUGIN / "watcher/config.example.json").read_text())["games"])
         import legacyachievements_watcher as w
-        self.assertEqual(w.WATCHER_VERSION, "0.44.0")
+        self.assertEqual(w.WATCHER_VERSION, "0.45.0")
         self.assertIn(8400, w.DEFAULT_MULTI_CONFIG["games"])
 
     def test_existing_config_migration(self):

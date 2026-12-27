@@ -187,6 +187,12 @@ class LegoBatman2Tests(unittest.TestCase):
         fake.announce = announce
         self.write(state(sorted(ALL - {"theatrical-pursuits"})))
         watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])  # Existing live state is only a baseline.
+        self.write(state([]))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])
+        self.write(state(sorted(ALL - {"theatrical-pursuits"})))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
         self.assertEqual(set(announced), ALL - {"theatrical-pursuits"})
         self.assertEqual(len(announced), 32)
         self.live.write_text('{"unlocked":', encoding="utf-8")
@@ -358,8 +364,8 @@ class LegoBatman2Tests(unittest.TestCase):
                 self.assertLess(row["max_batch"], limit)
 
     def test_version(self):
-        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.44.0")
-        self.assertEqual(watcher.WATCHER_VERSION, "0.44.0")
+        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.45.0")
+        self.assertEqual(watcher.WATCHER_VERSION, "0.45.0")
 
 
 def bridge_pe(data):

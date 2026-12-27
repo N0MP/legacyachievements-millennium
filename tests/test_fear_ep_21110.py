@@ -267,6 +267,14 @@ def test_watcher_deploys_before_launch_and_reads_live_unlocks(tmp_path, monkeypa
     live.write_text(json.dumps({
         "format": fearxp_bridge.LIVE_FORMAT,
         "appid": 21110,
+        "unlocked": [],
+    }))
+    w.MultiGameWatcher.poll_fear_live_bridges(fake)
+    assert announced == []
+
+    live.write_text(json.dumps({
+        "format": fearxp_bridge.LIVE_FORMAT,
+        "appid": 21110,
         "unlocked": ["laser-showoff-ep", *REMOVED_SLUGS],
     }))
     w.MultiGameWatcher.poll_fear_live_bridges(fake)

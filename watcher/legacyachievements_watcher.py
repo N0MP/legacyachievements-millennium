@@ -59,6 +59,7 @@ import fear_watcher as fw
 from games.fear_ep_21110 import EpMemoryReader
 from games.fear_pm_21120 import PmMemoryReader
 import calibration
+from save_protection import SaveProtection
 import live_sync
 from games import (
     ADAPTER_CLASSES,
@@ -71,7 +72,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.44.0"
+WATCHER_VERSION = "0.45.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -1108,6 +1109,23 @@ def find_running_supported_game(adapters: dict[int, GameAdapter]) -> tuple[GameA
     return None, None, None
 
 
+def _protection(w) -> SaveProtection:
+    guard = getattr(w, "_save_protection", None)
+    if guard is None:
+        path = None
+        if getattr(w, "_persist_save_protection", False):
+            path = user_data_dir() / "save_protection.json"
+        guard = w._save_protection = SaveProtection(w, state_path=path, log=log)
+    return guard
+
+def _protected_telemetry(w, appid: int, adapter: Any, fn: Any) -> bool:
+    announced = False
+    for slug, reason in _protection(w).telemetry(appid, adapter, fn):
+        w.announce(appid, slug, reason, sync=not w.args.no_sync)
+        announced = True
+    return announced
+
+
 class MultiGameWatcher:
     """Monitors save files and running processes across all enabled LegacyAchievements games."""
 
@@ -1162,6 +1180,7 @@ class MultiGameWatcher:
         self.fear_ep_attached = False
         self.fear_pm_memory = PmMemoryReader() if 21120 in self.adapters else None
         self.fear_pm_attached = False
+        self._persist_save_protection = not getattr(args, "dry_run", False)
 
     def announce(self, appid: int, slug: str, reason: str, sync: bool) -> None:
         if slug in self.unlocked_slugs.setdefault(appid, set()):
@@ -1227,6 +1246,8 @@ class MultiGameWatcher:
                 self._rules_state[aid] = (source, verified)
             if changed:
                 # Re-evaluate current saves against the new rules on the next poll.
+                # Changed rules establish a new baseline rather than awarding unlocks.
+                _protection(self).reload.add(aid)
                 for key in [k for k in self.save_state if k[0] == aid]:
                     self.save_state.pop(key, None)
 
@@ -1248,8 +1269,7 @@ class MultiGameWatcher:
             fn = getattr(adapter, "poll_telemetry", None)
             if callable(fn):
                 try:
-                    for slug, reason in fn():
-                        self.announce(appid, slug, reason, sync=not self.args.no_sync)
+                    _protected_telemetry(self, appid, adapter, fn)
                 except Exception as exc:
                     log(f"[{appid}] Telemetry poll skipped ({type(exc).__name__}).")
 
@@ -1261,9 +1281,7 @@ class MultiGameWatcher:
             return False
         announced = False
         try:
-            for slug, reason in fn():
-                self.announce(8140, slug, reason, sync=not self.args.no_sync)
-                announced = True
+            announced = _protected_telemetry(self, 8140, adapter, fn)
         except Exception as exc:
             log(f"[8140] Live poll skipped ({type(exc).__name__}).")
         return announced
@@ -1276,9 +1294,7 @@ class MultiGameWatcher:
             return False
         announced = False
         try:
-            for slug, reason in fn():
-                self.announce(8000, slug, reason, sync=not self.args.no_sync)
-                announced = True
+            announced = _protected_telemetry(self, 8000, adapter, fn)
         except Exception as exc:
             log(f"[8000] Live poll skipped ({type(exc).__name__}).")
         return announced
@@ -1307,8 +1323,7 @@ class MultiGameWatcher:
                 continue
             previous[appid] = (now, is_active)
             try:
-                for slug, reason in adapter.poll_live():
-                    self.announce(appid, slug, reason, sync=not self.args.no_sync)
+                _protected_telemetry(self, appid, adapter, adapter.poll_live)
             except Exception as exc:
                 log(f"[{appid}] Live bridge poll skipped ({type(exc).__name__}).")
 
@@ -1322,7 +1337,10 @@ class MultiGameWatcher:
         for appid, adapter in self.adapters.items():
             extra = _extra_save_dirs(self.cfg, appid)
             files = adapter.list_save_files(extra)
+            guard = _protection(self)
+            guard.begin_saves(appid, files)
             if not files:
+                guard.end_saves(appid)
                 if announce_missing:
                     checked = ", ".join(str(p) for p in adapter.save_dirs(extra)) or "(none)"
                     log(f"[{appid}] {adapter.title}: no save files found yet. Checked: {checked}")
@@ -1360,22 +1378,26 @@ class MultiGameWatcher:
                         if parsed.get("checksum_ok") is False:
                             log(f"[{appid}]   Checksum mismatch; skipping unlocks for {path.name}.")
                         else:
-                            if appid in (21090, 21110, 21120):
-                                unlocks = adapter.evaluate_save_unlocks(
-                                    parsed,
-                                    is_reload_sav=(path.name.lower() == "reload.sav"),
-                                    is_initial_scan=(prev is None),
-                                )
-                            elif appid == 22320:
-                                unlocks = adapter.evaluate_save_unlocks(
-                                    parsed,
-                                    timestamp=snap.get("mtime"),
-                                )
-                            else:
-                                unlocks = adapter.evaluate_save_unlocks(parsed)
+                            def evaluate_current():
+                                if appid in (21090, 21110, 21120):
+                                    return adapter.evaluate_save_unlocks(
+                                        parsed,
+                                        is_reload_sav=(path.name.lower() == "reload.sav"),
+                                        is_initial_scan=(key not in guard.files),
+                                    )
+                                if appid == 22320:
+                                    return adapter.evaluate_save_unlocks(
+                                        parsed,
+                                        timestamp=snap.get("mtime"),
+                                    )
+                                return adapter.evaluate_save_unlocks(parsed)
+                            unlocks, current_slugs, captured = guard.capture_save(
+                                appid, adapter, parsed, evaluate_current)
+                            unlocks = guard.save(appid, path, snap, parsed, unlocks, current_slugs, captured)
                             for slug, reason in unlocks:
                                 self.announce(appid, slug, f"{reason} ({path.name})", sync=not self.args.no_sync)
                 self.save_state[key] = snap
+            guard.end_saves(appid)
 
     def _poll_lb1_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
         if self.lb1_memory is None:
@@ -1401,8 +1423,13 @@ class MultiGameWatcher:
                 if summary != self.lb1_last_mem_summary:
                     log("[21000] Memory save: " + summary)
                     self.lb1_last_mem_summary = summary
-                for slug, reason in lb1.save_unlocks(parsed):
-                    self.announce(21000, slug, f"{reason} (in-memory save)", sync=not self.args.no_sync)
+                guard = _protection(self)
+                memory_unlocks = dict(lb1.save_unlocks(parsed))
+                guard.observe(21000, "lb1:memory", set(memory_unlocks), session=pid,
+                              source="in-memory save",
+                              reasons={k: f"{v} (in-memory save)" for k, v in memory_unlocks.items()})
+                for slug, reason in guard.drain(21000):
+                    self.announce(21000, slug, reason, sync=not self.args.no_sync)
         values = self.lb1_memory.read_asl(shift)
         if values is None:
             self.lb1_memory.close()
@@ -1436,13 +1463,16 @@ class MultiGameWatcher:
             tracker.reset_ram_baselines()
             log("[21090] Detached from FEAR.exe.")
             return
-        for slug, reason in tracker.process_ram_snapshot(snap):
+        guard = _protection(self)
+        guard.attach(21090, adapter)
+        tracker.process_ram_snapshot(snap)
+        guard.initial_telemetry.add(21090)
+        for slug, reason in guard.drain(21090):
             self.announce(21090, slug, reason, sync=not self.args.no_sync)
         if hasattr(adapter, "poll_live"):
             self._fear_live_polled = getattr(self, "_fear_live_polled", set())
             self._fear_live_polled.add(21090)
-            for slug, reason in adapter.poll_live():
-                self.announce(21090, slug, reason, sync=not self.args.no_sync)
+            _protected_telemetry(self, 21090, adapter, adapter.poll_live)
 
     def _poll_fear_ep_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
         if self.fear_ep_memory is None or 21110 not in self.adapters:
@@ -1464,13 +1494,16 @@ class MultiGameWatcher:
             tracker.reset_ram_baselines()
             log("[21110] Detached from FEARXP.exe.")
             return
-        for slug, reason in tracker.process_ram_snapshot(snap):
+        guard = _protection(self)
+        guard.attach(21110, adapter)
+        tracker.process_ram_snapshot(snap)
+        guard.initial_telemetry.add(21110)
+        for slug, reason in guard.drain(21110):
             self.announce(21110, slug, reason, sync=not self.args.no_sync)
         if hasattr(adapter, "poll_live"):
             self._fear_live_polled = getattr(self, "_fear_live_polled", set())
             self._fear_live_polled.add(21110)
-            for slug, reason in adapter.poll_live():
-                self.announce(21110, slug, reason, sync=not self.args.no_sync)
+            _protected_telemetry(self, 21110, adapter, adapter.poll_live)
 
 
     def _poll_fear_pm_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
@@ -1499,14 +1532,18 @@ class MultiGameWatcher:
             tracker.active_game_pid = pid
             self._fear_live_polled = getattr(self, "_fear_live_polled", set())
             self._fear_live_polled.add(21120)
-            live_unlocks = adapter.poll_live()
-        for slug, reason in tracker.process_ram_snapshot(snap):
-            self.announce(21120, slug, reason, sync=not self.args.no_sync)
-        for slug, reason in live_unlocks:
+            _protected_telemetry(self, 21120, adapter, adapter.poll_live)
+        guard = _protection(self)
+        guard.attach(21120, adapter)
+        tracker.process_ram_snapshot(snap)
+        guard.initial_telemetry.add(21120)
+        for slug, reason in guard.drain(21120):
             self.announce(21120, slug, reason, sync=not self.args.no_sync)
 
     def poll_processes(self, inspect: bool = False) -> None:
         adapter, pid, exe_name = find_running_supported_game(self.adapters)
+        detected = (adapter.appid, pid, exe_name) if adapter is not None and pid is not None and exe_name is not None else None
+        _protection(self).update_process(self.active_process, detected)
         if adapter is None or pid is None or exe_name is None:
             if self.active_process is not None:
                 log(f"[{self.active_process[0]}] Process exited: {self.active_process[2]} (PID {self.active_process[1]})")
@@ -1659,6 +1696,7 @@ class MultiGameWatcher:
                                     self.unlocked_slugs[aid].add(slug)
                                 # Re-evaluate saves so restored or newly added achievements
                                 # can unlock without requiring another save change.
+                                _protection(self).reload.add(aid)
                                 for key in [k for k in self.save_state if k[0] == aid]:
                                     self.save_state.pop(key, None)
                                 reload_fn = getattr(exp.adapter, "reload_rules_if_changed", None)

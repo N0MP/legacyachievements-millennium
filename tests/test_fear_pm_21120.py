@@ -277,7 +277,11 @@ def test_watcher_deploys_before_launch_and_reads_live_unlocks(tmp_path: Path, mo
 
     running["value"] = True
     fake.active_process = (21120, 1234, "FEARXP2.exe")
-    doc = {"bridge": "fearxp2_winmm_bridge", "version": 1, "pid": 1234, "nightcrawler_elite_killed": True}
+    doc = {"bridge": "fearxp2_winmm_bridge", "version": 1, "pid": 1234}
+    live.write_text(json.dumps(doc))
+    w.MultiGameWatcher.poll_fear_live_bridges(fake)
+    assert announced == []
+    doc["nightcrawler_elite_killed"] = True
     live.write_text(json.dumps(doc))
     w.MultiGameWatcher.poll_fear_live_bridges(fake)
     assert (21120, "first-encounter") in announced

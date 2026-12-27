@@ -193,6 +193,10 @@ struct Diagnostics {
     uint32_t superActions = 0;
     bool wasDead = false;
     bool wasSuper = false;
+    // Latch short loads so the watcher cannot miss them between polls.
+    uint32_t loads = 0;
+    bool interrupted = false;
+    uint32_t challenges[tra::kCount] = {};
 };
 
 static bool Publish(const char* status, const tra::Groups& g, const tra::State& st, uint32_t unlocked,
@@ -234,6 +238,13 @@ static bool Publish(const char* status, const tra::Groups& g, const tra::State& 
     s += ",\"player_area\":\"" + Escape(st.playerArea) + "\"";
     s += ",\"restoring\":" + std::string(st.challengeValid ? Bool(st.restoring) : "null");
     s += ",\"time_trial\":" + std::string(st.challengeValid ? Bool(st.timeTrial) : "null");
+    s += ",\"menu\":" + std::string(Bool(st.menu));
+    s += ",\"load_count\":" + std::to_string(d.loads);
+    s += "},\"challenge_counts\":{";
+    for (int i = 16; i < tra::kCount; ++i) {
+        if (i > 16) s += ",";
+        s += std::string("\"") + tra::kSlugs[i] + "\":" + std::to_string(d.challenges[i]);
+    }
     s += "}}\n";
     return AtomicWrite(L"tra_live_state.json", s);
 }
@@ -360,8 +371,24 @@ static DWORD WINAPI Worker(LPVOID) {
             if (st.superAction && !d.wasSuper) ++d.superActions;
             d.wasSuper = st.superAction;
         }
+        bool interrupted = st.restoring || st.menu || (st.deathValid && st.dead) ||
+                           (st.challengeValid && st.mainState == 9);
+        if (interrupted != d.interrupted) {
+            // Count both the beginning and the end: restored inventory can
+            // become visible only after the restore flag has cleared.
+            ++d.loads;
+            d.interrupted = interrupted;
+            dirty = true;
+        }
         if (g.challenges && g.diagnostics) {
-            st.unlocked |= challenges.Update(st);
+            uint32_t completed = challenges.Update(st);
+            for (int i = 16; i < tra::kCount; ++i) {
+                if (completed & (1u << i)) {
+                    ++d.challenges[i];
+                    dirty = true;
+                }
+            }
+            st.unlocked |= completed;
         } else {
             challenges = tra::ChallengeTracker{};
         }

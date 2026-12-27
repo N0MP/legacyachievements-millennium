@@ -142,8 +142,16 @@ def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
         return None
     if "player_area" in diag and not isinstance(diag["player_area"], str):
         return None
-    for key in ("restoring", "time_trial"):
+    for key in ("restoring", "time_trial", "menu"):
         if diag.get(key) is not None and type(diag[key]) is not bool:
+            return None
+    if "load_count" in diag and (type(diag["load_count"]) is not int or diag["load_count"] < 0):
+        return None
+    if "challenge_counts" in doc:
+        counts = doc["challenge_counts"]
+        if not isinstance(counts, dict) or any(
+            not isinstance(k, str) or type(v) is not int or v < 0 for k, v in counts.items()
+        ):
             return None
     return doc
 

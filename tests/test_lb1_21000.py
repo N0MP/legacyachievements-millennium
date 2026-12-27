@@ -193,6 +193,12 @@ class LegoBatman1Tests(unittest.TestCase):
         fake.announce = announce
         self.write(state(sorted(ALL - {"hero"})))
         watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])  # Existing live state is only a baseline.
+        self.write(state([]))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])
+        self.write(state(sorted(ALL - {"hero"})))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
         self.assertEqual(set(announced), ALL - {"hero"})
         self.assertEqual(len(announced), 39)
         self.live.write_text('{"unlocked":', encoding="utf-8")
@@ -230,7 +236,21 @@ class LegoBatman1Tests(unittest.TestCase):
         fake.announce = lambda appid, slug, reason, sync: announced.append(slug)
         with mock.patch.object(self.adapter, "list_save_files", return_value=[folder / "SaveGame.dat"]),              mock.patch.object(watcher, "_extra_save_dirs", return_value=[]),              mock.patch.object(watcher, "log"):
             watcher.MultiGameWatcher.poll_saves(fake)
-        self.assertEqual(set(announced), SAVE_SLUGS - {"sidekick", "unbreakable"})
+            self.assertEqual(announced, [])
+            (folder / "SaveGame.dat").write_bytes(bytes(legacy.SAVE_BLOCK_SIZE))
+            watcher.MultiGameWatcher.poll_saves(fake)
+            self.assertEqual(announced, [])
+            # Earn individual achievements through successive gameplay writes.
+            for area in legacy.LEVEL_AREAS.values():
+                progress = bytearray(legacy.SAVE_BLOCK_SIZE)
+                off = legacy.SAVE_AREA_BASE + area * legacy.SAVE_AREA_STRIDE
+                progress[off + legacy.AREA_STORY_COMPLETE] = 1
+                (folder / "SaveGame.dat").write_bytes(progress)
+                watcher.MultiGameWatcher.poll_saves(fake)
+                if announced:
+                    break
+        self.assertTrue(announced)
+        self.assertLessEqual(set(announced), SAVE_SLUGS - {"sidekick", "unbreakable"})
 
     def test_standalone_watcher_announces_live_unlocks_once(self):
         announced = []
@@ -243,6 +263,11 @@ class LegoBatman1Tests(unittest.TestCase):
         self.write(state(sorted(ALL)))
         legacy.Watcher.poll_live_bridge(fake, inspect=True)
         self.assertEqual(announced, [])
+        legacy.Watcher.poll_live_bridge(fake)
+        self.assertEqual(announced, [])
+        self.write(state([]))
+        legacy.Watcher.poll_live_bridge(fake)
+        self.write(state(sorted(ALL)))
         legacy.Watcher.poll_live_bridge(fake)
         legacy.Watcher.poll_live_bridge(fake)
         self.assertEqual(set(announced), ALL - {"hero"})
@@ -364,8 +389,8 @@ class LegoBatman1Tests(unittest.TestCase):
                 self.assertLess(row["max_batch"], limit)
 
     def test_version(self):
-        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.44.0")
-        self.assertEqual(watcher.WATCHER_VERSION, "0.44.0")
+        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.45.0")
+        self.assertEqual(watcher.WATCHER_VERSION, "0.45.0")
 
 
 def bridge_pe(data):

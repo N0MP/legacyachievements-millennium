@@ -204,6 +204,12 @@ class LegoIndianaJonesTests(unittest.TestCase):
         fake.announce = announce
         self.write(state(sorted(ALL - {"fortune-glory-kid"})))
         watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])  # Existing live state is only a baseline.
+        self.write(state([]))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
+        self.assertEqual(announced, [])
+        self.write(state(sorted(ALL - {"fortune-glory-kid"})))
+        watcher.MultiGameWatcher.poll_telemetry(fake)
         self.assertEqual(set(announced), ALL - {"fortune-glory-kid"})
         self.assertEqual(len(announced), 48)
         self.live.write_text('{"unlocked":', encoding="utf-8")
@@ -263,7 +269,20 @@ class LegoIndianaJonesTests(unittest.TestCase):
              mock.patch.object(watcher, "_extra_save_dirs", return_value=[]), \
              mock.patch.object(watcher, "log"):
             watcher.MultiGameWatcher.poll_saves(fake)
-        self.assertEqual(set(announced), SAVE_SLUGS)
+            self.assertEqual(announced, [])
+            path.write_bytes(save([]))
+            watcher.MultiGameWatcher.poll_saves(fake)
+            self.assertEqual(announced, [])
+            for slug in sorted(SAVE_SLUGS):
+                candidate = self.adapter.parse_save(bytes(save([slug])))
+                got = {s for s, _ in self.adapter.evaluate_save_unlocks(candidate)}
+                if got == {slug}:
+                    path.write_bytes(save([slug]))
+                    watcher.MultiGameWatcher.poll_saves(fake)
+                    self.assertEqual(announced, [slug])
+                    break
+            else:
+                self.fail("No independent save achievement found")
 
         data[0x989D] ^= 0x80
         self.assertEqual(self.adapter.evaluate_save_unlocks(self.adapter.parse_save(bytes(data))), [])
@@ -382,8 +401,8 @@ class LegoIndianaJonesTests(unittest.TestCase):
                 self.assertLess(row["max_batch"], limit)
 
     def test_version(self):
-        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.44.0")
-        self.assertEqual(watcher.WATCHER_VERSION, "0.44.0")
+        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.45.0")
+        self.assertEqual(watcher.WATCHER_VERSION, "0.45.0")
 
 
 def bridge_pe(data):
