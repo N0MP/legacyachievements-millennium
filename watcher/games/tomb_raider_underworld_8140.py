@@ -87,6 +87,25 @@ ALL_SLUGS = (
     "relic-collector",
     "dedicated-relic-collector",
     "master-relic-collector",
+    "climber",
+    "master-climber",
+    "weapons-expert",
+    "weapons-master",
+    "grenadier",
+    "master-grenadier",
+    "roadkiller",
+    "master-roadkiller",
+)
+
+CHALLENGE_SLUGS = (
+    "climber",
+    "master-climber",
+    "weapons-expert",
+    "weapons-master",
+    "grenadier",
+    "master-grenadier",
+    "roadkiller",
+    "master-roadkiller",
 )
 
 # Steam tru.exe module-relative offsets (verified via TombRunners / Cadarev ASL v1.1.1)
@@ -654,6 +673,9 @@ class TombRaiderUnderworldAdapter(GameAdapter):
                 out.append((slug, f"{title} [{source}]"))
         return out
 
+    def read_bridge_doc(self) -> dict[str, Any] | None:
+        return tru_bridge.read_live_state_doc(self.bridge_path)
+
     def evaluate_save_unlocks(self, parsed: dict[str, Any]) -> list[tuple[str, str]]:
         if not parsed:
             return []
@@ -666,7 +688,7 @@ class TombRaiderUnderworldAdapter(GameAdapter):
             import threading
             threading.Thread(target=self.install_bridge, name="tru-bridge-install", daemon=True).start()
         if self._read_default_bridge:
-            doc = tru_bridge.read_live_state_doc(self.bridge_path)
+            doc = self.read_bridge_doc()
             if doc is not None:
                 found = set(doc["unlocked"]) & set(ALL_SLUGS)
                 if doc["status"] == "active" and doc.get("state") is not None:

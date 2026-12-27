@@ -399,6 +399,50 @@ def install(g, appid, a):
             return wrapped
         g._hook(poller, "process", tru_process_factory)
 
+        def tru_bridge_factory(original):
+            def wrapped(*args, **kwargs):
+                doc = original(*args, **kwargs)
+                if doc is None or doc.get("status") != "active":
+                    g.invalidate(appid, "tru:bridge")
+                    return doc
+                session = doc.get("session") or doc.get("pid")
+                ctx = g.context[appid]
+                st = doc.get("state")
+                if isinstance(st, dict):
+                    current = truth_set(mod.evaluate_state(st))
+                    prev = g.channels.get((appid, "tru:bridge"))
+                    reset = False
+                    old = ctx.get("bridge_state")
+                    if old is not None and prev is not None:
+                        if (int(st.get("treasures_total", 0) or 0) < int(old.get("treasures_total", 0) or 0)
+                                or int(st.get("relics_total", 0) or 0) < int(old.get("relics_total", 0) or 0)):
+                            reset = True
+                        if st.get("level") != old.get("level") and len(current - prev["slugs"]) > 1:
+                            reset = True
+                    ctx["bridge_state"] = dict(st)
+                    g.observe(appid, "tru:bridge", current, session=session, reset=reset)
+                else:
+                    g.invalidate(appid, "tru:bridge")
+                counts = doc.get("challenge_counts")
+                if isinstance(counts, dict):
+                    prev_session = ctx.get("bridge_challenge_session")
+                    prev_counts = ctx.get("bridge_challenge_counts")
+                    if prev_session != session or not isinstance(prev_counts, dict):
+                        ctx["bridge_challenge_session"] = session
+                        ctx["bridge_challenge_counts"] = {k: int(v) for k, v in counts.items()}
+                    else:
+                        fresh = {
+                            k for k, v in counts.items()
+                            if int(v) > int(prev_counts.get(k, 0))
+                        }
+                        ctx["bridge_challenge_counts"] = {k: int(v) for k, v in counts.items()}
+                        if fresh:
+                            g.queue(appid, fresh, "live challenge")
+                return doc
+            return wrapped
+        if hasattr(a, "read_bridge_doc"):
+            g._hook(a, "read_bridge_doc", tru_bridge_factory)
+
     if appid in FEAR:
         tracker = getattr(a, "tracker", None)
         if tracker is not None:

@@ -4,8 +4,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import os
 import re
+import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -14,13 +16,42 @@ from typing import Any
 APPID = 8140
 BRIDGE_MARKER = b"LegacyAchievements:tru_winmm_bridge:v1"
 SUPPORTED_SHA256 = "d554ee8bd38985f08092c8a0d0f7192b0ac583b38d93083326901cae0d1f8507"
+SUPPORTED_PE_TIMESTAMP = 0x4947E5D6
+SUPPORTED_PE_IMAGE_SIZE = 0x00E8A000
 MAX_STATE_BYTES = 1024 * 1024
+
+_LOG = logging.getLogger("legacyachievements.tru_bridge")
 
 
 def live_state_path() -> Path:
     local = os.environ.get("LOCALAPPDATA", "").strip()
     root = Path(local) if local else Path(os.environ.get("XDG_DATA_HOME", "").strip() or Path.home() / ".local" / "share")
     return root / "LegacyAchievements" / "tru_live_state.json"
+
+
+def _is_supported_tru_exe(data: bytes) -> tuple[bool, str]:
+    sha = hashlib.sha256(data).hexdigest()
+    if sha == SUPPORTED_SHA256:
+        return True, f"sha256={sha[:12]}"
+    if len(data) >= 0x200 and data[:2] == b"MZ":
+        lfanew = struct.unpack_from("<I", data, 0x3C)[0]
+        if 0 < lfanew <= 0x1000 and lfanew + 0x60 <= len(data) and data[lfanew : lfanew + 4] == b"PE\x00\x00":
+            machine = struct.unpack_from("<H", data, lfanew + 4)[0]
+            timestamp = struct.unpack_from("<I", data, lfanew + 8)[0]
+            opt_magic = struct.unpack_from("<H", data, lfanew + 24)[0]
+            image_size = struct.unpack_from("<I", data, lfanew + 24 + 56)[0]
+            if (
+                machine == 0x014C
+                and opt_magic == 0x010B
+                and timestamp == SUPPORTED_PE_TIMESTAMP
+                and image_size == SUPPORTED_PE_IMAGE_SIZE
+            ):
+                return True, f"pe_timestamp=0x{timestamp:08x},image_size=0x{image_size:08x},sha256={sha[:12]}"
+            return False, (
+                f"machine=0x{machine:04x},timestamp=0x{timestamp:08x},"
+                f"image_size=0x{image_size:08x},sha256={sha[:12]}"
+            )
+    return False, f"not_pe_or_short(len={len(data)},sha256={sha[:12]})"
 
 
 def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
@@ -56,6 +87,12 @@ def read_live_state_doc(path: Path | None = None) -> dict[str, Any] | None:
             if type(v) is not int or not 0 <= v <= limit:
                 return None
         if not isinstance(state.get("level"), str) or type(state.get("is_hardest_settings")) is not bool:
+            return None
+    counts = doc.get("challenge_counts")
+    if counts is not None:
+        if not isinstance(counts, dict) or any(
+            not isinstance(k, str) or type(v) is not int or v < 0 for k, v in counts.items()
+        ):
             return None
     return doc
 
@@ -137,7 +174,7 @@ def _source() -> Path:
     for p in candidates:
         if p.is_file():
             return p
-    raise FileNotFoundError("tru_winmm_bridge.dll not found")
+    raise FileNotFoundError(f"tru_winmm_bridge.dll not found in {[str(c) for c in candidates]}")
 
 
 def _owned(p: Path) -> bool:
@@ -154,17 +191,19 @@ def install_bridge(game_dir: str | Path | None = None, source: str | Path | None
     exe = _child(game, "tru.exe")
     if exe is None or not exe.is_file():
         raise FileNotFoundError(f"tru.exe not found in {game}")
-    if hashlib.sha256(exe.read_bytes()).hexdigest() != SUPPORTED_SHA256:
-        raise RuntimeError("Unsupported tru.exe; bridge was not installed")
+    ok_exe, detail = _is_supported_tru_exe(exe.read_bytes())
+    if not ok_exe:
+        raise RuntimeError(f"Unsupported tru.exe ({detail}); bridge was not installed")
     src = Path(source) if source is not None else _source()
     data = src.read_bytes()
     if data[:2] != b"MZ" or BRIDGE_MARKER not in data:
-        raise RuntimeError("Source is not the LegacyAchievements Underworld bridge")
+        raise RuntimeError(f"Source is not the LegacyAchievements Underworld bridge: {src}")
     dest = _child(game, "winmm.dll") or game / "winmm.dll"
     if dest.exists() or _is_link(dest):
         if not _owned(dest):
             raise FileExistsError(f"Refusing to overwrite another mod's file: {dest}")
         if dest.read_bytes() == data:
+            _LOG.info("TRU bridge already up to date at %s (%s)", dest, detail)
             return dest
     fd, tmp = tempfile.mkstemp(dir=str(game), prefix=".legacyachievements-", suffix=".tmp")
     try:
@@ -185,6 +224,7 @@ def install_bridge(game_dir: str | Path | None = None, source: str | Path | None
                     raise
     finally:
         Path(tmp).unlink(missing_ok=True)
+    _LOG.info("Installed TRU bridge to %s (%d bytes, %s)", dest, len(data), detail)
     return dest
 
 
@@ -196,14 +236,17 @@ def uninstall_bridge(game_dir: str | Path | None = None) -> bool:
     if not _owned(dest):
         raise FileExistsError(f"Refusing to remove another mod's file: {dest}")
     dest.unlink()
+    _LOG.info("Uninstalled TRU bridge from %s", dest)
     return True
 
 
 def ensure_bridge(game_dir: str | Path | None = None) -> Path | None:
-    """Install before launch; leave conflicting mods untouched."""
+    """Install before launch; leave conflicting mods untouched and log outcome."""
     try:
-        return install_bridge(game_dir)
-    except (OSError, RuntimeError):
+        dest = install_bridge(game_dir)
+        return dest
+    except (OSError, RuntimeError) as exc:
+        _LOG.warning("TRU bridge install skipped/failed (game_dir=%s): %s", game_dir, exc)
         return None
 
 

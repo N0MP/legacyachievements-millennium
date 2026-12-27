@@ -150,7 +150,8 @@ def test_external_live_memory_updates_without_saving():
     assert first == {s for s, v in tru.evaluate_state(tru.parse_save_bytes(START.read_bytes())).items() if v}
     mem.load(FINAL)
     second = {s for s, _ in adapter.poll_telemetry()}
-    assert first | second == set(tru.ALL_SLUGS)
+    # Save/story state only; challenge achievements come from live bridge hooks.
+    assert first | second == set(tru.ALL_SLUGS) - set(tru.CHALLENGE_SLUGS)
     assert not first & second
     assert adapter.poll_telemetry() == []
 
@@ -190,7 +191,7 @@ def test_bridge_unlocks_and_deduplication(tmp_path):
     assert [s for s, _ in adapter.poll_telemetry()] == ["treasure-collector"]
     p.write_text(json.dumps(bridge_doc([], decode(game_block(FINAL)))))
     got = {s for s, _ in adapter.poll_telemetry()}
-    assert got == set(tru.ALL_SLUGS) - {"treasure-collector"}
+    assert got == set(tru.ALL_SLUGS) - set(tru.CHALLENGE_SLUGS) - {"treasure-collector"}
     assert adapter.evaluate_save_unlocks(tru.parse_save_bytes(FINAL.read_bytes())) == []
 
 
@@ -287,7 +288,8 @@ def test_dll_exports_cover_game_imports():
 
 def test_signature_tables_agree_and_readable_binary_matches():
     core = (EXTRAS / "tru_live_core.h").read_text()
-    found = re.findall(r'\{"(\w+)", (0x[0-9a-f]+), "([0-9a-f]+)", (true|false)\}', core)
+    core_table = re.search(r"kSignatures\[\]\s*=\s*\{(.*?)\};", core, re.S).group(1)
+    found = re.findall(r'\{"(\w+)", (0x[0-9a-f]+), "([0-9a-f]+)", (true|false)\}', core_table)
     assert {n: [int(r, 16), h, c == "true"] for n, r, h, c in found} == tru.LIVE_SIGNATURES
     exe = Path("/workspace/tr-research/binaries/Underworld/tru.exe")
     if exe.exists():

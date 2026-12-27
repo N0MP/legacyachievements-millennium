@@ -1,7 +1,8 @@
 // LegacyAchievements 32-bit WINMM bridge for Tomb Raider: Underworld (8140).
-// Reads live game state only; does not modify game code or save files.
+// Observes live game state, wall-jump, and combat kill events; does not modify save files.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <tlhelp32.h>
 #include <cstdio>
 #include <cstdarg>
 #include <cstdint>
@@ -142,6 +143,26 @@ static bool UniqueSignatures(uintptr_t base) {
     return true;
 }
 
+static bool VerifySignatureGroup(uintptr_t base, const std::vector<unsigned char>& text,
+                                 const tru::Signature* sigs, size_t count, const char* label) {
+    for (size_t i = 0; i < count; ++i) {
+        const auto& sig = sigs[i];
+        unsigned char want[128], got[128];
+        size_t n = tru::Decode(sig.bytes, want, sizeof(want)), first = 0;
+        if (!Read(base + sig.rva, got, n) || std::memcmp(want, got, n) != 0) {
+            Log("%s signature %s mismatch; hook disabled.", label, sig.name);
+            return false;
+        }
+        if (sig.code && (tru::CountMatches(text.data(), text.size(), want, n, &first) != 1 ||
+                         first + tru::kTextRva != sig.rva)) {
+            Log("%s signature %s is not unique; hook disabled.", label, sig.name);
+            return false;
+        }
+        Log("Verified %s at RVA 0x%08X.", sig.name, unsigned(sig.rva));
+    }
+    return true;
+}
+
 static bool ReadOnce(uintptr_t base, tru::Snapshot& s, uint32_t& block) {
     uint32_t arena = 0, sentinel = 0;
     if (!Read(base + tru::kGameBlockRva, &block, 4) || !Read(base + tru::kLiveArenaRva, &arena, 4)) return false;
@@ -213,46 +234,265 @@ static uint32_t LoadPrevious() {
 static bool AtomicWrite(const wchar_t* name, const std::string& data) {
     std::wstring path = g_dir + L"\\" + name;
     std::wstring tmp = path + L"." + std::to_wstring(GetCurrentProcessId()) + L".tmp";
-    HANDLE h = CreateFileW(tmp.c_str(), GENERIC_WRITE, FILE_SHARE_READ, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    constexpr DWORD sharing = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    HANDLE h = INVALID_HANDLE_VALUE;
+    for (int attempt = 0; attempt < 5; ++attempt) {
+        h = CreateFileW(tmp.c_str(), GENERIC_WRITE, sharing, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+        if (h != INVALID_HANDLE_VALUE) break;
+        DWORD error = GetLastError();
+        if (attempt == 4 || (error != ERROR_SHARING_VIOLATION && error != ERROR_ACCESS_DENIED &&
+                             error != ERROR_LOCK_VIOLATION)) break;
+        Sleep(2);
+    }
     if (h == INVALID_HANDLE_VALUE) return false;
     DWORD written = 0;
     bool ok = WriteFile(h, data.data(), DWORD(data.size()), &written, nullptr) && written == data.size();
     CloseHandle(h);
-    if (ok) ok = MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+    if (ok) {
+        ok = false;
+        for (int attempt = 0; attempt < 5; ++attempt) {
+            if (MoveFileExW(tmp.c_str(), path.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) {
+                ok = true;
+                break;
+            }
+            if (attempt < 4) Sleep(2);
+        }
+    }
     if (!ok) DeleteFileW(tmp.c_str());
     return ok;
 }
 
-static bool Publish(const char* status, bool valid, const tru::State& st, uint32_t unlocked, unsigned long long session) {
-    std::string list;
-    for (int i = 0; i < tru::kCount; ++i) {
-        if (unlocked & (1u << i)) {
-            if (!list.empty()) list += ",";
-            list += "\"";
-            list += tru::kSlugs[i];
-            list += "\"";
+static volatile LONG g_challengeCounts[tru::kChallengeCount] = {};
+static volatile LONG g_lastClimb = 0;
+static volatile LONG g_climbSequence = 0;
+static volatile LONG g_combatSequence = 0;
+static volatile LONG g_headshotKills = 0;
+static volatile LONG g_roadkillKills = 0;
+static volatile LONG g_maxGrenadeMultikill = 0;
+static bool g_climbHooked = false;
+static bool g_combatHooked = false;
+
+static CRITICAL_SECTION g_combatLock;
+static tru::CombatTracker g_combat;
+
+typedef void(__cdecl* ClimbFn)(void*);
+typedef uint8_t(__cdecl* CheckKillFn)(void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t);
+static ClimbFn g_originalClimb = nullptr;
+static CheckKillFn g_originalCheckKill = nullptr;
+
+static uint32_t Read32(uintptr_t addr, bool& ok) {
+    uint32_t v = 0;
+    if (!Read(addr, &v, sizeof(v))) ok = false;
+    return v;
+}
+
+static bool IsActiveGameplay(uint32_t* outPlayer = nullptr) {
+    bool ok = true;
+    uint32_t player = Read32(0x400000 + tru::kPlayerRva, ok);
+    uint32_t mainState = Read32(0x400000 + tru::kMainStateRva, ok);
+    unsigned char loading = 1;
+    if (!Read(0x400000 + tru::kLoadingRva, &loading, 1)) ok = false;
+    if (outPlayer) *outPlayer = player;
+    tru::State state{};
+    return ok && player >= 0x10000 && mainState == 1 && loading == 0 && ReadState(0x400000, state);
+}
+
+static void __cdecl ClimbHook(void* agent) {
+    uintptr_t a = reinterpret_cast<uintptr_t>(agent);
+    bool beforeOk = true;
+    uint32_t before = Read32(a + 0x4ec, beforeOk);
+    g_originalClimb(agent);
+    bool ok = beforeOk;
+    uint32_t after = Read32(a + 0x4ec, ok);
+    if (!ok || after == before) return;
+    uint32_t owner = Read32(a + 8, ok);
+    uint32_t player = 0;
+    bool active = ok && IsActiveGameplay(&player) && owner >= 0x10000 && owner == player;
+    if (active) {
+        InterlockedExchange(&g_lastClimb, LONG(after));
+        InterlockedIncrement(&g_climbSequence);
+    }
+    uint32_t events = tru::ClimbEvents(before, after, active);
+    if (events & (1u << 16)) InterlockedIncrement(&g_challengeCounts[0]);
+    if (events & (1u << 17)) InterlockedIncrement(&g_challengeCounts[1]);
+}
+
+static uint8_t __cdecl CombatKillHook(void* enemy, void* hitVec, uint32_t isHeavy,
+                                      uint32_t damageType, uint32_t attackKind,
+                                      uint32_t isAdrenalineHeadshot, uint32_t a7, uint32_t a8) {
+    uint8_t died = g_originalCheckKill(enemy, hitVec, isHeavy, damageType, attackKind,
+                                       isAdrenalineHeadshot, a7, a8);
+    if (!died) return 0;
+    bool active = IsActiveGameplay();
+    if (!active) return died;
+
+    uint32_t events = 0;
+    EnterCriticalSection(&g_combatLock);
+    events = g_combat.OnEnemyKilled(reinterpret_cast<uintptr_t>(enemy), damageType,
+                                    isAdrenalineHeadshot != 0, GetTickCount(), true);
+    LONG hs = LONG(g_combat.headshotKills);
+    LONG rk = LONG(g_combat.roadkillKills);
+    LONG gm = LONG(g_combat.maxGrenadeMultikill);
+    LeaveCriticalSection(&g_combatLock);
+
+    InterlockedExchange(&g_headshotKills, hs);
+    InterlockedExchange(&g_roadkillKills, rk);
+    InterlockedExchange(&g_maxGrenadeMultikill, gm);
+    if (isAdrenalineHeadshot || damageType == tru::kDamageExplosion ||
+        damageType == tru::kDamageExplosionAlt || damageType == tru::kDamageVehicle) {
+        InterlockedIncrement(&g_combatSequence);
+    }
+    for (int i = 2; i < tru::kChallengeCount; ++i) {
+        if (events & (1u << (tru::kChallengeBase + i))) {
+            InterlockedIncrement(&g_challengeCounts[i]);
         }
     }
-    std::string s = "{\"appid\":8140,\"bridge\":\"tru_winmm_bridge\",\"version\":1";
-    s += ",\"pid\":" + std::to_string(GetCurrentProcessId());
-    s += ",\"session\":" + std::to_string(session);
-    s += ",\"updated_at_ms\":" + std::to_string(UnixMs());
-    s += ",\"status\":\"" + std::string(status) + "\"";
-    s += ",\"unlocked\":[" + list + "]";
-    if (valid) {
-        s += ",\"state\":{\"level\":\"" + Escape(st.level) + "\"";
-        s += ",\"progress_mask\":" + std::to_string(st.mask);
-        s += ",\"progress_mask_hi\":" + std::to_string(st.maskHi);
-        s += ",\"treasures_total\":" + std::to_string(st.treasures);
-        s += ",\"treasures_regions\":" + Array(st.treasureRegions, 7);
-        s += ",\"relics_total\":" + std::to_string(st.relics);
-        s += ",\"relics_regions\":" + Array(st.relicRegions, 7);
-        s += ",\"difficulty_sliders\":" + Array(st.difficulty, 6);
-        s += ",\"difficulty_assists\":" + std::to_string(st.assists);
-        s += std::string(",\"is_hardest_settings\":") + (st.hardest ? "true" : "false") + "}";
-    } else {
-        s += ",\"state\":null";
+    return died;
+}
+
+static bool InstallDetour(uintptr_t targetAddr, size_t stolen, void* hookFn, void** outOrig) {
+    if (stolen < 5 || stolen > 16) return false;
+    auto* target = reinterpret_cast<unsigned char*>(targetAddr);
+    auto* tramp = static_cast<unsigned char*>(VirtualAlloc(nullptr, 32, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE));
+    if (!tramp) return false;
+    std::memcpy(tramp, target, stolen);
+    tramp[stolen] = 0xE9;
+    int32_t back = int32_t(uintptr_t(target + stolen) - uintptr_t(tramp + stolen + 5));
+    std::memcpy(tramp + stolen + 1, &back, 4);
+    DWORD old = 0;
+    if (!VirtualProtect(tramp, 32, PAGE_EXECUTE_READ, &old)) {
+        VirtualFree(tramp, 0, MEM_RELEASE);
+        return false;
     }
+    FlushInstructionCache(GetCurrentProcess(), tramp, 32);
+    *outOrig = reinterpret_cast<void*>(tramp);
+
+    unsigned char patch[16] = {};
+    patch[0] = 0xE9;
+    int32_t rel = int32_t(reinterpret_cast<uintptr_t>(hookFn) - uintptr_t(target + 5));
+    std::memcpy(patch + 1, &rel, 4);
+    for (size_t i = 5; i < stolen; ++i) patch[i] = 0x90;
+
+    for (int attempt = 0; attempt < 20; ++attempt) {
+        HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPTHREAD, 0);
+        if (snapshot == INVALID_HANDLE_VALUE) break;
+        HANDLE threads[512];
+        size_t count = 0;
+        bool safe = true;
+        THREADENTRY32 te{};
+        te.dwSize = sizeof(te);
+        DWORD pid = GetCurrentProcessId(), tid = GetCurrentThreadId();
+        if (!Thread32First(snapshot, &te)) safe = false;
+        else {
+            do {
+                if (te.th32OwnerProcessID != pid || te.th32ThreadID == tid) continue;
+                if (count == 512) { safe = false; break; }
+                HANDLE t = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT | THREAD_QUERY_INFORMATION,
+                                      FALSE, te.th32ThreadID);
+                if (!t) { safe = false; break; }
+                if (SuspendThread(t) == DWORD(-1)) { CloseHandle(t); safe = false; break; }
+                threads[count++] = t;
+                CONTEXT ctx{};
+                ctx.ContextFlags = CONTEXT_CONTROL;
+                if (!GetThreadContext(t, &ctx) ||
+                    (ctx.Eip >= uintptr_t(target) && ctx.Eip < uintptr_t(target) + stolen)) {
+                    safe = false;
+                    break;
+                }
+            } while (Thread32Next(snapshot, &te));
+        }
+        CloseHandle(snapshot);
+
+        bool patched = false;
+        if (safe && VirtualProtect(target, stolen, PAGE_EXECUTE_READWRITE, &old)) {
+            std::memcpy(target, patch, stolen);
+            VirtualProtect(target, stolen, old, &old);
+            FlushInstructionCache(GetCurrentProcess(), target, stolen);
+            patched = true;
+        }
+        for (size_t i = 0; i < count; ++i) {
+            ResumeThread(threads[i]);
+            CloseHandle(threads[i]);
+        }
+        if (patched) return true;
+        Sleep(10);
+    }
+    *outOrig = nullptr;
+    VirtualFree(tramp, 0, MEM_RELEASE);
+    return false;
+}
+
+static bool InstallClimbHook(uintptr_t base, const std::vector<unsigned char>& text) {
+    if (!VerifySignatureGroup(base, text, tru::kChallengeSignatures,
+                              sizeof(tru::kChallengeSignatures) / sizeof(tru::kChallengeSignatures[0]),
+                              "Climbing"))
+        return false;
+    void* orig = nullptr;
+    // 6 stolen bytes: 51 56 8b 74 24 0c (push ecx; push esi; mov esi, [esp+0xc])
+    if (!InstallDetour(base + tru::kChallengeSignatures[0].rva, 6,
+                       reinterpret_cast<void*>(&ClimbHook), &orig))
+        return false;
+    g_originalClimb = reinterpret_cast<ClimbFn>(orig);
+    return true;
+}
+
+static bool InstallCombatHook(uintptr_t base, const std::vector<unsigned char>& text) {
+    if (!VerifySignatureGroup(base, text, tru::kCombatSignatures,
+                              sizeof(tru::kCombatSignatures) / sizeof(tru::kCombatSignatures[0]),
+                              "Combat"))
+        return false;
+    void* orig = nullptr;
+    // 5 stolen bytes: 56 8b 74 24 08 (push esi; mov esi, [esp+0x8])
+    if (!InstallDetour(base + tru::kCombatSignatures[0].rva, 5,
+                       reinterpret_cast<void*>(&CombatKillHook), &orig))
+        return false;
+    g_originalCheckKill = reinterpret_cast<CheckKillFn>(orig);
+    return true;
+}
+
+static bool Publish(const char* status, bool valid, const tru::State& st, uint32_t unlocked, unsigned long long session) {
+    std::string s = R"({"appid":8140,"bridge":"tru_winmm_bridge","version":1,"status":")";
+    s += status;
+    s += R"(","pid":)" + std::to_string(GetCurrentProcessId());
+    s += R"(,"session":)" + std::to_string(session);
+    s += R"(,"updated_at_ms":)" + std::to_string(UnixMs());
+    s += R"(,"unlocked":[)";
+    bool first = true;
+    for (int i = 0; i < tru::kCount; ++i) {
+        if (unlocked & (1u << i)) {
+            if (!first) s += ",";
+            s += '"'; s += tru::kSlugs[i]; s += '"';
+            first = false;
+        }
+    }
+    s += "]";
+    if (valid) {
+        s += R"(,"state":{"level":")" + Escape(st.level) + '"';
+        s += R"(,"progress_mask":)" + std::to_string(st.mask);
+        s += R"(,"progress_mask_hi":)" + std::to_string(st.maskHi);
+        s += R"(,"treasures_total":)" + std::to_string(st.treasures);
+        s += R"(,"relics_total":)" + std::to_string(st.relics);
+        s += R"(,"treasures_by_region":)" + Array(st.treasureRegions, 7);
+        s += R"(,"relics_by_region":)" + Array(st.relicRegions, 7);
+        s += R"(,"difficulty_sliders":)" + Array(st.difficulty, 6);
+        s += R"(,"difficulty_assists":)" + std::to_string(st.assists);
+        s += std::string(R"(,"is_hardest_settings":)") + (st.hardest ? "true" : "false") + "}";
+    } else {
+        s += R"(,"state":null)";
+    }
+    s += std::string(R"(,"challenge_hooks":)") + ((g_climbHooked || g_combatHooked) ? "true" : "false");
+    s += std::string(R"(,"climb_hook":)") + (g_climbHooked ? "true" : "false");
+    s += std::string(R"(,"combat_hook":)") + (g_combatHooked ? "true" : "false");
+    s += R"(,"challenge_counts":{)";
+    for (int i = 0; i < tru::kChallengeCount; ++i) {
+        if (i) s += ",";
+        s += '"'; s += tru::kSlugs[tru::kChallengeBase + i]; s += R"(":)";
+        s += std::to_string(InterlockedCompareExchange(&g_challengeCounts[i], 0, 0));
+    }
+    s += "}";
+    s += R"(,"combat_stats":{"headshot_kills":)" + std::to_string(InterlockedCompareExchange(&g_headshotKills, 0, 0));
+    s += R"(,"roadkill_kills":)" + std::to_string(InterlockedCompareExchange(&g_roadkillKills, 0, 0));
+    s += R"(,"max_grenade_multikill":)" + std::to_string(InterlockedCompareExchange(&g_maxGrenadeMultikill, 0, 0)) + "}";
     s += "}\n";
     return AtomicWrite(L"tru_live_state.json", s);
 }
@@ -263,6 +503,8 @@ static DWORD WINAPI Worker(LPVOID) {
     if (!n || n >= MAX_PATH) return 0;
     g_dir = std::wstring(local) + L"\\LegacyAchievements";
     CreateDirectoryW(g_dir.c_str(), nullptr);
+
+    InitializeCriticalSection(&g_combatLock);
 
     FILETIME created{}, exited{}, kernel{}, user{};
     GetProcessTimes(GetCurrentProcess(), &created, &exited, &kernel, &user);
@@ -296,6 +538,17 @@ static DWORD WINAPI Worker(LPVOID) {
         return 0;
     }
 
+    std::vector<unsigned char> text(tru::kTextSize);
+    if (Read(base + tru::kTextRva, text.data(), text.size())) {
+        g_climbHooked = InstallClimbHook(base, text);
+        Log(g_climbHooked ? "Climbing hook installed." : "Climbing hook unavailable; existing tracking remains active.");
+        g_combatHooked = InstallCombatHook(base, text);
+        Log(g_combatHooked ? "Combat kill hook installed." : "Combat kill hook unavailable; existing tracking remains active.");
+    }
+
+    LONG seenChallenge[tru::kChallengeCount] = {};
+    LONG seenClimbSeq = 0;
+    LONG seenCombatSeq = 0;
     bool wasValid = false, dirty = true, writeError = false;
     DWORD lastWrite = 0;
     while (!g_stop) {
@@ -319,6 +572,31 @@ static DWORD WINAPI Worker(LPVOID) {
         }
         wasValid = valid;
 
+        LONG cseq = InterlockedCompareExchange(&g_climbSequence, 0, 0);
+        if (cseq != seenClimbSeq) {
+            seenClimbSeq = cseq;
+            Log("Wall jump count=%ld.", long(InterlockedCompareExchange(&g_lastClimb, 0, 0)));
+        }
+        LONG kseq = InterlockedCompareExchange(&g_combatSequence, 0, 0);
+        if (kseq != seenCombatSeq) {
+            seenCombatSeq = kseq;
+            Log("Combat kill stats: headshots=%ld roadkills=%ld max_grenade_multikill=%ld.",
+                long(InterlockedCompareExchange(&g_headshotKills, 0, 0)),
+                long(InterlockedCompareExchange(&g_roadkillKills, 0, 0)),
+                long(InterlockedCompareExchange(&g_maxGrenadeMultikill, 0, 0)));
+            dirty = true;
+        }
+        for (int i = 0; i < tru::kChallengeCount; ++i) {
+            LONG c = InterlockedCompareExchange(&g_challengeCounts[i], 0, 0);
+            if (c != seenChallenge[i]) {
+                seenChallenge[i] = c;
+                uint32_t bit = 1u << (tru::kChallengeBase + i);
+                if (!(unlocked & bit)) Log("Unlocked %s.", tru::kSlugs[tru::kChallengeBase + i]);
+                unlocked |= bit;
+                dirty = true;
+            }
+        }
+
         if (unlocked != persisted) {
             std::string data = "LegacyAchievements tru 8140 v1\n";
             for (int i = 0; i < tru::kCount; ++i)
@@ -335,6 +613,7 @@ static DWORD WINAPI Worker(LPVOID) {
         }
         Sleep(20);
     }
+    DeleteCriticalSection(&g_combatLock);
     return 0;
 }
 

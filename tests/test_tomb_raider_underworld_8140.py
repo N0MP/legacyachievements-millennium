@@ -149,8 +149,12 @@ def test_master_survivalist_100_percent_unlocks_all_16():
     assert parsed["is_hardest_settings"] is True
     unlocks = adapter.evaluate_save_unlocks(parsed)
     slugs = [s for s, _ in unlocks]
+    # A completed save covers the 16 save/story achievements; the 8 challenge
+    # achievements are live bridge hooks and never come from a save file.
+    save_slugs = set(tru.ALL_SLUGS) - set(tru.CHALLENGE_SLUGS)
+    assert len(save_slugs) == 16
     assert len(slugs) == 16
-    assert set(slugs) == set(tru.ALL_SLUGS)
+    assert set(slugs) == save_slugs
     # Second call should not re-announce already unlocked slugs
     assert adapter.evaluate_save_unlocks(parsed) == []
 
@@ -187,7 +191,7 @@ def test_manifest_and_store_assets():
     assert manifest["appid"] == 8140
     assert manifest["appid"] == 8140
     achs = manifest["achievements"]
-    assert len(achs) == 16
+    assert len(achs) == 24
     assert sum(a["points"] for a in achs) == 1000
     assert [a["slug"] for a in achs] == list(tru.ALL_SLUGS)
 
@@ -223,12 +227,15 @@ def test_plugin_registration_and_bundled_assets():
     assert re.search(r"local SUPPORTED_DEFAULT = \{[^}]*\b8140\b", lua)
     assert "appid == 8140" in lua
     manifest = json.loads((PLUGIN / "data" / "8140.json").read_text())
-    assert len(manifest["achievements"]) == 16
+    assert len(manifest["achievements"]) == 24
     assert sum(x["points"] for x in manifest["achievements"]) == 1000
     for entry in manifest["achievements"]:
         slug = entry["slug"]
-        for key, expected in (("icon", f"icons/8140/{slug}.png"), ("lockedIcon", f"icons/8140/locked/{slug}.png")):
-            assert entry[key] == expected
+        # v0.46.0 catalog uses site-style "/icons/..." refs and the "iconLocked" key;
+        # both spellings resolve to the same bundled file.
+        locked_ref = entry.get("lockedIcon", entry.get("iconLocked"))
+        for ref, expected in ((entry["icon"], f"icons/8140/{slug}.png"), (locked_ref, f"icons/8140/locked/{slug}.png")):
+            assert isinstance(ref, str) and ref.lstrip("/") == expected
             raw = (PLUGIN / "data" / expected).read_bytes()
             assert raw[:8] == b"\x89PNG\r\n\x1a\n"
             assert struct.unpack(">II", raw[16:24]) == (256, 256)

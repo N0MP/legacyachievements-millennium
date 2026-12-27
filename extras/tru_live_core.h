@@ -12,7 +12,9 @@ constexpr uint32_t kGameBlockRva = 0x859264;
 constexpr uint32_t kLiveArenaRva = 0x859258;
 constexpr uint32_t kStatsOffset = 0x3ee10;
 constexpr size_t kStatsSize = 0x1a4;
-constexpr int kCount = 16;
+constexpr int kCount = 24;
+constexpr int kChallengeBase = 16;
+constexpr int kChallengeCount = 8;
 
 static const char* const kSlugs[kCount] = {
     "prologue", "mediterranean-sea-expedition", "coastal-thailand-expedition",
@@ -20,12 +22,15 @@ static const char* const kSlugs[kCount] = {
     "andaman-sea-expedition", "arctic-sea-expedition", "master-survivalist",
     "treasure-collector", "skilled-treasure-collector", "dedicated-treasure-collector",
     "master-treasure-collector", "relic-collector", "dedicated-relic-collector",
-    "master-relic-collector"
+    "master-relic-collector",
+    "climber", "master-climber",
+    "weapons-expert", "weapons-master",
+    "grenadier", "master-grenadier",
+    "roadkiller", "master-roadkiller"
 };
 
 struct Signature { const char* name; uint32_t rva; const char* bytes; bool code; };
-// Runtime bytes published by TRU modding projects for Steam v1.1.
-// The supplied on-disk .text section is wrapped by Steam.
+// Runtime bytes verified 1x unique against unpacked Steam v1.1 tru.exe.
 static const Signature kSignatures[] = {
     {"game_block_placement", 0x1d41df, "a16492c5008b88900000008b90140100000fb780f4010000", true},
     {"reward_pickup", 0x1db6c1, "8b0d6492c50083c40c85948190ed03000f85a301000009948190ed0300", true},
@@ -63,6 +68,114 @@ inline size_t CountMatches(const unsigned char* data, size_t size, const unsigne
     }
     return count;
 }
+
+// Optional climbing challenge hooks. A mismatch disables only climbing challenges.
+static const Signature kChallengeSignatures[] = {
+    {"chimney_jump", 0x35e350, "51568b74240c8d44240750689503000068950300008bcec644241300e8df5b02008bc8e8a8680200807c24070074078386ec040000015e59c3", true},
+    {"chimney_reset", 0x35e390, "8b442404c780ec04000000000000c3", true},
+    {"chimney_limit", 0x3660d0, "518b44240c8b4c24083908538b580857c644240b00750b8b50043b910c050000742f8b1594f0e7008b52500fb692430800003991ec04000089088b890c050000", true},
+    {"chimney_dispatch", 0x385aa2, "6a01568bcfe854ebffff85c0740653ffd083c404", true},
+    {"chimney_action_table", 0x4b16ac, "9503000050e3750050e3750090e37500", false},
+};
+
+// Optional combat challenge hooks (Adrenaline Headshots, Grenade Multi-Kills, Motorcycle Roadkills).
+// Verified 1x unique in unpacked Steam v1.1 tru.exe:
+// - check_and_kill_enemy (0x620380): universal enemy alive->dead transition gate
+// - death_cause_mapper (0x613b40): maps is_adrenaline_headshot->3, damage_type 4->7 (explosion), 0xE->5 (vehicle)
+// - placed_shot_success (0x6e6ca0): unique callee on locked-on Adrenaline Headshot execution
+static const Signature kCombatSignatures[] = {
+    {"check_and_kill_enemy", 0x220380, "568b7424088b86d002000085c00f84a30000008b088b89ec02000085c90f84930000008b510cd1eaf6d2f6c2010f8483", true},
+    {"death_cause_mapper", 0x213b40, "807c2408007406b803000000c3568b7424088b86d002000085c074088b008b80", true},
+    {"placed_shot_success", 0x2e6ca0, "566a0b8bf1e8c66e09006a01e81f6d09006a01e8886d090083c40ce8b06d0900668166403fff5e", true},
+};
+
+constexpr uint32_t kPlayerRva = 0xa7f094;
+constexpr uint32_t kMainStateRva = 0xa7ed60;
+constexpr uint32_t kLoadingRva = 0xa7ee48;
+
+constexpr uint32_t kDamageExplosion = 4;
+constexpr uint32_t kDamageExplosionAlt = 13;
+constexpr uint32_t kDamageVehicle = 14;  // 0xE -> EnemyDeathCause 5 ('vehicle death')
+constexpr uint32_t kExplosionBurstWindowMs = 250;
+constexpr uint32_t kEnemyDedupWindowMs = 2000;
+
+// Returns the new challenge bits only when the game itself incremented Lara's
+// consecutive wall-jump counter during this call.
+constexpr uint32_t ClimbEvents(uint32_t before, uint32_t after, bool activePlayer) {
+    if (!activePlayer || before >= 5 || after != before + 1) return 0;
+    uint32_t out = 0;
+    if (after >= 2) out |= 1u << 16;
+    if (after >= 4) out |= 1u << 17;
+    return out;
+}
+
+struct CombatTracker {
+    uint32_t headshotKills = 0;
+    uint32_t roadkillKills = 0;
+    uint32_t maxGrenadeMultikill = 0;
+
+    uint32_t burstStartMs = 0;
+    uint32_t burstCount = 0;
+    uintptr_t burstEnemies[16] = {};
+
+    uintptr_t recentEnemies[32] = {};
+    uint32_t recentTimes[32] = {};
+    uint32_t recentWrite = 0;
+
+    constexpr bool IsRecentDuplicate(uintptr_t enemy, uint32_t nowMs) const {
+        for (int i = 0; i < 32; ++i) {
+            if (recentEnemies[i] == enemy && (nowMs - recentTimes[i]) <= kEnemyDedupWindowMs) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    constexpr void RememberKill(uintptr_t enemy, uint32_t nowMs) {
+        recentEnemies[recentWrite & 31] = enemy;
+        recentTimes[recentWrite & 31] = nowMs;
+        ++recentWrite;
+    }
+
+    constexpr uint32_t OnEnemyKilled(uintptr_t enemy, uint32_t damageType, bool isAdrenalineHeadshot,
+                           uint32_t nowMs, bool activePlayer) {
+        if (!activePlayer || enemy < 0x10000) return 0;
+        if (IsRecentDuplicate(enemy, nowMs)) return 0;
+        RememberKill(enemy, nowMs);
+
+        uint32_t out = 0;
+        if (isAdrenalineHeadshot) {
+            ++headshotKills;
+            if (headshotKills >= 1) out |= 1u << 18;   // weapons-expert
+            if (headshotKills >= 10) out |= 1u << 19;  // weapons-master
+        }
+        if (damageType == kDamageExplosion || damageType == kDamageExplosionAlt) {
+            if (burstCount == 0 || (nowMs - burstStartMs) > kExplosionBurstWindowMs) {
+                burstStartMs = nowMs;
+                burstCount = 0;
+            }
+            bool inBurst = false;
+            for (uint32_t i = 0; i < burstCount && i < 16; ++i) {
+                if (burstEnemies[i] == enemy) {
+                    inBurst = true;
+                    break;
+                }
+            }
+            if (!inBurst && burstCount < 16) {
+                burstEnemies[burstCount++] = enemy;
+                if (burstCount > maxGrenadeMultikill) maxGrenadeMultikill = burstCount;
+            }
+            if (burstCount >= 2) out |= 1u << 20;  // grenadier
+            if (burstCount >= 3) out |= 1u << 21;  // master-grenadier
+        }
+        if (damageType == kDamageVehicle) {
+            ++roadkillKills;
+            if (roadkillKills >= 1) out |= 1u << 22;  // roadkiller
+            if (roadkillKills >= 5) out |= 1u << 23;  // master-roadkiller
+        }
+        return out;
+    }
+};
 
 struct Snapshot {
     unsigned char head[0x90];
