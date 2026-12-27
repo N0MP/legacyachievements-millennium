@@ -2,73 +2,206 @@
   "format": "legacyachievements-library-v1",
   "appid": 32330,
   "game": "LEGO Indiana Jones: The Original Adventures",
-  "note": "24 verified save-file achievements (1,000 points). The other 26 official achievements are backed up for possible later restoration. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\32330.json written by the multi-game watcher overrides this bundled catalog.",
+  "description": "A LEGO action-adventure that retells the first three Indiana Jones films.",
+  "note": "49 live achievements (1,000 points); the original 24 retain their save-file fallback. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\32330.json written by the watcher overrides this one.",
   "achievements": [
     {
-      "slug": "this-this-is-history",
-      "title": "This... this is history...",
-      "description": "Collect all artefacts.",
-      "points": 100,
-      "category": "Collection",
+      "slug": "there-is-nothing-to-fear-here",
+      "title": "There is nothing to fear here.",
+      "description": "Complete the \"The Lost Temple\" level in Story Mode.",
+      "points": 10,
+      "category": "Progression",
       "order": 0,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "this-this-is-history.png",
-      "icon_locked": "locked/this-this-is-history.png"
+      "icon": "there-is-nothing-to-fear-here.png",
+      "icon_locked": "locked/there-is-nothing-to-fear-here.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "there-is-nothing-to-fear-here",
+        "internal_id": 1,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "there-is-nothing-to-fear-here"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACEC7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9867",
+          "value": 1,
+          "verified": true,
+          "label": "There is nothing to fear here."
+        }
+      }
     },
     {
-      "slug": "your-mail-is-on-your-desk",
-      "title": "Your mail is on your desk.",
-      "description": "Post all parcels.",
-      "points": 100,
-      "category": "Collection",
+      "slug": "its-important-marion-trust-me",
+      "title": "It’s important Marion, trust me.",
+      "description": "Complete the \"Into the Mountains\" level in Story Mode.",
+      "points": 10,
+      "category": "Progression",
       "order": 1,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "your-mail-is-on-your-desk.png",
-      "icon_locked": "locked/your-mail-is-on-your-desk.png"
+      "icon": "its-important-marion-trust-me.png",
+      "icon_locked": "locked/its-important-marion-trust-me.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "its-important-marion-trust-me",
+        "internal_id": 2,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "its-important-marion-trust-me"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACED7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9877",
+          "value": 1,
+          "verified": true,
+          "label": "It’s important Marion, trust me."
+        }
+      }
     },
     {
-      "slug": "fortune-glory-kid",
-      "title": "Fortune & glory kid.",
-      "description": "Complete the game to 100%.",
-      "points": 125,
-      "category": "Mastery",
+      "slug": "belloqs-staff-is-too-long",
+      "title": "Belloq's staff is too long.",
+      "description": "Complete the \"City of Danger\" level in Story Mode.",
+      "points": 10,
+      "category": "Progression",
       "order": 2,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "fortune-glory-kid.png",
-      "icon_locked": "locked/fortune-glory-kid.png"
+      "icon": "belloqs-staff-is-too-long.png",
+      "icon_locked": "locked/belloqs-staff-is-too-long.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "belloqs-staff-is-too-long",
+        "internal_id": 3,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "belloqs-staff-is-too-long"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACEE7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9887",
+          "value": 1,
+          "verified": true,
+          "label": "Belloq's staff is too long."
+        }
+      }
     },
     {
-      "slug": "you-chose-wisely",
-      "title": "You chose... wisely.",
-      "description": "Unlock all of the available characters.",
-      "points": 100,
-      "category": "Collection",
+      "slug": "why-did-it-have-to-be-snakes",
+      "title": "Why did it have to be snakes?",
+      "description": "Complete the \"The Well of Souls\" level in Story Mode.",
+      "points": 10,
+      "category": "Progression",
       "order": 3,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "you-chose-wisely.png",
-      "icon_locked": "locked/you-chose-wisely.png"
+      "icon": "why-did-it-have-to-be-snakes.png",
+      "icon_locked": "locked/why-did-it-have-to-be-snakes.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "why-did-it-have-to-be-snakes",
+        "internal_id": 4,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "why-did-it-have-to-be-snakes"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACEF7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9897",
+          "value": 1,
+          "verified": true,
+          "label": "Why did it have to be snakes?"
+        }
+      }
     },
     {
-      "slug": "there-is-nothing-to-fear-here",
-      "title": "There is nothing to fear here.",
-      "description": "Complete the \"The Lost Temple\" level in Story Mode.",
-      "points": 25,
+      "slug": "im-making-this-up-as-i-go-along",
+      "title": "I’m making this up as I go along",
+      "description": "Complete the \"Pursing the Ark\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 4,
       "hidden": false,
@@ -76,14 +209,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "there-is-nothing-to-fear-here.png",
-      "icon_locked": "locked/there-is-nothing-to-fear-here.png"
+      "icon": "im-making-this-up-as-i-go-along.png",
+      "icon_locked": "locked/im-making-this-up-as-i-go-along.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "im-making-this-up-as-i-go-along",
+        "internal_id": 5,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "im-making-this-up-as-i-go-along"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF07"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x98a7",
+          "value": 1,
+          "verified": true,
+          "label": "I’m making this up as I go along"
+        }
+      }
     },
     {
-      "slug": "its-important-marion-trust-me",
-      "title": "It’s important Marion, trust me.",
-      "description": "Complete the \"Into the Mountains\" level in Story Mode.",
-      "points": 25,
+      "slug": "keep-your-eyes-shut",
+      "title": "Keep your eyes shut!",
+      "description": "Complete the \"Opening the Ark\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 5,
       "hidden": false,
@@ -91,14 +257,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "its-important-marion-trust-me.png",
-      "icon_locked": "locked/its-important-marion-trust-me.png"
+      "icon": "keep-your-eyes-shut.png",
+      "icon_locked": "locked/keep-your-eyes-shut.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "keep-your-eyes-shut",
+        "internal_id": 6,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "keep-your-eyes-shut"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF17"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x98b7",
+          "value": 1,
+          "verified": true,
+          "label": "Keep your eyes shut!"
+        }
+      }
     },
     {
-      "slug": "belloqs-staff-is-too-long",
-      "title": "Belloq's staff is too long.",
-      "description": "Complete the \"City of Danger\" level in Story Mode.",
-      "points": 25,
+      "slug": "short-round-step-on-it",
+      "title": "Short Round, step on it!",
+      "description": "Complete the \"Shanghai Showdown\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 6,
       "hidden": false,
@@ -106,14 +305,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "belloqs-staff-is-too-long.png",
-      "icon_locked": "locked/belloqs-staff-is-too-long.png"
+      "icon": "short-round-step-on-it.png",
+      "icon_locked": "locked/short-round-step-on-it.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "short-round-step-on-it",
+        "internal_id": 7,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "short-round-step-on-it"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF37"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x98d7",
+          "value": 1,
+          "verified": true,
+          "label": "Short Round, step on it!"
+        }
+      }
     },
     {
-      "slug": "why-did-it-have-to-be-snakes",
-      "title": "Why did it have to be snakes?",
-      "description": "Complete the \"The Well of Souls\" level in Story Mode.",
-      "points": 25,
+      "slug": "i-had-bugs-for-lunch",
+      "title": "I had bugs for lunch!",
+      "description": "Complete the \"Pankot Secrets\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 7,
       "hidden": false,
@@ -121,14 +353,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "why-did-it-have-to-be-snakes.png",
-      "icon_locked": "locked/why-did-it-have-to-be-snakes.png"
+      "icon": "i-had-bugs-for-lunch.png",
+      "icon_locked": "locked/i-had-bugs-for-lunch.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "i-had-bugs-for-lunch",
+        "internal_id": 8,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "i-had-bugs-for-lunch"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF47"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x98e7",
+          "value": 1,
+          "verified": true,
+          "label": "I had bugs for lunch!"
+        }
+      }
     },
     {
-      "slug": "im-making-this-up-as-i-go-along",
-      "title": "I’m making this up as I go along",
-      "description": "Complete the \"Pursing the Ark\" level in Story Mode.",
-      "points": 25,
+      "slug": "kali-ma-will-rule-the-world",
+      "title": "Kali Ma will rule the world!",
+      "description": "Complete the \"Kali's Temple\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 8,
       "hidden": false,
@@ -136,14 +401,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "im-making-this-up-as-i-go-along.png",
-      "icon_locked": "locked/im-making-this-up-as-i-go-along.png"
+      "icon": "kali-ma-will-rule-the-world.png",
+      "icon_locked": "locked/kali-ma-will-rule-the-world.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "kali-ma-will-rule-the-world",
+        "internal_id": 9,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "kali-ma-will-rule-the-world"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF57"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x98f7",
+          "value": 1,
+          "verified": true,
+          "label": "Kali Ma will rule the world!"
+        }
+      }
     },
     {
-      "slug": "keep-your-eyes-shut",
-      "title": "Keep your eyes shut!",
-      "description": "Complete the \"Opening the Ark\" level in Story Mode.",
-      "points": 25,
+      "slug": "quit-fooling-around",
+      "title": "Quit fooling around.",
+      "description": "Complete the \"Free The Slaves\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 9,
       "hidden": false,
@@ -151,14 +449,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "keep-your-eyes-shut.png",
-      "icon_locked": "locked/keep-your-eyes-shut.png"
+      "icon": "quit-fooling-around.png",
+      "icon_locked": "locked/quit-fooling-around.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "quit-fooling-around",
+        "internal_id": 10,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "quit-fooling-around"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF67"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9907",
+          "value": 1,
+          "verified": true,
+          "label": "Quit fooling around."
+        }
+      }
     },
     {
-      "slug": "short-round-step-on-it",
-      "title": "Short Round, step on it!",
-      "description": "Complete the \"Shanghai Showdown\" level in Story Mode.",
-      "points": 25,
+      "slug": "take-the-left-tunnel",
+      "title": "Take the left tunnel!",
+      "description": "Complete the \"Escape the Mines\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 10,
       "hidden": false,
@@ -166,14 +497,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "short-round-step-on-it.png",
-      "icon_locked": "locked/short-round-step-on-it.png"
+      "icon": "take-the-left-tunnel.png",
+      "icon_locked": "locked/take-the-left-tunnel.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "take-the-left-tunnel",
+        "internal_id": 11,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "take-the-left-tunnel"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF77"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9917",
+          "value": 1,
+          "verified": true,
+          "label": "Take the left tunnel!"
+        }
+      }
     },
     {
-      "slug": "i-had-bugs-for-lunch",
-      "title": "I had bugs for lunch!",
-      "description": "Complete the \"Pankot Secrets\" level in Story Mode.",
-      "points": 25,
+      "slug": "prepare-to-meet-kali",
+      "title": "Prepare to meet Kali!",
+      "description": "Complete the \"Battle on the Bridge\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 11,
       "hidden": false,
@@ -181,14 +545,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "i-had-bugs-for-lunch.png",
-      "icon_locked": "locked/i-had-bugs-for-lunch.png"
+      "icon": "prepare-to-meet-kali.png",
+      "icon_locked": "locked/prepare-to-meet-kali.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "prepare-to-meet-kali",
+        "internal_id": 12,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "prepare-to-meet-kali"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACF87"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9927",
+          "value": 1,
+          "verified": true,
+          "label": "Prepare to meet Kali!"
+        }
+      }
     },
     {
-      "slug": "kali-ma-will-rule-the-world",
-      "title": "Kali Ma will rule the world!",
-      "description": "Complete the \"Kali's Temple\" level in Story Mode.",
-      "points": 25,
+      "slug": "x-marks-the-spot",
+      "title": "X marks the spot!",
+      "description": "Complete the \"The Hunt for Sir Richard\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 12,
       "hidden": false,
@@ -196,14 +593,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "kali-ma-will-rule-the-world.png",
-      "icon_locked": "locked/kali-ma-will-rule-the-world.png"
+      "icon": "x-marks-the-spot.png",
+      "icon_locked": "locked/x-marks-the-spot.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "x-marks-the-spot",
+        "internal_id": 13,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "x-marks-the-spot"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFA7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9947",
+          "value": 1,
+          "verified": true,
+          "label": "X marks the spot!"
+        }
+      }
     },
     {
-      "slug": "quit-fooling-around",
-      "title": "Quit fooling around.",
-      "description": "Complete the \"Free The Slaves\" level in Story Mode.",
-      "points": 25,
+      "slug": "dont-call-me-junior",
+      "title": "DON'T call me Junior!",
+      "description": "Complete the \"Castle Rescue\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 13,
       "hidden": false,
@@ -211,14 +641,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "quit-fooling-around.png",
-      "icon_locked": "locked/quit-fooling-around.png"
+      "icon": "dont-call-me-junior.png",
+      "icon_locked": "locked/dont-call-me-junior.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "dont-call-me-junior",
+        "internal_id": 14,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "dont-call-me-junior"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFB7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9957",
+          "value": 1,
+          "verified": true,
+          "label": "DON'T call me Junior!"
+        }
+      }
     },
     {
-      "slug": "take-the-left-tunnel",
-      "title": "Take the left tunnel!",
-      "description": "Complete the \"Escape the Mines\" level in Story Mode.",
-      "points": 25,
+      "slug": "were-not-going-in-the-boat",
+      "title": "We’re not going in the boat?",
+      "description": "Complete the \"Motorcycle Escape\" level in Story Mode",
+      "points": 10,
       "category": "Progression",
       "order": 14,
       "hidden": false,
@@ -226,14 +689,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "take-the-left-tunnel.png",
-      "icon_locked": "locked/take-the-left-tunnel.png"
+      "icon": "were-not-going-in-the-boat.png",
+      "icon_locked": "locked/were-not-going-in-the-boat.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "were-not-going-in-the-boat",
+        "internal_id": 15,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "were-not-going-in-the-boat"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFC7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9967",
+          "value": 1,
+          "verified": true,
+          "label": "We’re not going in the boat?"
+        }
+      }
     },
     {
-      "slug": "prepare-to-meet-kali",
-      "title": "Prepare to meet Kali!",
-      "description": "Complete the \"Battle on the Bridge\" level in Story Mode.",
-      "points": 25,
+      "slug": "no-ticket",
+      "title": "No ticket.",
+      "description": "Complete the \"Trouble in the Sky\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 15,
       "hidden": false,
@@ -241,14 +737,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "prepare-to-meet-kali.png",
-      "icon_locked": "locked/prepare-to-meet-kali.png"
+      "icon": "no-ticket.png",
+      "icon_locked": "locked/no-ticket.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "no-ticket",
+        "internal_id": 16,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "no-ticket"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFD7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9977",
+          "value": 1,
+          "verified": true,
+          "label": "No ticket."
+        }
+      }
     },
     {
-      "slug": "x-marks-the-spot",
-      "title": "X marks the spot!",
-      "description": "Complete the \"The Hunt for Sir Richard\" level in Story Mode.",
-      "points": 25,
+      "slug": "theyre-well-out-of-range-dad",
+      "title": "They’re well out of range dad.",
+      "description": "Complete the \"Desert Ambush\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 16,
       "hidden": false,
@@ -256,14 +785,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "x-marks-the-spot.png",
-      "icon_locked": "locked/x-marks-the-spot.png"
+      "icon": "theyre-well-out-of-range-dad.png",
+      "icon_locked": "locked/theyre-well-out-of-range-dad.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "theyre-well-out-of-range-dad",
+        "internal_id": 17,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "theyre-well-out-of-range-dad"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFE7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9987",
+          "value": 1,
+          "verified": true,
+          "label": "They’re well out of range dad."
+        }
+      }
     },
     {
-      "slug": "dont-call-me-junior",
-      "title": "DON'T call me Junior!",
-      "description": "Complete the \"Castle Rescue\" level in Story Mode.",
-      "points": 25,
+      "slug": "he-chose-poorly",
+      "title": "He chose... poorly.",
+      "description": "Complete the \"Temple of the Grail\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 17,
       "hidden": false,
@@ -271,14 +833,47 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "dont-call-me-junior.png",
-      "icon_locked": "locked/dont-call-me-junior.png"
+      "icon": "he-chose-poorly.png",
+      "icon_locked": "locked/he-chose-poorly.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "he-chose-poorly",
+        "internal_id": 18,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "he-chose-poorly"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACFF7"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x9997",
+          "value": 1,
+          "verified": true,
+          "label": "He chose... poorly."
+        }
+      }
     },
     {
-      "slug": "were-not-going-in-the-boat",
-      "title": "We’re not going in the boat?",
-      "description": "Complete the \"Motorcycle Escape\" level in Story Mode",
-      "points": 25,
+      "slug": "that-belongs-in-a-museum",
+      "title": "That belongs in a museum!",
+      "description": "Complete the \"Young Indy\" level in Story Mode.",
+      "points": 10,
       "category": "Progression",
       "order": 18,
       "hidden": false,
@@ -286,74 +881,893 @@
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "were-not-going-in-the-boat.png",
-      "icon_locked": "locked/were-not-going-in-the-boat.png"
+      "icon": "that-belongs-in-a-museum.png",
+      "icon_locked": "locked/that-belongs-in-a-museum.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "that-belongs-in-a-museum",
+        "internal_id": 19,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "that-belongs-in-a-museum"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009AD017"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u8_eq",
+          "offset": "0x99b7",
+          "value": 1,
+          "verified": true,
+          "label": "That belongs in a museum!"
+        }
+      }
     },
     {
-      "slug": "no-ticket",
-      "title": "No ticket.",
-      "description": "Complete the \"Trouble in the Sky\" level in Story Mode.",
-      "points": 25,
-      "category": "Progression",
+      "slug": "this-this-is-history",
+      "title": "This... this is history...",
+      "description": "Collect all artefacts.",
+      "points": 40,
+      "category": "Collection",
       "order": 19,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "no-ticket.png",
-      "icon_locked": "locked/no-ticket.png"
+      "icon": "this-this-is-history.png",
+      "icon_locked": "locked/this-this-is-history.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "this-this-is-history",
+        "internal_id": 20,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "this-this-is-history"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACEC9",
+            "0x009ACED9",
+            "0x009ACEE9",
+            "0x009ACEF9",
+            "0x009ACF09",
+            "0x009ACF19",
+            "0x009ACF39",
+            "0x009ACF49",
+            "0x009ACF59",
+            "0x009ACF69",
+            "0x009ACF79",
+            "0x009ACF89",
+            "0x009ACFA9",
+            "0x009ACFB9",
+            "0x009ACFC9",
+            "0x009ACFD9",
+            "0x009ACFE9",
+            "0x009ACFF9"
+          ],
+          "data_type": "u8",
+          "op": ">=",
+          "value": 10,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "all_u8_gte",
+          "offsets": [
+            "0x9869",
+            "0x9879",
+            "0x9889",
+            "0x9899",
+            "0x98a9",
+            "0x98b9",
+            "0x98d9",
+            "0x98e9",
+            "0x98f9",
+            "0x9909",
+            "0x9919",
+            "0x9929",
+            "0x9949",
+            "0x9959",
+            "0x9969",
+            "0x9979",
+            "0x9989",
+            "0x9999"
+          ],
+          "value": 10,
+          "verified": true,
+          "label": "All 18 story levels have 10 artefact pieces",
+          "source": "100% LIJ save: 16-byte level records from 0x9864, byte +5 = 10; editor documents artifacts collected 0..10"
+        }
+      }
     },
     {
-      "slug": "theyre-well-out-of-range-dad",
-      "title": "They’re well out of range dad.",
-      "description": "Complete the \"Desert Ambush\" level in Story Mode.",
-      "points": 25,
-      "category": "Progression",
+      "slug": "your-mail-is-on-your-desk",
+      "title": "Your mail is on your desk.",
+      "description": "Post all parcels.",
+      "points": 40,
+      "category": "Collection",
       "order": 20,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "theyre-well-out-of-range-dad.png",
-      "icon_locked": "locked/theyre-well-out-of-range-dad.png"
+      "icon": "your-mail-is-on-your-desk.png",
+      "icon_locked": "locked/your-mail-is-on-your-desk.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "your-mail-is-on-your-desk",
+        "internal_id": 21,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "your-mail-is-on-your-desk"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009ACECB",
+            "0x009ACEDB",
+            "0x009ACEEB",
+            "0x009ACEFB",
+            "0x009ACF0B",
+            "0x009ACF1B",
+            "0x009ACF3B",
+            "0x009ACF4B",
+            "0x009ACF5B",
+            "0x009ACF6B",
+            "0x009ACF7B",
+            "0x009ACF8B",
+            "0x009ACFAB",
+            "0x009ACFBB",
+            "0x009ACFCB",
+            "0x009ACFDB",
+            "0x009ACFEB",
+            "0x009ACFFB"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 1,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "all_eq",
+          "offsets": [
+            "0x986b",
+            "0x987b",
+            "0x988b",
+            "0x989b",
+            "0x98ab",
+            "0x98bb",
+            "0x98db",
+            "0x98eb",
+            "0x98fb",
+            "0x990b",
+            "0x991b",
+            "0x992b",
+            "0x994b",
+            "0x995b",
+            "0x996b",
+            "0x997b",
+            "0x998b",
+            "0x999b"
+          ],
+          "value": 1,
+          "verified": true,
+          "label": "Your mail is on your desk."
+        }
+      }
     },
     {
-      "slug": "he-chose-poorly",
-      "title": "He chose... poorly.",
-      "description": "Complete the \"Temple of the Grail\" level in Story Mode.",
-      "points": 25,
-      "category": "Progression",
+      "slug": "fortune-glory-kid",
+      "title": "Fortune & glory kid.",
+      "description": "Complete the game to 100%.",
+      "points": 120,
+      "category": "Mastery",
       "order": 21,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "he-chose-poorly.png",
-      "icon_locked": "locked/he-chose-poorly.png"
+      "icon": "fortune-glory-kid.png",
+      "icon_locked": "locked/fortune-glory-kid.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "fortune-glory-kid",
+        "internal_id": 22,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "fortune-glory-kid"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009AD3C4"
+          ],
+          "data_type": "u16",
+          "op": ">=",
+          "value": 315,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "u16_gte",
+          "offset": "0x9d64",
+          "value": 315,
+          "verified": true,
+          "label": "Completion points >= 315 (100%)",
+          "source": "LIJ1-Save-Editor validpercentages.js: 100% = 3B 01 = 315; field is u16 immediately after studs at 0x9D60"
+        }
+      }
     },
     {
-      "slug": "that-belongs-in-a-museum",
-      "title": "That belongs in a museum!",
-      "description": "Complete the \"Young Indy\" level in Story Mode.",
-      "points": 25,
-      "category": "Progression",
+      "slug": "you-chose-wisely",
+      "title": "You chose... wisely.",
+      "description": "Unlock all of the available characters.",
+      "points": 30,
+      "category": "Collection",
       "order": 22,
       "hidden": false,
       "unlocked": false,
       "unlocked_at": 0,
       "global_pct": 0,
       "unlockPercent": 0,
-      "icon": "that-belongs-in-a-museum.png",
-      "icon_locked": "locked/that-belongs-in-a-museum.png"
+      "icon": "you-chose-wisely.png",
+      "icon_locked": "locked/you-chose-wisely.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "you-chose-wisely",
+        "internal_id": 23,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "you-chose-wisely"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009AD4AC",
+            "0x009AD4AD",
+            "0x009AD4AE",
+            "0x009AD4AF",
+            "0x009AD4B0",
+            "0x009AD4B1",
+            "0x009AD4B2",
+            "0x009AD4B3",
+            "0x009AD4B4",
+            "0x009AD4B5",
+            "0x009AD4B6",
+            "0x009AD4B7",
+            "0x009AD4B9",
+            "0x009AD4BB",
+            "0x009AD4BC",
+            "0x009AD4BD",
+            "0x009AD4BE",
+            "0x009AD4C5",
+            "0x009AD4C6",
+            "0x009AD4C7",
+            "0x009AD4C9",
+            "0x009AD4CE",
+            "0x009AD4CF",
+            "0x009AD4D0",
+            "0x009AD4D1",
+            "0x009AD4D2",
+            "0x009AD4D4",
+            "0x009AD4D5",
+            "0x009AD4D6",
+            "0x009AD4D8",
+            "0x009AD4D9",
+            "0x009AD4DC",
+            "0x009AD4DD",
+            "0x009AD4DF",
+            "0x009AD4E1",
+            "0x009AD4E2",
+            "0x009AD4E3",
+            "0x009AD4E5",
+            "0x009AD4E6",
+            "0x009AD4E7",
+            "0x009AD4E8",
+            "0x009AD4E9",
+            "0x009AD4EA",
+            "0x009AD4EB",
+            "0x009AD4F0",
+            "0x009AD4F4",
+            "0x009AD4F8",
+            "0x009AD4F9",
+            "0x009AD4FA",
+            "0x009AD4FB",
+            "0x009AD4FC",
+            "0x009AD4FD",
+            "0x009AD4FE",
+            "0x009AD4FF",
+            "0x009AD500",
+            "0x009AD501",
+            "0x009AD505",
+            "0x009AD508",
+            "0x009AD50C",
+            "0x009AD50D",
+            "0x009AD512",
+            "0x009AD513",
+            "0x009AD519",
+            "0x009AD51B",
+            "0x009AD51C",
+            "0x009AD51D",
+            "0x009AD521",
+            "0x009AD522",
+            "0x009AD523",
+            "0x009AD524",
+            "0x009AD525",
+            "0x009AD527",
+            "0x009AD528",
+            "0x009AD532",
+            "0x009AD533",
+            "0x009AD535",
+            "0x009AD539",
+            "0x009AD53A",
+            "0x009AD53C",
+            "0x009AD53D",
+            "0x009AD53E",
+            "0x009AD53F",
+            "0x009AD541"
+          ],
+          "data_type": "u8",
+          "op": "bit",
+          "value": 2,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "all_of",
+          "rules": [
+            {
+              "type": "bit",
+              "offset": "0x9e4c",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e4d",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e4e",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e4f",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e50",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e51",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e52",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e53",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e54",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e55",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e56",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e57",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e59",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e5b",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e5c",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e5d",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e5e",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e65",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e66",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e67",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e69",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e6e",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e6f",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e70",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e71",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e72",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e74",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e75",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e76",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e78",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e79",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e7c",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e7d",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e7f",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e81",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e82",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e83",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e85",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e86",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e87",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e88",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e89",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e8a",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e8b",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e90",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e94",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e98",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e99",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9a",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9b",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9c",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9d",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9e",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9e9f",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ea0",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ea1",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ea5",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ea8",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9eac",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ead",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9eb2",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9eb3",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9eb9",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ebb",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ebc",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ebd",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec1",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec2",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec3",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec4",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec5",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec7",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ec8",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ed2",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ed3",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ed5",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ed9",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9eda",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9edc",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9edd",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ede",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9edf",
+              "bit": 1,
+              "verified": true
+            },
+            {
+              "type": "bit",
+              "offset": "0x9ee1",
+              "bit": 1,
+              "verified": true
+            }
+          ],
+          "verified": true,
+          "label": "You chose... wisely."
+        }
+      }
     },
     {
       "slug": "you-cheat-very-big",
       "title": "You cheat very big!",
       "description": "Unlock all extras.",
-      "points": 100,
+      "points": 30,
       "category": "Collection",
       "order": 23,
       "hidden": false,
@@ -362,7 +1776,1363 @@
       "global_pct": 0,
       "unlockPercent": 0,
       "icon": "you-cheat-very-big.png",
-      "icon_locked": "locked/you-cheat-very-big.png"
+      "icon_locked": "locked/you-cheat-very-big.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "you-cheat-very-big",
+        "internal_id": 24,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "you-cheat-very-big"
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009AD398",
+            "0x009AD399",
+            "0x009AD39A"
+          ],
+          "data_type": "u8",
+          "op": "==",
+          "value": 255,
+          "match": "all"
+        },
+        "save_rule": {
+          "type": "all_eq",
+          "offsets": [
+            "0x9d38",
+            "0x9d39",
+            "0x9d3a"
+          ],
+          "value": 255,
+          "verified": true,
+          "label": "You cheat very big!"
+        }
+      }
+    },
+    {
+      "slug": "you-will-become-a-true-believer",
+      "title": "You will become a true believer.",
+      "description": "Use a Thuggee Statue 20 times.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 24,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "you-will-become-a-true-believer.png",
+      "icon_locked": "locked/you-will-become-a-true-believer.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "you-will-become-a-true-believer",
+        "internal_id": 25,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "you-will-become-a-true-believer"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.you-will-become-a-true-believer",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H19",
+            "address": "0x004E99A8",
+            "aob": "66 C7 81 6E 01 00 00 02 00 F6 47 44 01",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Accepted security access by a player; door type \"Thuggee\". Count 20."
+        }
+      }
+    },
+    {
+      "slug": "bad-dates",
+      "title": "Bad dates!",
+      "description": "Give 20 bananas to monkeys.",
+      "points": 20,
+      "category": "Secret",
+      "order": 25,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "bad-dates.png",
+      "icon_locked": "locked/bad-dates.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "bad-dates",
+        "internal_id": 26,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "bad-dates"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.bad-dates",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H16",
+            "address": "0x004B76D9",
+            "aob": "C7 81 C4 45 9C 00 01 00 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Monkey accepts a thrown banana. Count 20."
+        }
+      }
+    },
+    {
+      "slug": "what-a-cautious-fellow-i-am",
+      "title": "What a cautious fellow I am.",
+      "description": "Destroy 50 objects with a bazooka or other explosive device.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 26,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "what-a-cautious-fellow-i-am.png",
+      "icon_locked": "locked/what-a-cautious-fellow-i-am.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "what-a-cautious-fellow-i-am",
+        "internal_id": 27,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "what-a-cautious-fellow-i-am"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.what-a-cautious-fellow-i-am",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H23",
+            "address": "0x005C36F0",
+            "aob": "A1 94 3E 93 00 83 EC 1C 53 8B 98 C0 51 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H20",
+            "address": "0x005C0756",
+            "aob": "83 7C 24 3C 00 89 96 A0 00 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "LEGO object destroyed inside the explosion destruction routine, with a player-owned explosion. Count 50."
+        }
+      }
+    },
+    {
+      "slug": "you-call-this-archaeology",
+      "title": "You call this archaeology?",
+      "description": "Use a scholar character's academic ability 50 times.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 27,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "you-call-this-archaeology.png",
+      "icon_locked": "locked/you-call-this-archaeology.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "you-call-this-archaeology",
+        "internal_id": 28,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "you-call-this-archaeology"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.you-call-this-archaeology",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H21",
+            "address": "0x00641CB0",
+            "aob": "8A 15 E0 3C 93 00 D9 EE 89 9F A8 09 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player starts a scholar book translation. Count 50."
+        }
+      }
+    },
+    {
+      "slug": "the-best-digger-in-cairo",
+      "title": "The best digger in Cairo.",
+      "description": "Uncover 50 pieces of buried treasures using the excavation ability.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 28,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "the-best-digger-in-cairo.png",
+      "icon_locked": "locked/the-best-digger-in-cairo.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "the-best-digger-in-cairo",
+        "internal_id": 29,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "the-best-digger-in-cairo"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.the-best-digger-in-cairo",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H17",
+            "address": "0x00482FA4",
+            "aob": "66 89 5A 70 F6 87 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player completes excavation (object +0x72 == 0). Count 50."
+        }
+      }
+    },
+    {
+      "slug": "start-the-engines-jock",
+      "title": "Start the engines, Jock!",
+      "description": "Use a mechanic character's repair ability 50 times.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 29,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "start-the-engines-jock.png",
+      "icon_locked": "locked/start-the-engines-jock.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "start-the-engines-jock",
+        "internal_id": 31,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "start-the-engines-jock"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.start-the-engines-jock",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H17",
+            "address": "0x00482FA4",
+            "aob": "66 89 5A 70 F6 87 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player completes repair (object +0x72 == 1). Count 50."
+        }
+      }
+    },
+    {
+      "slug": "how-we-say-goodbye-in-germany",
+      "title": "How we say goodbye in Germany.",
+      "description": "Access restricted enemy locations 50 times.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 30,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "how-we-say-goodbye-in-germany.png",
+      "icon_locked": "locked/how-we-say-goodbye-in-germany.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "how-we-say-goodbye-in-germany",
+        "internal_id": 32,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "how-we-say-goodbye-in-germany"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.how-we-say-goodbye-in-germany",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H19",
+            "address": "0x004E99A8",
+            "aob": "66 C7 81 6E 01 00 00 02 00 F6 47 44 01",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Accepted security access by a player; door type Enemy, German, Arab, or Desert. Count 50."
+        }
+      }
+    },
+    {
+      "slug": "show-a-little-backbone-will-ya",
+      "title": "Show a little backbone will ya?",
+      "description": "Destroy 100 snakes",
+      "points": 20,
+      "category": "Secret",
+      "order": 31,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "show-a-little-backbone-will-ya.png",
+      "icon_locked": "locked/show-a-little-backbone-will-ya.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "show-a-little-backbone-will-ya",
+        "internal_id": 33,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "show-a-little-backbone-will-ya"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.show-a-little-backbone-will-ya",
+          "op": ">=",
+          "value": 100,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-attributed death of snake ID 86. Count 100."
+        }
+      }
+    },
+    {
+      "slug": "i-step-on-fortune-cookie",
+      "title": "I step on fortune cookie!",
+      "description": "Destroy 50 creepy-crawlies.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 32,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "i-step-on-fortune-cookie.png",
+      "icon_locked": "locked/i-step-on-fortune-cookie.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "i-step-on-fortune-cookie",
+        "internal_id": 34,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "i-step-on-fortune-cookie"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.i-step-on-fortune-cookie",
+          "op": ">=",
+          "value": 50,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-attributed death of small spider ID 87, which emerges from bushes and webs. Count 50."
+        }
+      }
+    },
+    {
+      "slug": "i-hate-these-guys",
+      "title": "I hate these guys.",
+      "description": "Destroy 200 bad guys.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 33,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "i-hate-these-guys.png",
+      "icon_locked": "locked/i-hate-these-guys.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "i-hate-these-guys",
+        "internal_id": 35,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "i-hate-these-guys"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.i-hate-these-guys",
+          "op": ">=",
+          "value": 200,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-attributed death of an enemy. Count 200."
+        }
+      }
+    },
+    {
+      "slug": "we-go-for-a-ride",
+      "title": "We go for a ride.",
+      "description": "Perform 250 whip swings in the game.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 34,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "we-go-for-a-ride.png",
+      "icon_locked": "locked/we-go-for-a-ride.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "we-go-for-a-ride",
+        "internal_id": 36,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "we-go-for-a-ride"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.we-go-for-a-ride",
+          "op": ">=",
+          "value": 250,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H04",
+            "address": "0x005E17E0",
+            "aob": "88 96 C5 09 00 00 89 77 5C 83 8E CC 09 00 00 20",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player attaches to a whip swing point. Count 250."
+        }
+      }
+    },
+    {
+      "slug": "throw-me-the-idol",
+      "title": "Throw me the idol.",
+      "description": "Perform 150 whip grabs in the game.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 35,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "throw-me-the-idol.png",
+      "icon_locked": "locked/throw-me-the-idol.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "throw-me-the-idol",
+        "internal_id": 37,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "throw-me-the-idol"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.throw-me-the-idol",
+          "op": ">=",
+          "value": 150,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H05",
+            "address": "0x005E6F52",
+            "aob": "8B 97 A8 09 00 00 BD 02 00 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H06",
+            "address": "0x005E6EA0",
+            "aob": "8B 97 A8 09 00 00 33 C9 BD 02 00 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H07",
+            "address": "0x005E6EBD",
+            "aob": "8B 97 A8 09 00 00 83 C4 04 33 C9",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player successfully pulls in an item or carryable LEGO object with the whip. Count 150."
+        }
+      }
+    },
+    {
+      "slug": "i-cant-believe-what-you-did",
+      "title": "I can't believe what you did!",
+      "description": "Disarm 100 enemies with the whip.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 36,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "i-cant-believe-what-you-did.png",
+      "icon_locked": "locked/i-cant-believe-what-you-did.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "i-cant-believe-what-you-did",
+        "internal_id": 38,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "i-cant-believe-what-you-did"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.i-cant-believe-what-you-did",
+          "op": ">=",
+          "value": 100,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H08",
+            "address": "0x005D8758",
+            "aob": "85 D2 74 0A 56 52 E8 AD BF FF FF",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player successfully removes an enemy weapon with the whip. Count 100."
+        }
+      }
+    },
+    {
+      "slug": "he-no-nuts-hes-crazy",
+      "title": "He no nuts. He's crazy!!",
+      "description": "Smash 250 LEGO objects.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 37,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "he-no-nuts-hes-crazy.png",
+      "icon_locked": "locked/he-no-nuts-hes-crazy.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "he-no-nuts-hes-crazy",
+        "internal_id": 39,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "he-no-nuts-hes-crazy"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.he-no-nuts-hes-crazy",
+          "op": ">=",
+          "value": 250,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H20",
+            "address": "0x005C0756",
+            "aob": "83 7C 24 3C 00 89 96 A0 00 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "LEGO object marked destroyed. Count 250."
+        }
+      }
+    },
+    {
+      "slug": "a-source-of-unspeakable-power",
+      "title": "A source of unspeakable power!",
+      "description": "Build 250 LEGO objects.",
+      "points": 20,
+      "category": "Challenge",
+      "order": 38,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "a-source-of-unspeakable-power.png",
+      "icon_locked": "locked/a-source-of-unspeakable-power.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "a-source-of-unspeakable-power",
+        "internal_id": 40,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "a-source-of-unspeakable-power"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.a-source-of-unspeakable-power",
+          "op": ">=",
+          "value": 250,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H18",
+            "address": "0x00610DFA",
+            "aob": "88 46 6D 74 1A 83 7E 18 00 75 0E",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Normal LEGO build completes. Count 250."
+        }
+      }
+    },
+    {
+      "slug": "its-not-the-years-honey",
+      "title": "It's not the years honey...",
+      "description": "Complete any level with out dying, without invincibility.",
+      "points": 40,
+      "category": "Challenge",
+      "order": 39,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "its-not-the-years-honey.png",
+      "icon_locked": "locked/its-not-the-years-honey.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "its-not-the-years-honey",
+        "internal_id": 41,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "its-not-the-years-honey"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.its-not-the-years-honey",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H14",
+            "address": "0x00621926",
+            "aob": "8B 1D B0 24 AD 00 F7 C3 00 04 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H15",
+            "address": "0x004AA4ED",
+            "aob": "89 0D 84 C5 AC 00 74 16 69 C0 AC 00 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Level results reached with no player death and no Invincibility extra during the run."
+        }
+      }
+    },
+    {
+      "slug": "blow-it-up",
+      "title": "Blow it up!",
+      "description": "Blow up 5 enemies with 1 explosion.",
+      "points": 40,
+      "category": "Challenge",
+      "order": 40,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "blow-it-up.png",
+      "icon_locked": "locked/blow-it-up.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "blow-it-up",
+        "internal_id": 42,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "blow-it-up"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.blow-it-up",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H12",
+            "address": "0x005DAE20",
+            "aob": "A1 90 C2 AC 00 D9 44 24 08 56",
+            "kind": "inline"
+          },
+          {
+            "name": "H13",
+            "address": "0x005DB529",
+            "aob": "66 83 46 30 01 F7 46 24 00 02 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Five enemies killed by the same player explosion."
+        }
+      }
+    },
+    {
+      "slug": "thats-for-blasphemy",
+      "title": "That’s for blasphemy!",
+      "description": "Destroy Indy with Jones Snr.",
+      "points": 20,
+      "category": "Secret",
+      "order": 41,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "thats-for-blasphemy.png",
+      "icon_locked": "locked/thats-for-blasphemy.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "thats-for-blasphemy",
+        "internal_id": 43,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "thats-for-blasphemy"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.thats-for-blasphemy",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-controlled Henry Jones (142) kills Indy."
+        }
+      }
+    },
+    {
+      "slug": "nice-try-lao-che",
+      "title": "Nice try, Lao Che!",
+      "description": "Destroy Lao Che with Indy.",
+      "points": 20,
+      "category": "Secret",
+      "order": 42,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "nice-try-lao-che.png",
+      "icon_locked": "locked/nice-try-lao-che.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "nice-try-lao-che",
+        "internal_id": 44,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "nice-try-lao-che"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.nice-try-lao-che",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-controlled Indy kills Lao Che (13)."
+        }
+      }
+    },
+    {
+      "slug": "goodbye-dr-jones",
+      "title": "Goodbye Dr. Jones.",
+      "description": "Destroy Indy with Lao Che.",
+      "points": 20,
+      "category": "Secret",
+      "order": 43,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "goodbye-dr-jones.png",
+      "icon_locked": "locked/goodbye-dr-jones.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "goodbye-dr-jones",
+        "internal_id": 45,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "goodbye-dr-jones"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.goodbye-dr-jones",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H01",
+            "address": "0x0043C510",
+            "aob": "83 EC 38 83 3D D4 D3 90 00 00",
+            "kind": "inline"
+          },
+          {
+            "name": "H02",
+            "address": "0x0043E020",
+            "aob": "83 EC 2C 53 56 8B 74 24 3C 33 DB",
+            "kind": "inline"
+          },
+          {
+            "name": "H03",
+            "address": "0x0043E759",
+            "aob": "89 86 4C 15 00 00 F6 80 FC 01 00 00 80",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-controlled Lao Che (13) kills Indy."
+        }
+      }
+    },
+    {
+      "slug": "got-lost-in-his-own-museum",
+      "title": "Got lost in his own museum.",
+      "description": "Unlock secret area in the museum.",
+      "points": 30,
+      "category": "Secret",
+      "order": 44,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "got-lost-in-his-own-museum.png",
+      "icon_locked": "locked/got-lost-in-his-own-museum.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "got-lost-in-his-own-museum",
+        "internal_id": 46,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "got-lost-in-his-own-museum"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.got-lost-in-his-own-museum",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [],
+        "conditions": {
+          "description": "Live RAM uint16 0x009AD3CC != 0 (museum jewel placed)."
+        },
+        "memory": {
+          "process": "LEGOIndy.exe",
+          "addresses": [
+            "0x009AD3CC"
+          ],
+          "data_type": "u16",
+          "op": "!=",
+          "value": 0,
+          "match": "all"
+        }
+      }
+    },
+    {
+      "slug": "hey-you-call-him-dr-jones",
+      "title": "Hey! You call him Dr. Jones!",
+      "description": "Create and name a custom build character.",
+      "points": 20,
+      "category": "Secret",
+      "order": 45,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "hey-you-call-him-dr-jones.png",
+      "icon_locked": "locked/hey-you-call-him-dr-jones.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "hey-you-call-him-dr-jones",
+        "internal_id": 47,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "hey-you-call-him-dr-jones"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.hey-you-call-him-dr-jones",
+          "op": ">=",
+          "value": 1,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H22",
+            "address": "0x005F5FAB",
+            "aob": "E8 E3 B8 E0 FF E8 53 C6 E0 FF",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Customizer exits with a changed character; compare current and previous records."
+        }
+      }
+    },
+    {
+      "slug": "where-forrestal-cashed-in",
+      "title": "Where Forrestal cashed in.",
+      "description": "Collect 1,000,000 studs in the Ancient City Level.",
+      "points": 30,
+      "category": "Challenge",
+      "order": 46,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "where-forrestal-cashed-in.png",
+      "icon_locked": "locked/where-forrestal-cashed-in.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "where-forrestal-cashed-in",
+        "internal_id": 48,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "where-forrestal-cashed-in"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.where-forrestal-cashed-in",
+          "op": ">=",
+          "value": 1000000,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H24",
+            "address": "0x0048A209",
+            "aob": "E8 E2 99 11 00 D9 05 34 E1 81 00",
+            "kind": "call"
+          }
+        ],
+        "conditions": {
+          "description": "Current area is Ancient City (23) and a player level-stud counter reaches 1,000,000."
+        }
+      }
+    },
+    {
+      "slug": "how-dare-you-kiss-me",
+      "title": "How dare you kiss me!",
+      "description": "Use your whip to kiss Marion, Willie and Elsa.",
+      "points": 15,
+      "category": "Secret",
+      "order": 47,
+      "hidden": true,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "how-dare-you-kiss-me.png",
+      "icon_locked": "locked/how-dare-you-kiss-me.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "how-dare-you-kiss-me",
+        "internal_id": 49,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "how-dare-you-kiss-me"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.how-dare-you-kiss-me",
+          "op": ">=",
+          "value": 3,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H09",
+            "address": "0x005E8176",
+            "aob": "83 C4 0C EB 47 85 F6 89 B7 A8 09 00 00",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player-controlled Indy starts the whip kiss special move on Marion, Willie, and Elsa."
+        }
+      }
+    },
+    {
+      "slug": "oh-it-breaks-the-heart",
+      "title": "Oh it breaks the heart.",
+      "description": "Smash 20 LEGO objects on enemy heads.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 48,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "global_pct": 0,
+      "unlockPercent": 0,
+      "icon": "oh-it-breaks-the-heart.png",
+      "icon_locked": "locked/oh-it-breaks-the-heart.png",
+      "trigger_rule": {
+        "type": "lij_32330",
+        "achievement": "oh-it-breaks-the-heart",
+        "internal_id": 50,
+        "read_only": true,
+        "live": {
+          "process": "LEGOIndy.exe",
+          "module": "LEGOIndy.exe",
+          "telemetry": "lindy_live_state.json",
+          "path": "%LOCALAPPDATA%\\LegacyAchievements\\lindy_live_state.json",
+          "format": "legacyachievements-lindy-live-v1",
+          "unlocked_array": "unlocked",
+          "operator": "contains",
+          "value": "oh-it-breaks-the-heart"
+        },
+        "counter": {
+          "path": "slots.<slot>.counters.oh-it-breaks-the-heart",
+          "op": ">=",
+          "value": 20,
+          "persistence": "per_save_slot"
+        },
+        "hooks": [
+          {
+            "name": "H10",
+            "address": "0x005D9EB8",
+            "aob": "8B 8F A8 09 00 00 8B 41 08 8B 40 30",
+            "kind": "inline"
+          },
+          {
+            "name": "H11",
+            "address": "0x0061DA54",
+            "aob": "83 C4 18 EB 1F 80 BF C5 09 00 00 FF",
+            "kind": "inline"
+          }
+        ],
+        "conditions": {
+          "description": "Player hits an enemy with a held item or carried LEGO object. Count 20."
+        }
+      }
     }
   ]
 }

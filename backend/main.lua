@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.35.0"
+local PLUGIN_VERSION = "0.36.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -362,7 +362,7 @@ local function icon_data_url(appid, name, live_slug, locked)
     else
         candidates[#candidates + 1] = { path = libicons .. name:gsub("/", sep), live = true }
     end
-    if appid == 21000 or appid == 32440 or appid == 213330 then
+    if appid == 32330 or appid == 21000 or appid == 32440 or appid == 213330 then
         local bundled_name = locked and ("locked/" .. (live_slug or "") .. ".png") or ((live_slug or "") .. ".png")
         if not live_slug then bundled_name = name end
         table.insert(candidates, 1, { path = root .. "/data/icons/" .. tostring(appid) .. "/" .. bundled_name })
@@ -1505,7 +1505,7 @@ function get_library_achievements(appid_arg)
         end
     end
 
-    if (appid == 21000 or appid == 32440 or appid == 213330) and source == "live" then
+    if (appid == 32330 or appid == 21000 or appid == 32440 or appid == 213330) and source == "live" then
         -- Older synced catalogs may contain only part of the current achievement set.
         -- Display the bundled set while preserving unlocks and rarity.
         local text = read_file(bundled_path)

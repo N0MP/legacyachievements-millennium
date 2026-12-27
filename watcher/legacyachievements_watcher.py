@@ -5,7 +5,7 @@ Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Batman: The Videogame (Steam AppID 21000) — live bridge tracking (40 achievements) with save-file and memory fallback (19 achievements)
   - LEGO Batman 2: DC Super Heroes (Steam AppID 213330) — live bridge tracking (33 achievements) with save-file fallback (20 achievements)
   - LEGO Star Wars: The Complete Saga (Steam AppID 32440) — live bridge tracking (38 achievements) with save-file fallback (12 achievements)
-  - LEGO Indiana Jones: The Original Adventures (Steam AppID 32330) — verified save-file unlock rules (24/24 working achievements, 1,000 points)
+  - LEGO Indiana Jones: The Original Adventures (Steam AppID 32330) — live bridge tracking (49 achievements) with save-file fallback (24 achievements)
   - F.E.A.R. (Steam AppID 21090) — read-only live RAM + save/profile watcher (15/15 working achievements, 1,000 points)
 - F.E.A.R.: Extraction Point (Steam AppID 21110) — read-only live RAM + save/profile watcher (6/6 working achievements, 1,000 points)
 - F.E.A.R.: Perseus Mandate (Steam AppID 21120) — read-only live RAM + save/profile watcher (9/9 working achievements, 1,000 points)
@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.35.0"
+WATCHER_VERSION = "0.36.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -789,7 +789,7 @@ def apply_live_catalog(exp: "MultiGameSteamLibraryExport") -> bool:
             old = exp.unlocked.get(slug)
             if old is None or (not old and a.get("unlocked_at")):
                 exp.unlocked[slug] = int(a.get("unlocked_at") or 0)
-    if exp.appid in (21000, 32440, 213330):
+    if exp.appid in (21000, 32440, 213330, 32330):
         # Older cached catalogs may contain only part of the current achievement set.
         # Keep all bundled achievements and the redistributed point values.
         merged = {}
@@ -1121,6 +1121,8 @@ class MultiGameWatcher:
             self.adapters[213330].auto_install = False
         if 21000 in self.adapters and getattr(args, "dry_run", False):
             self.adapters[21000].auto_install = False
+        if 32330 in self.adapters and getattr(args, "dry_run", False):
+            self.adapters[32330].auto_install = False
         self.client = MultiGameSiteClient(cfg, default_appid=appids[0] if appids else 213330)
         self.toasts = lb1.ToastQueue(enabled=not args.no_toast, cfg=cfg)
         self.exports: dict[int, MultiGameSteamLibraryExport] = {
@@ -1165,7 +1167,7 @@ class MultiGameWatcher:
         if slug in self.unlocked_slugs.setdefault(appid, set()):
             return
         adapter = self.adapters[appid]
-        if appid in (21000, 32440, 213330) and slug not in adapter.catalog:
+        if appid in (21000, 32440, 213330, 32330) and slug not in adapter.catalog:
             return
         if getattr(adapter, "_live_catalog", None) is not None and slug not in adapter.catalog:
             return
