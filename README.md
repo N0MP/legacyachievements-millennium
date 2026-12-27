@@ -12,7 +12,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | LEGO Indiana Jones: The Original Adventures | 49 | 1,000 |
 | F.E.A.R. | 29 | 1,000 |
 | F.E.A.R.: Extraction Point | 25 | 1,000 |
-| F.E.A.R.: Perseus Mandate | 16 | 1,000 |
+| F.E.A.R.: Perseus Mandate | 26 | 1,000 |
 | F.E.A.R. 2: Project Origin | 39 | 1,000 |
 | The Elder Scrolls III: Morrowind | 50 | 1,000 |
 | Star Wars: Knights of the Old Republic | 45 | 1,000 |

@@ -8,7 +8,7 @@ Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Indiana Jones: The Original Adventures (Steam AppID 32330) — live bridge tracking (49 achievements) with save-file fallback (24 achievements)
   - F.E.A.R. (Steam AppID 21090) — read-only live RAM + save/profile watcher (15/15 working achievements, 1,000 points)
 - F.E.A.R.: Extraction Point (Steam AppID 21110) — read-only live RAM + save/profile watcher (6/6 working achievements, 1,000 points)
-- F.E.A.R.: Perseus Mandate (Steam AppID 21120) — read-only live RAM + save/profile watcher (9/9 working achievements, 1,000 points)
+- F.E.A.R.: Perseus Mandate (Steam AppID 21120) — live winmm.dll bridge + RAM + save/profile watcher (26 achievements, 1,000 points)
   - Plus any new game added to LegacyAchievements via automatic live catalog sync (/api/games).
 
 Pure Python 3 standard library.
@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.38.0"
+WATCHER_VERSION = "0.39.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -1264,7 +1264,7 @@ class MultiGameWatcher:
         previous = getattr(self, "_fear_live_previous", None)
         if previous is None:
             previous = self._fear_live_previous = {}
-        for appid in (21090, 21110):
+        for appid in (21090, 21110, 21120):
             adapter = self.adapters.get(appid)
             if adapter is None or not hasattr(adapter, "poll_live"):
                 continue
@@ -1463,7 +1463,16 @@ class MultiGameWatcher:
             tracker.reset_ram_baselines()
             log("[21120] Detached from FEARXP2.exe.")
             return
+        live_unlocks: list[tuple[str, str]] = []
+        if hasattr(adapter, "poll_live"):
+            # Read the bridge first so RAM weapon tracking can act only as a fallback.
+            tracker.active_game_pid = pid
+            self._fear_live_polled = getattr(self, "_fear_live_polled", set())
+            self._fear_live_polled.add(21120)
+            live_unlocks = adapter.poll_live()
         for slug, reason in tracker.process_ram_snapshot(snap):
+            self.announce(21120, slug, reason, sync=not self.args.no_sync)
+        for slug, reason in live_unlocks:
             self.announce(21120, slug, reason, sync=not self.args.no_sync)
 
     def poll_processes(self, inspect: bool = False) -> None:
