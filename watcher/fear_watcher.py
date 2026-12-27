@@ -193,7 +193,7 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "fearsome": {
         "title": "Fearsome",
         "description": "Complete the Campaign on Extreme difficulty.",
-        "points": 125,
+        "points": 145,
         "category": "Mastery",
         "hidden": False,
     },
@@ -228,14 +228,14 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     "survivalist": {
         "title": "Survivalist",
         "description": "Complete the Campaign on any difficulty without dying.",
-        "points": 175,
+        "points": 190,
         "category": "Mastery",
         "hidden": False,
     },
     "suicide-king": {
         "title": "Suicide King",
         "description": "Kill yourself 5 times in the Campaign.",
-        "points": 35,
+        "points": 0,
         "category": "Combat",
         "hidden": True,
     },
