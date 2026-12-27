@@ -1,0 +1,410 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 7000,
+  "game": "Tomb Raider: Legend",
+  "description": "Follow Lara Croft across the globe as she searches for an ancient English relic tied to her mother's disappearance.",
+  "note": "23 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "collected-5-bronze-rewards",
+      "title": "Collected 5 Bronze Rewards",
+      "description": "Collect 5 common Bronze Rewards. Rewards can be found at any point in the game.",
+      "points": 10,
+      "category": "Collectibles",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/7000/collected-5-bronze-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-5-bronze-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_bronze_rewards",
+        "op": ">=",
+        "value": 5
+      }
+    },
+    {
+      "slug": "collected-35-bronze-rewards",
+      "title": "Collected 35 Bronze Rewards",
+      "description": "Collect 35 common Bronze Rewards. Rewards can be found at any point in the game.",
+      "points": 15,
+      "category": "Collectibles",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/7000/collected-35-bronze-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-35-bronze-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_bronze_rewards",
+        "op": ">=",
+        "value": 35
+      }
+    },
+    {
+      "slug": "collected-60-bronze-rewards",
+      "title": "Collected 60 Bronze Rewards",
+      "description": "Collect 60 common Bronze Rewards. Rewards can be found at any point in the game.",
+      "points": 20,
+      "category": "Collectibles",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/7000/collected-60-bronze-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-60-bronze-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_bronze_rewards",
+        "op": ">=",
+        "value": 60
+      }
+    },
+    {
+      "slug": "collected-15-silver-rewards",
+      "title": "Collected 15 Silver Rewards",
+      "description": "Collect 15 precious Silver Rewards. Rewards can be found at any point in the game.",
+      "points": 25,
+      "category": "Collectibles",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/7000/collected-15-silver-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-15-silver-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_silver_rewards",
+        "op": ">=",
+        "value": 15
+      }
+    },
+    {
+      "slug": "collected-30-silver-rewards",
+      "title": "Collected 30 Silver Rewards",
+      "description": "Collect 30 precious Silver Rewards. Rewards can be found at any point in the game.",
+      "points": 35,
+      "category": "Collectibles",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/7000/collected-30-silver-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-30-silver-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_silver_rewards",
+        "op": ">=",
+        "value": 30
+      }
+    },
+    {
+      "slug": "collected-5-gold-rewards",
+      "title": "Collected 5 Gold Rewards",
+      "description": "Collect 5 rare Gold Rewards. Rewards can be found at any point in the game.",
+      "points": 50,
+      "category": "Collectibles",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/7000/collected-5-gold-rewards.png",
+      "lockedIcon": "icons/7000/locked/collected-5-gold-rewards.png",
+      "trigger_rule": {
+        "type": "save_stat",
+        "stat": "total_gold_rewards",
+        "op": ">=",
+        "value": 5
+      }
+    },
+    {
+      "slug": "completed-bolivia",
+      "title": "Completed Bolivia",
+      "description": "Complete the level \"Bolivia - Tiwanaku\".",
+      "points": 50,
+      "category": "Progression",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/7000/completed-bolivia.png",
+      "lockedIcon": "icons/7000/locked/completed-bolivia.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 1,
+        "offset": "0x0D5B",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-peru",
+      "title": "Completed Peru",
+      "description": "Complete the level \"Peru - Return to Paraiso\".",
+      "points": 50,
+      "category": "Progression",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/7000/completed-peru.png",
+      "lockedIcon": "icons/7000/locked/completed-peru.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 3,
+        "offset": "0x0D8B",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-tokyo",
+      "title": "Completed Tokyo",
+      "description": "Complete the level \"Tokyo - Meeting with Takamoto\".",
+      "points": 50,
+      "category": "Progression",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/7000/completed-tokyo.png",
+      "lockedIcon": "icons/7000/locked/completed-tokyo.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 5,
+        "offset": "0x0DBB",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-ghana",
+      "title": "Completed Ghana",
+      "description": "Complete the level \"Ghana - Pursuing James Rutland\".",
+      "points": 50,
+      "category": "Progression",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/7000/completed-ghana.png",
+      "lockedIcon": "icons/7000/locked/completed-ghana.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 6,
+        "offset": "0x0DD3",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-kazakhstan",
+      "title": "Completed Kazakhstan",
+      "description": "Complete the level \"Kazakhstan - Project Carbonek\".",
+      "points": 75,
+      "category": "Progression",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/7000/completed-kazakhstan.png",
+      "lockedIcon": "icons/7000/locked/completed-kazakhstan.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 8,
+        "offset": "0x0E03",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-england",
+      "title": "Completed England",
+      "description": "Complete the level \"England - King Arthur's Tomb?\".",
+      "points": 75,
+      "category": "Progression",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/7000/completed-england.png",
+      "lockedIcon": "icons/7000/locked/completed-england.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 9,
+        "offset": "0x0E1B",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-nepal",
+      "title": "Completed Nepal",
+      "description": "Complete the level \"Nepal - The Ghalali Key\".",
+      "points": 75,
+      "category": "Progression",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/7000/completed-nepal.png",
+      "lockedIcon": "icons/7000/locked/completed-nepal.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 11,
+        "offset": "0x0E4B",
+        "value": 1
+      }
+    },
+    {
+      "slug": "complete-the-adventure",
+      "title": "Complete the adventure",
+      "description": "Complete the Tomb Raider: Legend adventure, at Explorer or Adventurer difficulty.",
+      "points": 125,
+      "category": "Completion",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/7000/complete-the-adventure.png",
+      "lockedIcon": "icons/7000/locked/complete-the-adventure.png",
+      "trigger_rule": {
+        "type": "level_flag",
+        "slot": 12,
+        "offset": "0x0E63",
+        "value": 1
+      }
+    },
+    {
+      "slug": "complete-the-hard-adventure",
+      "title": "Complete the hard adventure",
+      "description": "Complete the Tomb Raider: Legend adventure with the difficulty level set to \"Tomb Raider.\"",
+      "points": 175,
+      "category": "Completion",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/7000/complete-the-hard-adventure.png",
+      "lockedIcon": "icons/7000/locked/complete-the-hard-adventure.png",
+      "trigger_rule": {
+        "type": "campaign_difficulty",
+        "slot": 12,
+        "offset": "0x0E63",
+        "difficulty_offset": "0x0872",
+        "min_difficulty": 2
+      }
+    },
+    {
+      "slug": "completed-bolivia-time-trial",
+      "title": "Completed Bolivia Time Trial",
+      "description": "Complete the Bolivia Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/7000/completed-bolivia-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-bolivia-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 1,
+        "offset": "0x0D5C",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-peru-time-trial",
+      "title": "Completed Peru Time Trial",
+      "description": "Complete the Peru Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/7000/completed-peru-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-peru-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 3,
+        "offset": "0x0D8C",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-tokyo-time-trial",
+      "title": "Completed Tokyo Time Trial",
+      "description": "Complete the Tokyo Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/7000/completed-tokyo-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-tokyo-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 5,
+        "offset": "0x0DBC",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-ghana-time-trial",
+      "title": "Completed Ghana Time Trial",
+      "description": "Complete the Ghana Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/7000/completed-ghana-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-ghana-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 6,
+        "offset": "0x0DD4",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-kazakhstan-time-trial",
+      "title": "Completed Kazakhstan Time Trial",
+      "description": "Complete the Kazakhstan Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/7000/completed-kazakhstan-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-kazakhstan-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 8,
+        "offset": "0x0E04",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-england-time-trial",
+      "title": "Completed England Time Trial",
+      "description": "Complete the England Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/7000/completed-england-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-england-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 9,
+        "offset": "0x0E1C",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-nepal-time-trial",
+      "title": "Completed Nepal Time Trial",
+      "description": "Complete the Nepal Level while in Time Trial mode.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/7000/completed-nepal-time-trial.png",
+      "lockedIcon": "icons/7000/locked/completed-nepal-time-trial.png",
+      "trigger_rule": {
+        "type": "time_trial_flag",
+        "slot": 11,
+        "offset": "0x0E4C",
+        "value": 1
+      }
+    },
+    {
+      "slug": "completed-all-time-trials",
+      "title": "Completed all Time Trials",
+      "description": "Complete all levels while in Time Trial mode.",
+      "points": 50,
+      "category": "Challenge",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/7000/completed-all-time-trials.png",
+      "lockedIcon": "icons/7000/locked/completed-all-time-trials.png",
+      "trigger_rule": {
+        "type": "all_time_trials",
+        "slots": [
+          1,
+          3,
+          5,
+          6,
+          8,
+          9,
+          11,
+          12
+        ],
+        "byte_offset": 4,
+        "value": 1
+      }
+    }
+  ]
+}

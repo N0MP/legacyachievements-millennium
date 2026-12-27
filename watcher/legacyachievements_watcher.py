@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.39.0"
+WATCHER_VERSION = "0.40.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -85,7 +85,7 @@ DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "vercel_bypass_token": "",
     "auto_start": True,
     "auto_sync": True,
-    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670],
+    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670, 7000],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
@@ -1646,22 +1646,32 @@ class MultiGameWatcher:
                     launch_sync()
                     last_sync = time.monotonic()
                 geometry = self.adapters.get(8400)
+                fast_adapters = []
                 if geometry is not None and getattr(geometry, "_memory", None) is not None:
-                    # Deliver unlocks captured by the fast Geometry Wars sampler promptly.
+                    fast_adapters.append(geometry)
+                legend = self.adapters.get(7000)
+                if legend is not None and (
+                    getattr(legend, "_backend", None) is not None or legend.has_pending()
+                ):
+                    fast_adapters.append(legend)
+                if fast_adapters:
+                    # Deliver unlocks captured by the fast memory samplers promptly.
                     deadline = time.monotonic() + poll_s
                     while not _stop_requested:
+                        if any(fast.has_pending() for fast in fast_adapters):
+                            break
                         remaining = deadline - time.monotonic()
                         if remaining <= 0:
                             break
-                        time.sleep(min(0.05, remaining))
-                        if geometry.has_pending():
+                        time.sleep(min(0.025, remaining) if legend in fast_adapters else min(0.05, remaining))
+                        if any(fast.has_pending() for fast in fast_adapters):
                             break
                 else:
                     time.sleep(poll_s)
         except KeyboardInterrupt:
             log("Stopped.")
         finally:
-            for close_aid in (8400, 24880, 19900, 33230, 21670):
+            for close_aid in (8400, 24880, 19900, 33230, 21670, 7000):
                 adapter_to_close = self.adapters.get(close_aid)
                 if adapter_to_close is not None and hasattr(adapter_to_close, "close"):
                     adapter_to_close.close()
@@ -1768,7 +1778,7 @@ def run_diff_saves(old_path: str, new_path: str, out_file: str | None = None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="LegacyAchievements unified multi-game watcher")
-    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670) or 'auto'")
+    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670, 7000) or 'auto'")
     p.add_argument("--config", default="", help="Optional explicit path to config.json")
     p.add_argument("--test-unlock", action="store_true", help="Show toast and sync one test achievement")
     p.add_argument("--slug", default="", help="Achievement slug for --test-unlock")
