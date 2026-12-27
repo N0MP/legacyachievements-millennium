@@ -1,0 +1,283 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 247430,
+  "game": "Hitman: Contracts",
+  "note": "25 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "1st_mission_complete",
+      "title": "1st Mission Complete",
+      "description": "You completed the first mission on any level",
+      "points": 20,
+      "category": "Campaign",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/247430/1st_mission_complete.png",
+      "lockedIcon": "icons/247430/locked/1st_mission_complete.png"
+    },
+    {
+      "slug": "silent_assassin",
+      "title": "Silent Assassin",
+      "description": "A Silent Assassin rating has been awarded",
+      "points": 20,
+      "category": "Ratings",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/247430/silent_assassin.png",
+      "lockedIcon": "icons/247430/locked/silent_assassin.png"
+    },
+    {
+      "slug": "5_normal_silent_assassins",
+      "title": "5 Normal Silent Assassins",
+      "description": "5 Silent Assassin ratings awarded on the Normal difficulty",
+      "points": 40,
+      "category": "Ratings",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/247430/5_normal_silent_assassins.png",
+      "lockedIcon": "icons/247430/locked/5_normal_silent_assassins.png"
+    },
+    {
+      "slug": "5_expert_silent_assassins",
+      "title": "5 Expert Silent Assassins",
+      "description": "5 Silent Assassin ratings awarded on the Expert difficulty",
+      "points": 40,
+      "category": "Ratings",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/247430/5_expert_silent_assassins.png",
+      "lockedIcon": "icons/247430/locked/5_expert_silent_assassins.png"
+    },
+    {
+      "slug": "5_professional_silent_assassins",
+      "title": "5 Professional Silent Assassins",
+      "description": "5 Silent Assassin ratings awarded on the Professional difficulty",
+      "points": 80,
+      "category": "Ratings",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/247430/5_professional_silent_assassins.png",
+      "lockedIcon": "icons/247430/locked/5_professional_silent_assassins.png"
+    },
+    {
+      "slug": "normal_mode_complete",
+      "title": "Normal Mode Complete",
+      "description": "Completed normal difficulty",
+      "points": 20,
+      "category": "Campaign",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/247430/normal_mode_complete.png",
+      "lockedIcon": "icons/247430/locked/normal_mode_complete.png"
+    },
+    {
+      "slug": "expert_mode_complete",
+      "title": "Expert Mode Complete",
+      "description": "Completed expert difficulty",
+      "points": 40,
+      "category": "Campaign",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/247430/expert_mode_complete.png",
+      "lockedIcon": "icons/247430/locked/expert_mode_complete.png"
+    },
+    {
+      "slug": "professional_mode_complete",
+      "title": "Professional Mode Complete",
+      "description": "Completed professional difficulty",
+      "points": 80,
+      "category": "Campaign",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/247430/professional_mode_complete.png",
+      "lockedIcon": "icons/247430/locked/professional_mode_complete.png"
+    },
+    {
+      "slug": "all_firearms_collected",
+      "title": "All Firearms collected",
+      "description": "All Firearms collected and displayed in the training room",
+      "points": 80,
+      "category": "Equipment",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/247430/all_firearms_collected.png",
+      "lockedIcon": "icons/247430/locked/all_firearms_collected.png"
+    },
+    {
+      "slug": "all_melee_weapons_found",
+      "title": "All Melee Weapons found",
+      "description": "You have found all Melee Weapons",
+      "points": 20,
+      "category": "Equipment",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/247430/all_melee_weapons_found.png",
+      "lockedIcon": "icons/247430/locked/all_melee_weapons_found.png"
+    },
+    {
+      "slug": "all_hand_guns_collected",
+      "title": "All Hand Guns collected",
+      "description": "All Hand Guns collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/247430/all_hand_guns_collected.png",
+      "lockedIcon": "icons/247430/locked/all_hand_guns_collected.png"
+    },
+    {
+      "slug": "all_machine_guns_collected",
+      "title": "All Machine Guns collected",
+      "description": "All Machine Guns collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/247430/all_machine_guns_collected.png",
+      "lockedIcon": "icons/247430/locked/all_machine_guns_collected.png"
+    },
+    {
+      "slug": "all_assault_rifles_collected",
+      "title": "All Assault Rifles collected",
+      "description": "All Assault Rifles collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/247430/all_assault_rifles_collected.png",
+      "lockedIcon": "icons/247430/locked/all_assault_rifles_collected.png"
+    },
+    {
+      "slug": "all_shotguns_collected",
+      "title": "All Shotguns collected",
+      "description": "All Shotguns collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/247430/all_shotguns_collected.png",
+      "lockedIcon": "icons/247430/locked/all_shotguns_collected.png"
+    },
+    {
+      "slug": "all_sniper_rifles_collected",
+      "title": "All Sniper Rifles collected",
+      "description": "All Sniper Rifles collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/247430/all_sniper_rifles_collected.png",
+      "lockedIcon": "icons/247430/locked/all_sniper_rifles_collected.png"
+    },
+    {
+      "slug": "all_heavy_weapons_collected",
+      "title": "All Heavy Weapons collected",
+      "description": "All Heavy Weapons collected and displayed in the training room",
+      "points": 20,
+      "category": "Equipment",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/247430/all_heavy_weapons_collected.png",
+      "lockedIcon": "icons/247430/locked/all_heavy_weapons_collected.png"
+    },
+    {
+      "slug": "1st_kill",
+      "title": "1st Kill",
+      "description": "A successful kill has been performed",
+      "points": 20,
+      "category": "Combat",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/247430/1st_kill.png",
+      "lockedIcon": "icons/247430/locked/1st_kill.png"
+    },
+    {
+      "slug": "47_kills_in_a_mission",
+      "title": "47 kills in a mission",
+      "description": "A mission has been completed with precisely 47 kills",
+      "points": 80,
+      "category": "Combat",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/247430/47_kills_in_a_mission.png",
+      "lockedIcon": "icons/247430/locked/47_kills_in_a_mission.png"
+    },
+    {
+      "slug": "headshot",
+      "title": "Headshot",
+      "description": "A successful headshot has been performed",
+      "points": 40,
+      "category": "Combat",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/247430/headshot.png",
+      "lockedIcon": "icons/247430/locked/headshot.png"
+    },
+    {
+      "slug": "killed_the_wrong_guy",
+      "title": "Killed the wrong guy",
+      "description": "An innocent person has been killed",
+      "points": 20,
+      "category": "Combat",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/247430/killed_the_wrong_guy.png",
+      "lockedIcon": "icons/247430/locked/killed_the_wrong_guy.png"
+    },
+    {
+      "slug": "sleep_well",
+      "title": "Sleep well",
+      "description": "You knocked a victim out",
+      "points": 40,
+      "category": "Combat",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/247430/sleep_well.png",
+      "lockedIcon": "icons/247430/locked/sleep_well.png"
+    },
+    {
+      "slug": "double_eagle",
+      "title": "Double Eagle",
+      "description": "You picked up the Gold Desert Eagle Dual",
+      "points": 40,
+      "category": "Equipment",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/247430/double_eagle.png",
+      "lockedIcon": "icons/247430/locked/double_eagle.png"
+    },
+    {
+      "slug": "minigun",
+      "title": "Minigun",
+      "description": "You picked up the Minigun",
+      "points": 40,
+      "category": "Equipment",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/247430/minigun.png",
+      "lockedIcon": "icons/247430/locked/minigun.png"
+    },
+    {
+      "slug": "termination",
+      "title": "Termination",
+      "description": "You retrieved the SPAS-12 from the florist",
+      "points": 80,
+      "category": "Equipment",
+      "order": 23,
+      "hidden": false,
+      "icon": "icons/247430/termination.png",
+      "lockedIcon": "icons/247430/locked/termination.png"
+    },
+    {
+      "slug": "ghost_buster",
+      "title": "Ghost Buster",
+      "description": "You killed the ghost",
+      "points": 80,
+      "category": "Combat",
+      "order": 24,
+      "hidden": false,
+      "icon": "icons/247430/ghost_buster.png",
+      "lockedIcon": "icons/247430/locked/ghost_buster.png"
+    }
+  ]
+}
