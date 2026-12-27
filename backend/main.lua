@@ -1,0 +1,1209 @@
+-- LegacyAchievements Millennium backend (Lua) — v0.4.0 All-in-One Plugin.
+--
+-- Manages the bundled Python multi-game watcher (watcher/legacyachievements_watcher.py):
+--   - Auto-starts silently on Steam startup (on_load) with zero console window
+--   - Tracks PID and stops cleanly on Steam exit/reload (on_unload)
+--   - Stores user settings in %LOCALAPPDATA%\LegacyAchievements\config.json
+--   - Reads dynamically synced supported_appids.json + library/<appid>.json
+--     and falls back to bundled data/<appid>.json inside this plugin folder.
+--
+-- Every callable returns a JSON *string* so arrays always arrive as arrays in the frontend
+-- (a Lua table cannot tell an empty array from an empty object once it crosses the RPC bridge).
+
+local logger     = require("logger")
+local millennium = require("millennium")
+local json       = require("json")
+local utils      = require("utils")
+local fs         = require("fs")
+
+local PLUGIN_VERSION = "0.4.0"
+local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
+local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
+local DEFAULT_USERNAME = ""
+
+-- Bundled baseline games. Live catalog sync appends any new site games automatically via supported_appids.json.
+local SUPPORTED_DEFAULT = { 21000, 213330, 32440, 32330 }
+
+local MAX_JSON_BYTES = 2 * 1024 * 1024
+local MAX_ICON_BYTES = 512 * 1024
+
+local tracked_pid = nil
+
+local function log_info(msg) pcall(function() logger:info("[LegacyAchievements] " .. msg) end) end
+local function log_warn(msg) pcall(function() logger:warn("[LegacyAchievements] " .. msg) end) end
+
+-- ---------------------------------------------------------------- platform & paths
+
+local function is_windows()
+    if package and type(package.config) == "string" and package.config:sub(1, 1) == "\\" then
+        return true
+    end
+    local os_env = os.getenv("OS")
+    if type(os_env) == "string" and os_env:lower():find("windows", 1, true) then
+        return true
+    end
+    return false
+end
+
+local function path_sep()
+    return is_windows() and "\\" or "/"
+end
+
+local function plugin_root()
+    -- Millennium passes the absolute backend folder (".../legacyachievements/backend").
+    local secret = rawget(_G, "MILLENNIUM_PLUGIN_SECRET_BACKEND_ABSOLUTE")
+    if type(secret) == "string" and secret ~= "" then
+        local parent = secret:gsub("[/\\]+$", ""):match("^(.*)[/\\][^/\\]+$")
+        if parent and parent ~= "" then return parent end
+    end
+    local ok, info = pcall(debug.getinfo, 1, "S")
+    local src = ok and info and tostring(info.source or "") or ""
+    local root = src:match("^@(.*)[/\\]backend[/\\][^/\\]+$")
+    if root then return root end
+    local dir = tostring(package.path or ""):match("^([^;]-)[/\\]%?%.lua")
+    if dir then
+        local parent = dir:match("^(.*)[/\\]backend[/\\]?$")
+        return parent or dir
+    end
+    return "."
+end
+
+local function data_dir()
+    local override = os.getenv("LEGACYACHIEVEMENTS_DATA_DIR")
+    if override and override ~= "" then
+        return override:gsub("[/\\]+$", ""), path_sep()
+    end
+    local local_app = os.getenv("LOCALAPPDATA")
+    if local_app and local_app ~= "" then
+        return local_app:gsub("[/\\]+$", "") .. "\\LegacyAchievements", "\\"
+    end
+    local xdg = os.getenv("XDG_DATA_HOME")
+    if not xdg or xdg == "" then
+        local home = os.getenv("HOME") or ""
+        xdg = home .. "/.local/share"
+    end
+    return xdg:gsub("[/\\]+$", "") .. "/LegacyAchievements", "/"
+end
+
+local function library_dir()
+    local dir, sep = data_dir()
+    return dir .. sep .. "library", sep
+end
+
+local function config_path()
+    local dir, sep = data_dir()
+    return dir .. sep .. "config.json"
+end
+
+local function pid_path()
+    local dir, sep = data_dir()
+    return dir .. sep .. "watcher.pid"
+end
+
+local function log_path()
+    local dir, sep = data_dir()
+    return dir .. sep .. "watcher.log"
+end
+
+local function supported_appids_path()
+    local dir, sep = data_dir()
+    return dir .. sep .. "supported_appids.json"
+end
+
+local function watcher_script_path()
+    local sep = path_sep()
+    local root = plugin_root():gsub("[/\\]+$", "")
+    if sep == "\\" then
+        root = root:gsub("/", "\\")
+    end
+    return root .. sep .. "watcher" .. sep .. "legacyachievements_watcher.py"
+end
+
+local function ensure_dir(path)
+    if not path or path == "" then return false end
+    if is_windows() then
+        local p = path:gsub("/", "\\"):gsub('"', "")
+        pcall(os.execute, 'mkdir "' .. p .. '" >NUL 2>&1')
+    else
+        local p = path:gsub("'", "'\\''")
+        pcall(os.execute, "mkdir -p '" .. p .. "' >/dev/null 2>&1")
+    end
+    return true
+end
+
+local function read_file(path)
+    local f = io.open(path, "rb")
+    if not f then return nil end
+    local size = f:seek("end")
+    f:seek("set", 0)
+    if size and size > MAX_JSON_BYTES then
+        f:close()
+        return nil, "file too large (" .. tostring(size) .. " bytes)"
+    end
+    local content = f:read("*a")
+    f:close()
+    return content
+end
+
+local function write_file_atomic(path, content)
+    local tmp = path .. ".tmp"
+    local f, err = io.open(tmp, "wb")
+    if not f then
+        -- Fallback direct write
+        f, err = io.open(path, "wb")
+        if not f then return false, tostring(err) end
+        f:write(content)
+        f:close()
+        return true
+    end
+    f:write(content)
+    f:close()
+    os.remove(path)
+    local ok, rerr = os.rename(tmp, path)
+    if not ok then
+        -- Fallback direct write
+        local f2, err2 = io.open(path, "wb")
+        if not f2 then return false, tostring(rerr or err2) end
+        f2:write(content)
+        f2:close()
+        os.remove(tmp)
+    end
+    return true
+end
+
+local function file_exists(path)
+    local ok, exists = pcall(fs.exists, path)
+    if ok then return exists end
+    local f = io.open(path, "rb")
+    if f then f:close() return true end
+    return false
+end
+
+local function read_last_log_lines(max_lines)
+    max_lines = max_lines or 15
+    local p = log_path()
+    local f = io.open(p, "rb")
+    if not f then return {} end
+    local size = f:seek("end") or 0
+    local start = math.max(0, size - 16384)
+    f:seek("set", start)
+    local chunk = f:read("*a") or ""
+    f:close()
+    local lines = {}
+    for line in chunk:gmatch("[^\r\n]+") do
+        lines[#lines + 1] = line
+    end
+    if #lines <= max_lines then return lines end
+    local out = {}
+    for i = #lines - max_lines + 1, #lines do
+        out[#out + 1] = lines[i]
+    end
+    return out
+end
+
+-- ---------------------------------------------------------------- json
+
+-- cjson can abort the Lua host on some malformed input even under pcall, so only decode
+-- text that starts like a JSON object or array, and strip a UTF-8 BOM first.
+local function decode_json(text)
+    if type(text) ~= "string" then return nil, "not text" end
+    text = text:gsub("^\239\187\191", "")
+    if not text:match("^%s*[%[{]") then return nil, "not a JSON object or array" end
+    local ok, value = pcall(json.decode, text)
+    if not ok then return nil, "decode failed: " .. tostring(value) end
+    if type(value) ~= "table" then return nil, "JSON is not an object or array" end
+    return value
+end
+
+local function encode_json(value)
+    local ok, text = pcall(json.encode, value)
+    if ok and type(text) == "string" then return text end
+    return '{"ok":false,"error":"encode failed"}'
+end
+
+-- ---------------------------------------------------------------- normalising
+
+local function as_bool(v)
+    if v == true or v == 1 or v == "1" or v == "true" then return true end
+    return false
+end
+
+local function as_number(v)
+    local n = tonumber(v)
+    if n and n == n and n ~= math.huge then return n end
+    return nil
+end
+
+local function as_string(v)
+    if type(v) == "string" then return v end
+    if type(v) == "number" then return tostring(v) end
+    return nil
+end
+
+local function trim(s)
+    if type(s) ~= "string" then return "" end
+    return (s:gsub("^%s+", ""):gsub("%s+$", ""))
+end
+
+local function mask_secret(s)
+    s = trim(s)
+    if s == "" then return "" end
+    if #s <= 4 then return "••••" end
+    return "••••••••" .. s:sub(-4)
+end
+
+local function is_array(t)
+    if type(t) ~= "table" then return false end
+    local n = 0
+    for k in pairs(t) do
+        if type(k) ~= "number" then return false end
+        n = n + 1
+    end
+    return n > 0 and t[1] ~= nil
+end
+
+-- Accepts seconds or milliseconds; returns Unix seconds (0 = unknown).
+local function to_seconds(v)
+    local n = as_number(v)
+    if not n or n <= 0 then
+        if type(v) == "string" then
+            local y, mo, d, h, mi, s = v:match("^(%d%d%d%d)%-(%d%d)%-(%d%d)[T ](%d%d):(%d%d):(%d%d)")
+            if y then
+                local ok, t = pcall(os.time, { year = tonumber(y), month = tonumber(mo), day = tonumber(d), hour = tonumber(h), min = tonumber(mi), sec = tonumber(s) })
+                if ok and t then
+                    local utc = os.time(os.date("!*t", t))
+                    return t + (t - utc)
+                end
+            end
+        end
+        return 0
+    end
+    if n > 1e11 then n = math.floor(n / 1000) end
+    return math.floor(n)
+end
+
+local function safe_icon_name(name)
+    if type(name) ~= "string" then return nil end
+    if name:match("^https://") or name:match("^data:image/") then return name end
+    if name:find("%.%.") or name:match("^[/\\]") or name:match("^%a:") then return nil end
+    if not name:match("^[%w%-%_/%.]+$") then return nil end
+    return name
+end
+
+local MIME = { png = "image/png", jpg = "image/jpeg", jpeg = "image/jpeg", gif = "image/gif", webp = "image/webp" }
+
+local icon_cache = {}
+
+local function icon_data_url(appid, name, live_slug, locked)
+    if not name then return nil end
+    if name:match("^https://") or name:match("^data:image/") then return name end
+    local key = tostring(appid) .. "/" .. name
+    local root = plugin_root()
+    local libdir, sep = library_dir()
+    local libicons = libdir .. sep .. "icons" .. sep .. tostring(appid) .. sep
+    local candidates = {}
+
+    if live_slug and live_slug:match("^[%w][%w%-%_%.]*$") and not live_slug:find("%.%.") then
+        key = tostring(appid) .. "/live/" .. live_slug .. (locked and "/locked" or "/unlocked")
+        candidates[#candidates + 1] = { path = libicons .. live_slug .. (locked and "_locked.png" or ".png"), live = true }
+        if locked then
+            candidates[#candidates + 1] = { path = libicons .. "locked" .. sep .. live_slug .. ".png", live = true }
+        end
+        name = locked and ("locked/" .. live_slug .. ".png") or (live_slug .. ".png")
+    else
+        candidates[#candidates + 1] = { path = libicons .. name:gsub("/", sep), live = true }
+    end
+    candidates[#candidates + 1] = { path = root .. "/data/icons/" .. tostring(appid) .. "/" .. name }
+    candidates[#candidates + 1] = { path = root .. "\\data\\icons\\" .. tostring(appid) .. "\\" .. name:gsub("/", "\\") }
+
+    for _, candidate in ipairs(candidates) do
+        local f = io.open(candidate.path, "rb")
+        if f then
+            local size = f:seek("end")
+            f:seek("set", 0)
+            if size and size > 0 and size <= MAX_ICON_BYTES then
+                local bytes = f:read("*a")
+                f:close()
+                local ext = (name:match("%.(%w+)$") or "png"):lower()
+                local valid = true
+                if ext == "png" then
+                    valid = bytes:sub(1, 8) == "\137PNG\r\n\26\n"
+                end
+                if valid then
+                    local cached = icon_cache[key]
+                    if cached and cached.path == candidate.path and cached.bytes == bytes then
+                        return cached.url
+                    end
+                    local ok, b64 = pcall(utils.base64_encode, bytes)
+                    if ok and type(b64) == "string" then
+                        local url = "data:" .. (MIME[ext] or "image/png") .. ";base64," .. b64
+                        icon_cache[key] = { path = candidate.path, bytes = bytes, url = url }
+                        return url
+                    end
+                end
+            else
+                f:close()
+            end
+        end
+    end
+    -- Do not cache misses: the background watcher may download the icon later.
+    return nil
+end
+
+-- Turn whatever the catalog stored in icon / icon_locked into a path relative to
+-- data/icons/<appid>/ (or library/icons/<appid>/).
+-- The site API reports iconUrl like "/icons/213330/hero.png" or
+-- "/icons/213330/locked/hero.png" (sometimes absolute https://... URLs, or a
+-- generated "/api/badges/<id>" SVG). Those are mapped back to "<slug>.png" /
+-- "locked/<slug>.png" so the local PNG is used. Returns rel, remote_https.
+local function local_icon_rel(ref, slug, locked)
+    local fallback = locked and ("locked/" .. slug .. ".png") or (slug .. ".png")
+    if type(ref) ~= "string" then return fallback, nil end
+    ref = trim(ref)
+    if ref == "" then return fallback, nil end
+    if ref:match("^data:image/") then return ref, nil end
+    local remote = nil
+    if ref:match("^https://") then remote = ref end
+    local path = ref:gsub("[?#].*$", "")
+    local file = path:match("/icons/%d+/locked/([^/]+)$")
+    if file and not file:find("%.%.") and file:match("^[%w%-%_%.]+$") then
+        return "locked/" .. file, remote
+    end
+    file = path:match("/icons/%d+/([^/]+)$")
+    if file and file ~= "locked" and not file:find("%.%.") and file:match("^[%w%-%_%.]+$") then
+        if locked and not path:find("/locked/", 1, true) then
+            return "locked/" .. file, remote
+        end
+        return file, remote
+    end
+    if remote or path:match("^https?://") or path:match("^/") or path:find("/api/badges/", 1, true) then
+        return fallback, remote
+    end
+    local safe = safe_icon_name(path)
+    if safe and not safe:match("^https://") and not safe:match("^data:image/") then
+        -- A bare "locked/<slug>.png" or "<slug>.png" (bundled catalogs) passes through.
+        if locked and not safe:match("^locked/") and not safe:find("/", 1, true) then
+            return "locked/" .. safe, remote
+        end
+        return safe, remote
+    end
+    return fallback, remote
+end
+
+local function normalize(doc, appid, live)
+    local unlocked_map = {}
+    if type(doc.unlocked) == "table" then
+        if is_array(doc.unlocked) then
+            for _, slug in ipairs(doc.unlocked) do
+                if type(slug) == "string" then unlocked_map[slug] = 0 end
+            end
+        else
+            for k, v in pairs(doc.unlocked) do
+                if type(k) == "string" and v ~= false and v ~= 0 then
+                    unlocked_map[k] = to_seconds(v)
+                end
+            end
+        end
+    end
+
+    local raw = doc.achievements or (is_array(doc) and doc) or {}
+    local items = {}
+
+    local function push(entry, fallback_slug, idx)
+        if type(entry) ~= "table" then return end
+        local slug = as_string(entry.slug) or as_string(entry.id) or as_string(entry.apiName) or fallback_slug
+        if not slug or slug == "" then return end
+        local title = as_string(entry.title) or as_string(entry.name) or slug
+        local desc = as_string(entry.description) or as_string(entry.desc) or ""
+        local unlocked = as_bool(entry.unlocked) or as_bool(entry.achieved) or (unlocked_map[slug] ~= nil)
+        local unlocked_at = to_seconds(entry.unlocked_at or entry.unlockedAt or entry.rtUnlocked or unlocked_map[slug])
+        local pct = as_number(entry.global_pct or entry.globalPercent or entry.unlockPercent or entry.rarity) or 0
+        if pct < 0 then pct = 0 elseif pct > 100 then pct = 100 end
+        local order = as_number(entry.order or entry.displayOrder) or idx
+        local icon_name, icon_remote = local_icon_rel(entry.icon or entry.iconUrl or entry.icon_url, slug, false)
+        local locked_name, locked_remote = local_icon_rel(
+            entry.icon_locked or entry.iconLocked or entry.lockedIconUrl or entry.iconLockedUrl, slug, true)
+
+        items[#items + 1] = {
+            slug = slug,
+            title = title,
+            description = desc,
+            points = math.floor(as_number(entry.points or entry.gamerscore) or 0),
+            category = as_string(entry.category) or "",
+            order = order,
+            hidden = as_bool(entry.hidden or entry.isSecret),
+            unlocked = unlocked,
+            unlocked_at = unlocked and unlocked_at or 0,
+            global_pct = pct,
+            icon_name = icon_name,
+            locked_name = locked_name,
+            icon_remote = icon_remote,
+            locked_remote = locked_remote,
+        }
+    end
+
+    if is_array(raw) then
+        for i, entry in ipairs(raw) do push(entry, nil, i - 1) end
+    elseif type(raw) == "table" then
+        local idx = 0
+        for slug, entry in pairs(raw) do
+            push(entry, tostring(slug), idx)
+            idx = idx + 1
+        end
+    end
+
+    table.sort(items, function(a, b)
+        if a.order ~= b.order then return a.order < b.order end
+        return a.slug < b.slug
+    end)
+
+    local out = {}
+    local unlocked_count = 0
+    for i, a in ipairs(items) do
+        if a.unlocked then unlocked_count = unlocked_count + 1 end
+        -- Local PNG (bundled or downloaded by the watcher) always wins. A remote https
+        -- URL is only a last resort, because a protected preview deployment answers it
+        -- with an HTML login page and Steam then shows a blank tile.
+        local icon, locked
+        if live then
+            icon = icon_data_url(appid, a.icon_name, a.slug, false) or a.icon_remote
+            locked = icon_data_url(appid, a.locked_name, a.slug, true) or a.locked_remote or icon
+        else
+            icon = icon_data_url(appid, a.icon_name) or a.icon_remote
+            locked = icon_data_url(appid, a.locked_name) or a.locked_remote or icon
+        end
+        out[i] = {
+            slug = a.slug,
+            title = a.title,
+            description = a.description,
+            points = a.points,
+            category = a.category,
+            order = i - 1,
+            hidden = a.hidden,
+            unlocked = a.unlocked,
+            unlocked_at = a.unlocked_at,
+            global_pct = a.global_pct,
+            icon = icon or "",
+            icon_locked = locked or "",
+        }
+    end
+    return out, unlocked_count
+end
+
+-- ---------------------------------------------------------------- dynamic supported AppIDs
+
+local function collect_supported_appids()
+    local seen = {}
+    local list = {}
+    local function add(v)
+        local n = tonumber(v)
+        if n and n > 0 then
+            n = math.floor(n)
+            if not seen[n] then
+                seen[n] = true
+                list[#list + 1] = n
+            end
+        end
+    end
+
+    -- 1. Bundled baseline games
+    for _, id in ipairs(SUPPORTED_DEFAULT) do add(id) end
+
+    -- 2. Dynamically synced supported_appids.json written by watcher
+    local sp = supported_appids_path()
+    if file_exists(sp) then
+        local text = read_file(sp)
+        local doc = text and decode_json(text) or nil
+        if type(doc) == "table" then
+            if type(doc.appids) == "table" then
+                for _, id in ipairs(doc.appids) do add(id) end
+            end
+            if type(doc.games) == "table" then
+                for _, g in ipairs(doc.games) do
+                    if type(g) == "table" then add(g.appid or g.steamAppId or g.steam_app_id) end
+                end
+            end
+            if is_array(doc) then
+                for _, id in ipairs(doc) do add(id) end
+            end
+        end
+    end
+
+    -- 3. Merged live catalog index
+    local dir, sep = library_dir()
+    local index_text = read_file(dir .. sep .. "catalog.json")
+    local index = index_text and decode_json(index_text) or nil
+    if type(index) == "table" and type(index.games) == "table" then
+        for _, g in ipairs(index.games) do
+            if type(g) == "table" then add(g.appid) end
+        end
+    end
+
+    table.sort(list)
+    return list, seen
+end
+
+local function is_supported(appid)
+    local _, seen = collect_supported_appids()
+    if seen[appid] then return true end
+    local dir, sep = library_dir()
+    if file_exists(dir .. sep .. "games" .. sep .. tostring(appid) .. ".json") then return true end
+    if file_exists(dir .. sep .. tostring(appid) .. ".json") then return true end
+    local root = plugin_root()
+    if file_exists(root .. "/data/" .. tostring(appid) .. ".json") then return true end
+    if file_exists(root .. "\\data\\" .. tostring(appid) .. ".json") then return true end
+    return false
+end
+
+local function parse_appid(v)
+    if type(v) == "table" then v = v.appid or v.appId or v[1] end
+    local n = tonumber(v)
+    if not n then return nil end
+    if n < 0 then n = n + 4294967296 end
+    return math.floor(n)
+end
+
+-- ---------------------------------------------------------------- settings & watcher lifecycle
+
+local function load_config()
+    local cfg = {
+        site_url = DEFAULT_SITE_URL,
+        username = DEFAULT_USERNAME,
+        api_token = "",
+        vercel_bypass_token = "",
+        auto_start = true,
+        games = { 21000, 213330, 32440, 32330 },
+        poll_seconds = 0.4,
+        catalog_sync_interval_seconds = 1800,
+        steam_library_export = true,
+        toast_sound_enabled = true,
+    }
+    local p = config_path()
+    if file_exists(p) then
+        local text = read_file(p)
+        local doc = text and decode_json(text) or nil
+        if type(doc) == "table" then
+            for k, v in pairs(doc) do cfg[k] = v end
+        end
+    end
+    if cfg.auto_start == nil then cfg.auto_start = true end
+    if trim(cfg.site_url) == "" then cfg.site_url = DEFAULT_SITE_URL end
+    if trim(cfg.site_url):gsub("/+$", "") == LEGACY_SITE_URL and trim(as_string(cfg.vercel_bypass_token) or "") == "" then
+        cfg.site_url = DEFAULT_SITE_URL
+    end
+    if type(cfg.api_base_url) == "string" and cfg.api_base_url:gsub("/+$", "") == LEGACY_SITE_URL and trim(as_string(cfg.vercel_bypass_token) or "") == "" then
+        cfg.api_base_url = DEFAULT_SITE_URL
+    end
+    if trim(cfg.username) == "" then cfg.username = DEFAULT_USERNAME end
+    return cfg
+end
+
+local function read_pid()
+    local p = pid_path()
+    local f = io.open(p, "rb")
+    if not f then return tracked_pid end
+    local raw = f:read("*a") or ""
+    f:close()
+    local n = tonumber(trim(raw))
+    if n and n > 0 then return math.floor(n) end
+    return tracked_pid
+end
+
+local function is_pid_running(pid)
+    pid = tonumber(pid)
+    if not pid or pid <= 0 then return false end
+    pid = math.floor(pid)
+    if is_windows() then
+        local ok, pipe = pcall(io.popen, 'tasklist /FI "PID eq ' .. tostring(pid) .. '" /NH /FO CSV 2>NUL', "r")
+        if not ok or not pipe then return false end
+        local out = pipe:read("*a") or ""
+        pipe:close()
+        return out:find('"' .. tostring(pid) .. '"', 1, true) ~= nil
+    else
+        local ok, r1, _, r3 = pcall(os.execute, "kill -0 " .. tostring(pid) .. " 2>/dev/null")
+        if not ok then return false end
+        if type(r1) == "boolean" then return r1 end
+        if type(r1) == "number" then return r1 == 0 end
+        return r3 == 0
+    end
+end
+
+local function ps_quote(s)
+    return "'" .. tostring(s or ""):gsub("'", "''") .. "'"
+end
+
+--- Pure command builder for hidden Windows watcher startup (also tested offline by test_backend.lua).
+function build_windows_launch_command(script_path, pid_file, extra_args)
+    local win_script = tostring(script_path or ""):gsub("/", "\\")
+    local win_pid = tostring(pid_file or ""):gsub("/", "\\")
+    local args_ps = "@(" .. ps_quote(win_script)
+    if type(extra_args) == "table" then
+        for _, a in ipairs(extra_args) do
+            args_ps = args_ps .. "," .. ps_quote(tostring(a))
+        end
+    end
+    args_ps = args_ps .. ")"
+
+    -- Try pythonw.exe / pyw.exe first (zero console), then py.exe / python.exe with -WindowStyle Hidden.
+    local ps = table.concat({
+        "$s=" .. ps_quote(win_script) .. ";",
+        "$a=" .. args_ps .. ";",
+        "$py=$null;",
+        "foreach($c in @('pythonw.exe','pyw.exe','py.exe','python.exe')){",
+        "  $cmd=Get-Command $c -ErrorAction SilentlyContinue;",
+        "  if($cmd){$py=$cmd.Source;break}",
+        "}",
+        "if(-not $py){exit 1}",
+        "if($py -match '(pyw?|py)\\.exe$'){$a=@('-3')+$a}",
+        "$p=Start-Process -FilePath $py -ArgumentList $a -WindowStyle Hidden -PassThru;",
+        "if($p -and $p.Id){Set-Content -Path " .. ps_quote(win_pid) .. " -Value $p.Id -Encoding ASCII}",
+    }, " ")
+
+    local escaped_ps = ps:gsub('"', '\\"')
+    return 'start "" /B powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "' .. escaped_ps .. '"'
+end
+
+local function stop_watcher_internal()
+    local pid = read_pid()
+    local stopped = false
+    if pid and is_pid_running(pid) then
+        if is_windows() then
+            pcall(os.execute, 'taskkill /PID ' .. tostring(pid) .. ' /T /F >NUL 2>&1')
+        else
+            pcall(os.execute, "kill " .. tostring(pid) .. " 2>/dev/null")
+        end
+        stopped = true
+        log_info("Stopped watcher process (PID " .. tostring(pid) .. ")")
+    end
+    tracked_pid = nil
+    pcall(os.remove, pid_path())
+    return stopped, pid
+end
+
+local function start_watcher_internal(extra_args)
+    local is_oneshot = type(extra_args) == "table" and #extra_args > 0
+    if not is_oneshot then
+        local existing = read_pid()
+        if existing and is_pid_running(existing) then
+            tracked_pid = existing
+            return true, existing, "already_running"
+        end
+    end
+
+    local script = watcher_script_path()
+    if not file_exists(script) then
+        log_warn("Bundled watcher script not found at: " .. script)
+        return false, nil, "watcher_script_missing"
+    end
+
+    local ddir = data_dir()
+    ensure_dir(ddir)
+    ensure_dir(library_dir())
+
+    if is_windows() then
+        local pid_target = is_oneshot and (ddir .. "\\sync.pid") or pid_path()
+        local cmd = build_windows_launch_command(script, pid_target, extra_args)
+        local ok = pcall(os.execute, cmd)
+        if not ok then
+            log_warn("Failed to launch Windows watcher process")
+            return false, nil, "spawn_failed"
+        end
+        log_info("Spawned hidden Windows watcher" .. (is_oneshot and " (one-shot)" or ""))
+        return true, read_pid(), "spawned"
+    else
+        local arg_str = ""
+        if is_oneshot then
+            for _, a in ipairs(extra_args) do
+                arg_str = arg_str .. " '" .. tostring(a):gsub("'", "'\\''") .. "'"
+            end
+        end
+        local s_esc = script:gsub("'", "'\\''")
+        local p_esc = pid_path():gsub("'", "'\\''")
+        local cmd
+        if is_oneshot then
+            cmd = "nohup python3 '" .. s_esc .. "'" .. arg_str .. " >/dev/null 2>&1 &"
+        else
+            cmd = "nohup python3 '" .. s_esc .. "' >/dev/null 2>&1 & echo $! > '" .. p_esc .. "'"
+        end
+        local ok = pcall(os.execute, cmd)
+        if not ok then return false, nil, "spawn_failed" end
+        local new_pid = read_pid()
+        if not is_oneshot then tracked_pid = new_pid end
+        log_info("Spawned Unix watcher (PID " .. tostring(new_pid or "?") .. ")")
+        return true, new_pid, "spawned"
+    end
+end
+
+local function build_settings_payload(extra)
+    local cfg = load_config()
+    local pid = read_pid()
+    local running = is_pid_running(pid)
+    if not running then pid = nil end
+    local has_api = trim(cfg.api_token) ~= ""
+    local has_bypass = trim(cfg.vercel_bypass_token) ~= ""
+    local has_pw = trim(cfg.password) ~= ""
+    local appids = collect_supported_appids()
+
+    local payload = {
+        ok = true,
+        version = PLUGIN_VERSION,
+        site_url = trim(cfg.site_url),
+        username = trim(cfg.username),
+        has_api_token = has_api,
+        api_token_masked = mask_secret(cfg.api_token),
+        has_bypass_token = has_bypass,
+        bypass_token_masked = mask_secret(cfg.vercel_bypass_token),
+        auto_start = cfg.auto_start ~= false,
+        configured = has_api or has_pw,
+        watcher_running = running,
+        watcher_pid = pid,
+        supported_count = #appids,
+        config_path = config_path(),
+        log_path = log_path(),
+        last_log_lines = read_last_log_lines(15),
+    }
+    if type(extra) == "table" then
+        for k, v in pairs(extra) do payload[k] = v end
+    end
+    return payload
+end
+
+-- ---------------------------------------------------------------- callables
+
+--- -> JSON string: { ok, version, appids = [...], library_dir, plugin_root }
+function list_supported_appids()
+    local dir = library_dir()
+    local appids = collect_supported_appids()
+    return encode_json({
+        ok = true,
+        version = PLUGIN_VERSION,
+        appids = appids,
+        library_dir = dir,
+        plugin_root = plugin_root(),
+    })
+end
+
+local function read_json_file(path)
+    if not file_exists(path) then return nil end
+    local text = read_file(path)
+    if not text then return nil end
+    return decode_json(text)
+end
+
+local function version_at_least(value, minimum)
+    if type(value) ~= "string" then return false end
+    local a, b, c = value:match("^(%d+)%.(%d+)%.(%d+)$")
+    local x, y, z = minimum:match("^(%d+)%.(%d+)%.(%d+)$")
+    if not a or not x then return false end
+    local av = { tonumber(a), tonumber(b), tonumber(c) }
+    local bv = { tonumber(x), tonumber(y), tonumber(z) }
+    for i = 1, 3 do
+        if av[i] ~= bv[i] then return av[i] > bv[i] end
+    end
+    return true
+end
+
+local function valid_live_doc(doc, appid)
+    if type(doc) ~= "table" or doc.format ~= "legacyachievements-live-v1" then return false end
+    if tonumber(doc.appid) ~= appid or type(doc.achievements) ~= "table" then return false end
+    if not version_at_least(doc.plugin_version, PLUGIN_VERSION) then return false end
+    local seen = {}
+    local count = 0
+    for k, a in pairs(doc.achievements) do
+        if type(k) ~= "number" or type(a) ~= "table" or type(a.slug) ~= "string" then return false end
+        if not a.slug:match("^[%w][%w%-%_%.]*$") or a.slug:find("%.%.") or seen[a.slug] then return false end
+        seen[a.slug] = true
+        count = count + 1
+    end
+    return count == #doc.achievements
+end
+
+local function collect_unlocks(doc, out)
+    if type(doc) ~= "table" then return end
+    local function add(slug, when)
+        if type(slug) == "string" then
+            local t = to_seconds(when)
+            if out[slug] == nil or (out[slug] == 0 and t > 0) then out[slug] = t end
+        end
+    end
+    local raw = doc.achievements or (is_array(doc) and doc) or {}
+    if type(raw) == "table" then
+        for key, a in pairs(raw) do
+            if type(a) == "table" and (as_bool(a.unlocked) or as_bool(a.achieved)) then
+                local slug = as_string(a.slug) or as_string(a.id) or as_string(a.apiName)
+                if not slug and type(key) == "string" then slug = key end
+                add(slug, a.unlocked_at or a.unlockedAt or a.rtUnlocked)
+            end
+        end
+    end
+    if type(doc.unlocked) == "table" then
+        if is_array(doc.unlocked) then
+            for _, slug in ipairs(doc.unlocked) do add(slug, 0) end
+        else
+            for slug, value in pairs(doc.unlocked) do
+                if value ~= false and value ~= 0 then add(slug, value) end
+            end
+        end
+    end
+end
+
+local revision_hashes = {}
+local revision_hash_count = 0
+
+local function content_hash(text)
+    local cached = revision_hashes[text]
+    if cached then return cached end
+    local h = 5381
+    for i = 1, #text do
+        h = (h * 33 + string.byte(text, i)) % 4294967296
+    end
+    local result = string.format("%.0f", h)
+    revision_hash_count = revision_hash_count + 1
+    if revision_hash_count > 1000 then
+        for k in pairs(revision_hashes) do revision_hashes[k] = nil end
+        revision_hash_count = 1
+    end
+    revision_hashes[text] = result
+    return result
+end
+
+--- appid -> JSON string:
+--- { ok, appid, source = "library" | "bundled" | "none", path, game, achievements = [...], unlocked, total, warnings = [...] }
+function get_library_achievements(appid_arg)
+    local appid = parse_appid(appid_arg)
+    if not appid then
+        return encode_json({ ok = false, error = "missing appid" })
+    end
+    if not is_supported(appid) then
+        return encode_json({ ok = false, appid = appid, error = "unsupported appid", source = "none" })
+    end
+
+    local warnings = {}
+    local dir, sep = library_dir()
+    local user_path = dir .. sep .. tostring(appid) .. ".json"
+    local bundled_path = plugin_root() .. "/data/" .. tostring(appid) .. ".json"
+    local bundled_path_win = plugin_root() .. "\\data\\" .. tostring(appid) .. ".json"
+
+    local doc, source, path
+    local live_path = dir .. sep .. "games" .. sep .. tostring(appid) .. ".json"
+    if file_exists(live_path) then
+        local live = read_json_file(live_path)
+        if valid_live_doc(live, appid) then
+            doc, source, path = live, "live", live_path
+        else
+            warnings[#warnings + 1] = "live catalog unreadable or outdated, using fallback data"
+        end
+    end
+    if not doc and file_exists(user_path) then
+        local text, err = read_file(user_path)
+        local parsed, derr
+        if text then parsed, derr = decode_json(text) end
+        if parsed then
+            doc, source, path = parsed, "library", user_path
+        else
+            warnings[#warnings + 1] = "library file unreadable (" .. tostring(err or derr) .. "), using bundled sample"
+            log_warn("Could not read " .. user_path .. ": " .. tostring(err or derr))
+        end
+    end
+    if not doc then
+        local text, err = read_file(bundled_path)
+        if not text then text, err = read_file(bundled_path_win) end
+        local parsed, derr
+        if text then parsed, derr = decode_json(text) end
+        if parsed then
+            doc, source, path = parsed, "bundled", bundled_path
+        else
+            warnings[#warnings + 1] = "bundled data unreadable: " .. tostring(err or derr)
+        end
+    end
+    if not doc then
+        return encode_json({ ok = false, appid = appid, source = "none", error = "no achievement data", warnings = warnings })
+    end
+
+    -- Built-in games always display the catalog supported by this plugin's watcher.
+    -- Preserve unlocks and rarity from cached library files written by older versions.
+    if source == "library" and (appid == 21000 or appid == 213330 or appid == 32440 or appid == 32330) then
+        local text = read_file(bundled_path)
+        if not text then text = read_file(bundled_path_win) end
+        local bundled = text and decode_json(text) or nil
+        if type(bundled) == "table" and type(bundled.achievements) == "table" then
+            local cached = {}
+            local raw = doc.achievements or (is_array(doc) and doc) or {}
+            if type(raw) == "table" then
+                for key, entry in pairs(raw) do
+                    if type(entry) == "table" then
+                        local slug = as_string(entry.slug) or as_string(entry.id) or as_string(entry.apiName)
+                        if not slug and type(key) == "string" then slug = key end
+                        if slug then cached[slug] = entry end
+                    end
+                end
+            end
+            local merged = {}
+            for i, current in ipairs(bundled.achievements) do
+                local entry = {}
+                for k, v in pairs(current) do entry[k] = v end
+                local previous = cached[current.slug]
+                entry.unlocked = false
+                entry.unlocked_at = 0
+                entry.global_pct = 0
+                entry.unlockPercent = 0
+                if previous then
+                    entry.unlocked = as_bool(previous.unlocked) or as_bool(previous.achieved)
+                    entry.unlocked_at = to_seconds(previous.unlocked_at or previous.unlockedAt or previous.rtUnlocked)
+                    entry.global_pct = as_number(previous.global_pct or previous.globalPercent or previous.unlockPercent or previous.rarity) or 0
+                    entry.unlockPercent = entry.global_pct
+                    entry.icon = previous.icon or previous.iconUrl or previous.icon_url or current.icon
+                    entry.icon_locked = previous.icon_locked or previous.lockedIconUrl or previous.iconLocked or previous.icon_locked_url or current.icon_locked
+                end
+                merged[i] = entry
+            end
+            doc = { game = doc.game or doc.title or bundled.game, achievements = merged, unlocked = doc.unlocked }
+        end
+    end
+
+    if source == "live" then
+        local unlocks = {}
+        collect_unlocks(doc, unlocks)
+        collect_unlocks(read_json_file(user_path), unlocks)
+        local state = read_json_file(dir .. sep .. tostring(appid) .. ".watcher-state.json")
+        if type(state) == "table" and type(state.unlocked) == "table" then
+            for slug, when in pairs(state.unlocked) do
+                if type(slug) == "string" then
+                    local t = to_seconds(when)
+                    if unlocks[slug] == nil or (unlocks[slug] == 0 and t > 0) then unlocks[slug] = t end
+                end
+            end
+        end
+        collect_unlocks(read_json_file(bundled_path) or read_json_file(bundled_path_win), unlocks)
+        local merged = {}
+        for i, current in ipairs(doc.achievements) do
+            local entry = {}
+            for k, v in pairs(current) do entry[k] = v end
+            if unlocks[current.slug] ~= nil then
+                entry.unlocked = true
+                entry.unlocked_at = unlocks[current.slug]
+            end
+            merged[i] = entry
+        end
+        doc = { game = doc.game, achievements = merged }
+    end
+
+    local ok, list, unlocked = pcall(normalize, doc, appid, source == "live")
+    if not ok then
+        log_warn("normalize failed for " .. tostring(appid) .. ": " .. tostring(list))
+        return encode_json({ ok = false, appid = appid, source = source, error = "could not parse achievements" })
+    end
+
+    local marker = { tostring(source), tostring(doc.game or "") }
+    for _, a in ipairs(list) do
+        marker[#marker + 1] = table.concat({
+            a.slug, a.unlocked and "1" or "0", tostring(a.unlocked_at), tostring(a.global_pct),
+            a.title, a.description, tostring(a.points), a.category, tostring(a.hidden),
+            content_hash(a.icon), content_hash(a.icon_locked)
+        }, "|")
+    end
+
+    return encode_json({
+        ok = true,
+        appid = appid,
+        source = source,
+        path = path,
+        game = as_string(doc.game) or as_string(doc.title) or "",
+        achievements = list,
+        unlocked = unlocked,
+        total = #list,
+        revision = table.concat(marker, ","),
+        warnings = warnings,
+    })
+end
+
+--- -> JSON string with non-secret settings + watcher status + recent logs
+function get_settings()
+    return encode_json(build_settings_payload())
+end
+
+--- Saves settings to %LOCALAPPDATA%\LegacyAchievements\config.json and restarts watcher.
+function save_settings(arg)
+    local incoming = nil
+    if type(arg) == "string" then
+        incoming = decode_json(arg)
+    elseif type(arg) == "table" then
+        if type(arg.payload) == "string" then
+            incoming = decode_json(arg.payload)
+        elseif type(arg.json_str) == "string" then
+            incoming = decode_json(arg.json_str)
+        elseif type(arg[1]) == "string" then
+            incoming = decode_json(arg[1])
+        else
+            incoming = arg
+        end
+    end
+    if type(incoming) ~= "table" then
+        return encode_json({ ok = false, error = "invalid settings payload" })
+    end
+
+    local cfg = load_config()
+
+    if incoming.username ~= nil then
+        local u = trim(as_string(incoming.username) or "")
+        if u ~= "" then cfg.username = u end
+    end
+
+    if incoming.site_url ~= nil then
+        local url = trim(as_string(incoming.site_url) or "")
+        if url ~= "" then
+            if not url:match("^https?://") then
+                return encode_json({ ok = false, error = "site_url must start with https:// or http://" })
+            end
+            cfg.site_url = url:gsub("/+$", "")
+        end
+    end
+
+    if incoming.clear_api_token == true then
+        cfg.api_token = ""
+    elseif type(incoming.api_token) == "string" and trim(incoming.api_token) ~= "" then
+        cfg.api_token = trim(incoming.api_token)
+    end
+
+    if incoming.clear_bypass_token == true then
+        cfg.vercel_bypass_token = ""
+    elseif type(incoming.vercel_bypass_token) == "string" and trim(incoming.vercel_bypass_token) ~= "" then
+        cfg.vercel_bypass_token = trim(incoming.vercel_bypass_token)
+    end
+
+    if incoming.auto_start ~= nil then
+        cfg.auto_start = as_bool(incoming.auto_start)
+    end
+
+    local ddir = data_dir()
+    ensure_dir(ddir)
+    ensure_dir(library_dir())
+
+    local ok, err = write_file_atomic(config_path(), encode_json(cfg) .. "\n")
+    if not ok then
+        return encode_json({ ok = false, error = "failed to write config.json: " .. tostring(err) })
+    end
+
+    log_info("Saved settings to " .. config_path() .. " (username=" .. tostring(cfg.username) .. ", auto_start=" .. tostring(cfg.auto_start) .. ")")
+
+    local restart_note = "stopped"
+    if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" then
+        stop_watcher_internal()
+        if cfg.auto_start ~= false then
+            local _, _, state = start_watcher_internal()
+            restart_note = state or "spawned"
+        end
+    else
+        restart_note = "skipped_test_env"
+    end
+
+    return encode_json(build_settings_payload({ saved = true, watcher_action = restart_note }))
+end
+
+function get_watcher_status()
+    local payload = build_settings_payload()
+    return encode_json({
+        ok = true,
+        version = PLUGIN_VERSION,
+        watcher_running = payload.watcher_running,
+        watcher_pid = payload.watcher_pid,
+        configured = payload.configured,
+        auto_start = payload.auto_start,
+        supported_count = payload.supported_count,
+        last_log_lines = payload.last_log_lines,
+    })
+end
+
+function restart_watcher()
+    stop_watcher_internal()
+    local ok, pid, state = start_watcher_internal()
+    return encode_json(build_settings_payload({
+        ok = ok,
+        watcher_action = state,
+        spawned_pid = pid,
+    }))
+end
+
+function stop_watcher()
+    local stopped, old_pid = stop_watcher_internal()
+    return encode_json(build_settings_payload({
+        ok = true,
+        stopped = stopped,
+        previous_pid = old_pid,
+    }))
+end
+
+function sync_now()
+    local ok, _, state = start_watcher_internal({ "--sync-library" })
+    return encode_json(build_settings_payload({
+        ok = ok,
+        sync_triggered = ok,
+        sync_state = state,
+    }))
+end
+
+--- Diagnostics for the console: where files are looked for and whether they exist.
+function legacy_diagnostics()
+    local dir, sep = library_dir()
+    local appids = collect_supported_appids()
+    local pid = read_pid()
+    local info = {
+        ok = true,
+        version = PLUGIN_VERSION,
+        plugin_root = plugin_root(),
+        data_dir = data_dir(),
+        library_dir = dir,
+        config_path = config_path(),
+        config_exists = file_exists(config_path()),
+        watcher_script = watcher_script_path(),
+        watcher_script_exists = file_exists(watcher_script_path()),
+        watcher_running = is_pid_running(pid),
+        watcher_pid = pid,
+        appids = appids,
+        files = {},
+    }
+    for _, id in ipairs(appids) do
+        local p = dir .. sep .. tostring(id) .. ".json"
+        info.files[tostring(id)] = {
+            library = p,
+            library_exists = file_exists(p),
+            bundled_exists = file_exists(plugin_root() .. "/data/" .. tostring(id) .. ".json"),
+        }
+    end
+    return encode_json(info)
+end
+
+-- ---------------------------------------------------------------- lifecycle
+
+local function on_load()
+    log_info("backend " .. PLUGIN_VERSION .. " loaded with Millennium " .. tostring(millennium.version and millennium.version() or "?"))
+    log_info("plugin root: " .. plugin_root())
+    log_info("data dir: " .. data_dir())
+
+    if os.getenv("LEGACYACHIEVEMENTS_NO_AUTOSTART") ~= "1" then
+        local ok_boot, boot_err = pcall(function()
+            local cfg = load_config()
+            if cfg.auto_start ~= false then
+                local ok, pid, state = start_watcher_internal()
+                log_info("auto-start watcher: ok=" .. tostring(ok) .. " state=" .. tostring(state) .. " pid=" .. tostring(pid))
+            else
+                log_info("auto-start disabled in config.json")
+            end
+        end)
+        if not ok_boot then
+            log_warn("auto-start error (non-fatal): " .. tostring(boot_err))
+        end
+    end
+
+    millennium.ready()
+end
+
+local function on_unload()
+    stop_watcher_internal()
+    log_info("backend unloaded cleanly")
+end
+
+return {
+    on_load = on_load,
+    on_unload = on_unload,
+}

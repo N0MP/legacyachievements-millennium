@@ -1,0 +1,21 @@
+{
+  "site_url": "https://legacyachievements.vercel.app",
+  "username": "",
+  "api_token": "",
+  "vercel_bypass_token": "",
+  "auto_start": true,
+  "games": [
+    21000,
+    213330,
+    32440,
+    32330
+  ],
+  "poll_seconds": 0.4,
+  "catalog_sync_interval_seconds": 1800,
+  "steam_library_export": true,
+  "toast_sound_enabled": true,
+  "toast_sound_path": "",
+  "save_dirs": {},
+  "sync_timeout_seconds": 6,
+  "auto_update_plugin": true
+}

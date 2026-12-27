@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.py[cod]
+*.tmp
+*.bak
+*.log
+.env
+.env.*
+watcher/config.json
+config.json
+*.watcher-state.json
+watcher_state.json
+*bypass_secret*
+.DS_Store

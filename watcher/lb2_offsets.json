@@ -1,0 +1,233 @@
+{
+  "format": "lb2-offsets-v1",
+  "verified": true,
+  "min_save_size": 65536,
+  "calibrated_from": "0% real user save vs 100% PC save (97,336 bytes, HMGR header 0x2028, struct base 0x2038)",
+  "note": "20/27 save-tracked achievements verified and active; 7 remaining save-tracked rules stay disabled (verified=false) so background save-diff capture remains active with zero false positives.",
+  "rules": {
+    "theatrical-pursuits": {
+      "type": "bitmask_all",
+      "offset": "0xC305",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 1 (Theatrical Pursuits) complete"
+    },
+    "harboring-a-criminal": {
+      "type": "bitmask_all",
+      "offset": "0xC319",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 2 (Harboring a Criminal) complete"
+    },
+    "arkham-asylum-antics": {
+      "type": "bitmask_all",
+      "offset": "0xC32D",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 3 (Arkham Asylum Antics) complete"
+    },
+    "asylum-assignment": {
+      "type": "bitmask_all",
+      "offset": "0xC341",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 4 (Asylum Assignment) complete"
+    },
+    "chemical-crisis": {
+      "type": "bitmask_all",
+      "offset": "0xC355",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 5 (Chemical Crisis) complete"
+    },
+    "chemical-signature": {
+      "type": "bitmask_all",
+      "offset": "0xC369",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 6 (Chemical Signature) complete"
+    },
+    "unwelcome-guests": {
+      "type": "bitmask_all",
+      "offset": "0xC37D",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 7 (Unwelcome Guests) complete"
+    },
+    "destination-metropolis": {
+      "type": "bitmask_all",
+      "offset": "0xC391",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 8 (Destination Metropolis) complete"
+    },
+    "research-and-development": {
+      "type": "bitmask_all",
+      "offset": "0xC3A5",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 9 (Research and Development) complete"
+    },
+    "down-to-earth": {
+      "type": "bitmask_all",
+      "offset": "0xC3B9",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 10 (Down to Earth) complete"
+    },
+    "underground-retreat": {
+      "type": "bitmask_all",
+      "offset": "0xC3CD",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 11 (Underground Retreat) complete"
+    },
+    "the-next-president": {
+      "type": "bitmask_all",
+      "offset": "0xC3E1",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 12 (The Next President) complete"
+    },
+    "core-instability": {
+      "type": "bitmask_all",
+      "offset": "0xC3F5",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 13 (Core Instability) complete"
+    },
+    "tower-defiance": {
+      "type": "bitmask_all",
+      "offset": "0xC409",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 14 (Tower Defiance) complete"
+    },
+    "heroes-unite": {
+      "type": "bitmask_all",
+      "offset": "0xC41D",
+      "size": 2,
+      "mask": "0x3040",
+      "verified": true,
+      "label": "Story level 15 (Heroes Unite) complete"
+    },
+    "toy-gotham": {
+      "type": "all_of",
+      "verified": true,
+      "label": "Bonus level (Toy Gotham) complete",
+      "rules": [
+        {
+          "type": "bitmask_all",
+          "offset": "0xC431",
+          "size": 2,
+          "mask": "0x3040",
+          "label": "Toy Gotham flags"
+        },
+        {
+          "type": "f32_gte",
+          "offset": "0xC438",
+          "value": 1,
+          "label": "Toy Gotham score/time"
+        }
+      ]
+    },
+    "halfway-through": {
+      "type": "f32_gte",
+      "offset": "0x202C",
+      "value": 50,
+      "verified": true,
+      "label": "50% completion"
+    },
+    "the-end": {
+      "type": "f32_gte",
+      "offset": "0x202C",
+      "value": 100,
+      "verified": true,
+      "label": "100% completion"
+    },
+    "the-house-of-luthor": {
+      "type": "u64_gte",
+      "offset": "0xC980",
+      "value": 10100000000,
+      "verified": true,
+      "label": "10,100,000,000+ Studs"
+    },
+    "extra-extra": {
+      "type": "all_of",
+      "verified": true,
+      "label": "All 20 Red Bricks collected",
+      "rules": [
+        {
+          "type": "bitmask_all",
+          "offset": "0xC958",
+          "size": 4,
+          "mask": "0x001FFFFE",
+          "label": "Red Bricks found (20 bits)"
+        },
+        {
+          "type": "bitmask_all",
+          "offset": "0xC964",
+          "size": 4,
+          "mask": "0x001FFFFE",
+          "label": "Red Bricks bought (20 bits)"
+        }
+      ]
+    },
+    "city-slicker": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All 250 Gold Bricks (computed from level + Gotham bitmasks; needs partial-save diff)"
+    },
+    "super-hero": {
+      "type": "disabled",
+      "verified": false,
+      "label": "Super Hero on all 15 levels (exact bit in 0xB041/+0/+1 needs partial-save diff)"
+    },
+    "my-hero": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All 50 Citizens in Peril (15 story + 35 Gotham bitmasks need partial-save diff)"
+    },
+    "team-building": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All characters unlocked (needs partial-save diff to separate character vs vehicle flags)"
+    },
+    "justice-league": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All Justice League characters unlocked (needs character-index mapping)"
+    },
+    "super-villain": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All Bosses unlocked (needs character-index mapping)"
+    },
+    "girl-power": {
+      "type": "disabled",
+      "verified": false,
+      "label": "All female heroes and villains unlocked (needs character-index mapping)"
+    }
+  },
+  "telemetry": {
+    "completion_f32": "0x202C",
+    "studs_u64": "0xC980",
+    "red_bricks_found_u32": "0xC958",
+    "red_bricks_bought_u32": "0xC964",
+    "playtime_sec_f32": "0xC998"
+  }
+}

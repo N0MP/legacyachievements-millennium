@@ -1,0 +1,727 @@
+{
+  "format": "lij-offsets-v1",
+  "verified": true,
+  "min_save_size": 40880,
+  "save_size": 40880,
+  "rules": {
+    "this-this-is-history": {
+      "type": "all_u8_gte",
+      "offsets": [
+        "0x9869",
+        "0x9879",
+        "0x9889",
+        "0x9899",
+        "0x98a9",
+        "0x98b9",
+        "0x98d9",
+        "0x98e9",
+        "0x98f9",
+        "0x9909",
+        "0x9919",
+        "0x9929",
+        "0x9949",
+        "0x9959",
+        "0x9969",
+        "0x9979",
+        "0x9989",
+        "0x9999"
+      ],
+      "value": 10,
+      "verified": true,
+      "label": "All 18 story levels have 10 artefact pieces",
+      "source": "100% LIJ save: 16-byte level records from 0x9864, byte +5 = 10; editor documents artifacts collected 0..10"
+    },
+    "your-mail-is-on-your-desk": {
+      "type": "all_eq",
+      "offsets": [
+        "0x986b",
+        "0x987b",
+        "0x988b",
+        "0x989b",
+        "0x98ab",
+        "0x98bb",
+        "0x98db",
+        "0x98eb",
+        "0x98fb",
+        "0x990b",
+        "0x991b",
+        "0x992b",
+        "0x994b",
+        "0x995b",
+        "0x996b",
+        "0x997b",
+        "0x998b",
+        "0x999b"
+      ],
+      "value": 1,
+      "verified": true,
+      "label": "Your mail is on your desk."
+    },
+    "fortune-glory-kid": {
+      "type": "u16_gte",
+      "offset": "0x9d64",
+      "value": 315,
+      "verified": true,
+      "label": "Completion points >= 315 (100%)",
+      "source": "LIJ1-Save-Editor validpercentages.js: 100% = 3B 01 = 315; field is u16 immediately after studs at 0x9D60"
+    },
+    "you-chose-wisely": {
+      "type": "all_of",
+      "rules": [
+        {
+          "type": "bit",
+          "offset": "0x9e4c",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e4d",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e4e",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e4f",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e50",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e51",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e52",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e53",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e54",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e55",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e56",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e57",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e59",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e5b",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e5c",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e5d",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e5e",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e65",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e66",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e67",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e69",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e6e",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e6f",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e70",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e71",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e72",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e74",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e75",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e76",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e78",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e79",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e7c",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e7d",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e7f",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e81",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e82",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e83",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e85",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e86",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e87",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e88",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e89",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e8a",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e8b",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e90",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e94",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e98",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e99",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9a",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9b",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9c",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9d",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9e",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9e9f",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ea0",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ea1",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ea5",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ea8",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9eac",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ead",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9eb2",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9eb3",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9eb9",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ebb",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ebc",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ebd",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec1",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec2",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec3",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec4",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec5",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec7",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ec8",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ed2",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ed3",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ed5",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ed9",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9eda",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9edc",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9edd",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ede",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9edf",
+          "bit": 1,
+          "verified": true
+        },
+        {
+          "type": "bit",
+          "offset": "0x9ee1",
+          "bit": 1,
+          "verified": true
+        }
+      ],
+      "verified": true,
+      "label": "You chose... wisely."
+    },
+    "there-is-nothing-to-fear-here": {
+      "type": "u8_eq",
+      "offset": "0x9867",
+      "value": 1,
+      "verified": true,
+      "label": "There is nothing to fear here."
+    },
+    "its-important-marion-trust-me": {
+      "type": "u8_eq",
+      "offset": "0x9877",
+      "value": 1,
+      "verified": true,
+      "label": "It’s important Marion, trust me."
+    },
+    "belloqs-staff-is-too-long": {
+      "type": "u8_eq",
+      "offset": "0x9887",
+      "value": 1,
+      "verified": true,
+      "label": "Belloq's staff is too long."
+    },
+    "why-did-it-have-to-be-snakes": {
+      "type": "u8_eq",
+      "offset": "0x9897",
+      "value": 1,
+      "verified": true,
+      "label": "Why did it have to be snakes?"
+    },
+    "im-making-this-up-as-i-go-along": {
+      "type": "u8_eq",
+      "offset": "0x98a7",
+      "value": 1,
+      "verified": true,
+      "label": "I’m making this up as I go along"
+    },
+    "keep-your-eyes-shut": {
+      "type": "u8_eq",
+      "offset": "0x98b7",
+      "value": 1,
+      "verified": true,
+      "label": "Keep your eyes shut!"
+    },
+    "short-round-step-on-it": {
+      "type": "u8_eq",
+      "offset": "0x98d7",
+      "value": 1,
+      "verified": true,
+      "label": "Short Round, step on it!"
+    },
+    "i-had-bugs-for-lunch": {
+      "type": "u8_eq",
+      "offset": "0x98e7",
+      "value": 1,
+      "verified": true,
+      "label": "I had bugs for lunch!"
+    },
+    "kali-ma-will-rule-the-world": {
+      "type": "u8_eq",
+      "offset": "0x98f7",
+      "value": 1,
+      "verified": true,
+      "label": "Kali Ma will rule the world!"
+    },
+    "quit-fooling-around": {
+      "type": "u8_eq",
+      "offset": "0x9907",
+      "value": 1,
+      "verified": true,
+      "label": "Quit fooling around."
+    },
+    "take-the-left-tunnel": {
+      "type": "u8_eq",
+      "offset": "0x9917",
+      "value": 1,
+      "verified": true,
+      "label": "Take the left tunnel!"
+    },
+    "prepare-to-meet-kali": {
+      "type": "u8_eq",
+      "offset": "0x9927",
+      "value": 1,
+      "verified": true,
+      "label": "Prepare to meet Kali!"
+    },
+    "x-marks-the-spot": {
+      "type": "u8_eq",
+      "offset": "0x9947",
+      "value": 1,
+      "verified": true,
+      "label": "X marks the spot!"
+    },
+    "dont-call-me-junior": {
+      "type": "u8_eq",
+      "offset": "0x9957",
+      "value": 1,
+      "verified": true,
+      "label": "DON'T call me Junior!"
+    },
+    "were-not-going-in-the-boat": {
+      "type": "u8_eq",
+      "offset": "0x9967",
+      "value": 1,
+      "verified": true,
+      "label": "We’re not going in the boat?"
+    },
+    "no-ticket": {
+      "type": "u8_eq",
+      "offset": "0x9977",
+      "value": 1,
+      "verified": true,
+      "label": "No ticket."
+    },
+    "theyre-well-out-of-range-dad": {
+      "type": "u8_eq",
+      "offset": "0x9987",
+      "value": 1,
+      "verified": true,
+      "label": "They’re well out of range dad."
+    },
+    "he-chose-poorly": {
+      "type": "u8_eq",
+      "offset": "0x9997",
+      "value": 1,
+      "verified": true,
+      "label": "He chose... poorly."
+    },
+    "that-belongs-in-a-museum": {
+      "type": "u8_eq",
+      "offset": "0x99b7",
+      "value": 1,
+      "verified": true,
+      "label": "That belongs in a museum!"
+    },
+    "you-cheat-very-big": {
+      "type": "all_eq",
+      "offsets": [
+        "0x9d38",
+        "0x9d39",
+        "0x9d3a"
+      ],
+      "value": 255,
+      "verified": true,
+      "label": "You cheat very big!"
+    }
+  },
+  "telemetry": {
+    "studs_u32": "0x9d60",
+    "completion_points_u16": "0x9d64"
+  },
+  "appid": 32330,
+  "require_checksum": true,
+  "checksum_seed": "0x5c0999",
+  "calibrated_from": "lego_classic.rs, LIJ1-Save-Editor validpercentages.js, SaveGame.Pro LIJ 100% save, MR-SEVERN transcript for level-record field order, user 0% save, MR-SEVERN reference 100% and partial saves",
+  "note": "All 24 active achievements have verified save-file rules. The 26 unimplemented achievements were set aside in v0.3.9 and backed up in backup-v0.3.8/lij_removed_26_achievements.json."
+}

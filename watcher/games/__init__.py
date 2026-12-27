@@ -1,0 +1,53 @@
+"""Game adapter registry for LegacyAchievements multi-game watcher."""
+
+from __future__ import annotations
+
+from .base import GameAdapter, diff_binary_saves, inspect_binary_save
+from .lb1_21000 import LegoBatman1Adapter
+from .lb2_213330 import LegoBatman2Adapter
+from .lij_32330 import LegoIndianaJonesAdapter
+from .tcs_32440 import LegoStarWarsTCSAdapter
+
+ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
+    21000: LegoBatman1Adapter,
+    213330: LegoBatman2Adapter,
+    32440: LegoStarWarsTCSAdapter,
+    32330: LegoIndianaJonesAdapter,
+}
+
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330)
+
+
+def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
+    ids = list(appids) if appids else list(ADAPTER_CLASSES.keys())
+    return {appid: ADAPTER_CLASSES[appid]() for appid in ids if appid in ADAPTER_CLASSES}
+
+
+def get_adapter(appid: int) -> GameAdapter:
+    if appid not in ADAPTER_CLASSES:
+        raise KeyError(f"Unsupported Steam AppID: {appid}")
+    return ADAPTER_CLASSES[appid]()
+
+
+def find_adapter_for_process(exe_name: str, adapters: dict[int, GameAdapter]) -> GameAdapter | None:
+    low = exe_name.lower()
+    for adapter in adapters.values():
+        if low in adapter.process_names:
+            return adapter
+    return None
+
+
+__all__ = [
+    "ADAPTER_CLASSES",
+    "DEFAULT_ACTIVE_APPIDS",
+    "GameAdapter",
+    "LegoBatman1Adapter",
+    "LegoBatman2Adapter",
+    "LegoStarWarsTCSAdapter",
+    "LegoIndianaJonesAdapter",
+    "create_adapters",
+    "diff_binary_saves",
+    "find_adapter_for_process",
+    "get_adapter",
+    "inspect_binary_save",
+]
