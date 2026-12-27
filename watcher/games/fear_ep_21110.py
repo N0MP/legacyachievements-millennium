@@ -1,7 +1,7 @@
-"""F.E.A.R.: Extraction Point (Steam AppID 21110) read-only RAM + save/profile adapter.
+"""F.E.A.R.: Extraction Point (Steam AppID 21110) live winmm.dll bridge + RAM + save/profile adapter.
 
-Verified against live Steam FEARXP.exe (PE timestamp 0x450B3629) + EchoPatch and
-decoded public Extraction Point saves. 100% read-only (0x0410 access mask).
+Verified against live Steam FEARXP.exe (PE timestamp 0x450B3629), FEARXP GameServer.dll
+(GamD60E.tmp, PE timestamp 0x450DA83E), EchoPatch dinput8.dll, and decoded PC Extraction Point saves.
 """
 
 from __future__ import annotations
@@ -17,6 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import fear_watcher as fw
+
+try:
+    from . import fearxp_bridge
+except ImportError:
+    import fearxp_bridge  # type: ignore[no-redef]
 
 from .base import GameAdapter
 
@@ -34,7 +39,7 @@ CLIENT_FLASHLIGHT_CHARGE_OFF = 0x211668    # double (max 20.0)
 CLIENT_FLASHLIGHT_MAX_OFF = 0x211670       # float (20.0)
 CLIENT_FLASHLIGHT_RECHARGE_OFF = 0x211674  # float (5.0)
 
-# Verified server Gam*.tmp CPlayerObj offsets (via EchoPatch-safe PlayerObjList AOB)
+# Verified server Gam*.tmp (PE 0x450DA83E) CPlayerObj offsets (via EchoPatch-safe PlayerObjList AOB)
 OFF_M_FMAXHITPOINTS = 0x754        # f32
 OFF_M_FHITPOINTS = 0x758           # f32
 OFF_M_DESTRUCTIBLEFLAGS = 0x768    # u8 (bit 0x02 = dead)
@@ -43,10 +48,15 @@ OFF_M_PAMMO = 0x824                # u32* (CArsenal.m_pAmmo -> 44 x int32)
 EP_AMMO_COUNT = 44
 OFF_M_EPLAYERSTATE = 0xB1C         # i32 (1=alive, 2=dead)
 OFF_DW_NUM_SHOTS_FIRED = 0x253C    # u32
+OFF_DW_NUM_HITS = 0x2540           # u32
 OFF_DW_NUM_ENEMY_KILLS = 0x2550    # u32
 OFF_DW_NUM_TIMES_KILLED = 0x255C   # u32
+OFF_DW_NUM_TIMES_HIT = 0x2560      # u32
 OFF_M_FSLOWMO_MAX = 0x25F0         # f32
+OFF_M_BSLOWMO_CONTROLLED = 0x25F8  # u8 (bool: player-controlled SlowMo active)
 PLAYER_READ_SIZE = 0x2620
+
+FEAR_MY_WRATH_MIN_KILLS = 180
 
 # Verified Extraction Point CArsenal.m_pAmmo indices (FEARXP_Trainer.CT + live Steam probe)
 EP_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
@@ -70,6 +80,9 @@ EP_AMMO_INDEX_TO_WEAPON: dict[int, str] = {
 EP_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int, str], ...] = (
     ("laser-showoff-ep", "laser_carbine", 30, "Type-12 Laser Carbine"),
     ("minigun-marauder-ep", "minigun", 30, "TG-2A Minigun"),
+    ("boomstick-ep", "shotgun", 40, "VK-12 Combat Shotgun"),
+    ("nail-gunner-ep", "penetrator", 30, "HV Penetrator"),
+    ("turret-master-ep", "deployable_turret", 15, "Deployable Turret"),
 )
 
 EP_WORLDS: tuple[str, ...] = (
@@ -89,6 +102,7 @@ EP_WORLDS: tuple[str, ...] = (
 )
 
 EP_TRANSITIONS: dict[tuple[str, str], str] = {
+    ("church_02", "warehouse_01"): "church-of-fear",
     ("warehouse_02", "warehouse_03"): "entering-desolation",
     ("subway_03", "office_01"): "confronting-the-leviathans",
 }
@@ -131,67 +145,180 @@ def scan_ep_phones(data: bytes) -> list[str]:
     return found
 
 
+# 25 achievements — EXACT total = 1,000 pts (all 9 existing slugs preserved untouched)
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
+    "church-of-fear": {
+        "title": "Sanctuary Lost",
+        "description": "Escape the Church and reach the Warehouse in Extraction Point.",
+        "points": 20,
+        "category": "Progression",
+        "hidden": False,
+    },
     "entering-desolation": {
         "title": "Entering Desolation",
         "description": 'Complete the Extraction Point campaign through "Holiday".',
-        "points": 80,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "confronting-the-leviathans": {
         "title": "Confronting the Leviathans",
         "description": 'Complete the Extraction Point campaign through "The L".',
-        "points": 100,
+        "points": 40,
         "category": "Progression",
         "hidden": False,
     },
     "living-in-fear": {
         "title": "Living in Fear",
         "description": "Complete the Extraction Point campaign.",
-        "points": 120,
+        "points": 60,
         "category": "Completion",
         "hidden": False,
     },
     "mastery-of-fear": {
         "title": "Mastery of Fear",
         "description": "Complete the Extraction Point campaign on Extreme.",
-        "points": 220,
+        "points": 100,
         "category": "Completion",
         "hidden": False,
     },
     "achievement-boost": {
         "title": "Achievement Boost",
         "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
-        "points": 120,
+        "points": 50,
         "category": "Collection",
         "hidden": False,
     },
     "take-a-message": {
         "title": "Take a Message",
         "description": "Answer all phone messages in the Extraction Point campaign.",
-        "points": 100,
+        "points": 40,
         "category": "Collection",
         "hidden": False,
     },
     "no-batteries": {
         "title": "No Batteries",
         "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
-        "points": 100,
+        "points": 50,
         "category": "Challenge",
+        "hidden": False,
+    },
+    "fear-my-wrath": {
+        "title": "Fear My Wrath",
+        "description": "Kill every enemy in the Extraction Point campaign.",
+        "points": 80,
+        "category": "Challenge",
+        "hidden": False,
+    },
+    "survivalist-ep": {
+        "title": "Survivalist - EP",
+        "description": "Complete the Extraction Point campaign without dying.",
+        "points": 60,
+        "category": "Challenge",
+        "hidden": False,
+    },
+    "real-time-ep": {
+        "title": "Real Time - EP",
+        "description": "Complete the Extraction Point campaign without using SlowMo.",
+        "points": 50,
+        "category": "Challenge",
+        "hidden": False,
+    },
+    "no-juice-ep": {
+        "title": "No Juice - EP",
+        "description": "Complete the Extraction Point campaign without using any boosters.",
+        "points": 50,
+        "category": "Challenge",
+        "hidden": False,
+    },
+    "slow-jo-ep": {
+        "title": "Slow Jo - EP",
+        "description": "Kill 5 enemies with one SlowMo use in the Extraction Point campaign.",
+        "points": 30,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "explosives-expert-ep": {
+        "title": "Explosives Expert - EP",
+        "description": "Kill 3 or more enemies with a single N6A3, AT-S, or M77 in the Extraction Point campaign.",
+        "points": 30,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "dead-eye-ep": {
+        "title": "Dead Eye - EP",
+        "description": "Kill 75 enemies with headshots in the Extraction Point campaign.",
+        "points": 35,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "environmentalist-ep": {
+        "title": "Environmentalist - EP",
+        "description": "Kill 10 enemies with barrels, fire extinguishers, or fuse boxes in the Extraction Point campaign.",
+        "points": 25,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "brawler-ep": {
+        "title": "Brawler - EP",
+        "description": "Kill 20 enemies with Punches or Rifle Butts in the Extraction Point campaign.",
+        "points": 25,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "black-belt-ep": {
+        "title": "Black Belt - EP",
+        "description": "Kill 20 enemies with Roundhouse Kicks, Flying Kicks, or Slide Tackles in the Extraction Point campaign.",
+        "points": 25,
+        "category": "Combat",
         "hidden": False,
     },
     "laser-showoff-ep": {
         "title": "Laser Showoff - EP",
         "description": "Kill 30 enemies with the Type-12 Laser Carbine in the Extraction Point campaign.",
-        "points": 80,
+        "points": 30,
         "category": "Combat",
         "hidden": False,
     },
     "minigun-marauder-ep": {
         "title": "Minigun Marauder - EP",
         "description": "Kill 30 enemies with the TG-2A Minigun in the Extraction Point campaign.",
-        "points": 80,
+        "points": 30,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "turret-master-ep": {
+        "title": "Turret Master - EP",
+        "description": "Kill 15 enemies with Deployable Turrets in the Extraction Point campaign.",
+        "points": 30,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "heavy-metal-ep": {
+        "title": "Heavy Metal - EP",
+        "description": "Destroy 3 REV6 Powered Armor units in the Extraction Point campaign.",
+        "points": 30,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "ghost-buster-ep": {
+        "title": "Ghost Hunter - EP",
+        "description": "Defeat 10 Phantoms in the Extraction Point campaign.",
+        "points": 25,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "boomstick-ep": {
+        "title": "Pumpshotty Ownage - EP",
+        "description": "Kill 40 enemies with the VK-12 Combat Shotgun in the Extraction Point campaign.",
+        "points": 25,
+        "category": "Combat",
+        "hidden": False,
+    },
+    "nail-gunner-ep": {
+        "title": "Perforator - EP",
+        "description": "Kill 30 enemies with the HV Penetrator in the Extraction Point campaign.",
+        "points": 20,
         "category": "Combat",
         "hidden": False,
     },
@@ -268,6 +395,7 @@ class EpRamSnapshot:
     hp: float = 0.0
     max_hp: float = 0.0
     max_slowmo: float = 0.0
+    slowmo_controlled: bool = False
     shots_fired: int = 0
     enemy_kills: int = 0
     times_killed: int = 0
@@ -327,7 +455,6 @@ class EpMemoryReader:
         if self.exe_base == 0:
             return False
 
-        # Identify server module via PlayerObjList AOB and client module via flashlight constants
         for low, base, size in gam_candidates:
             if self.server_base == 0 and size >= 0x200000:
                 img = self.backend.read_bytes(base, size)
@@ -411,6 +538,7 @@ class EpMemoryReader:
         snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
         snap.times_killed = struct.unpack_from("<I", pbuf, OFF_DW_NUM_TIMES_KILLED)[0]
         snap.max_slowmo = struct.unpack_from("<f", pbuf, OFF_M_FSLOWMO_MAX)[0]
+        snap.slowmo_controlled = pbuf[OFF_M_BSLOWMO_CONTROLLED] != 0
         h_wep = struct.unpack_from("<I", pbuf, OFF_M_HCURWEAPON)[0]
         snap.cur_weapon_handle = h_wep
         if h_wep:
@@ -442,24 +570,30 @@ class EpAchievementTracker:
 
     def __init__(self, state_path: Path | None = None) -> None:
         self.state_path = state_path or default_ep_state_path()
-        self.state: dict[str, Any] = self._load_state()
+        self.state = self._load_state()
         self._last_world: str = ""
         self._hospital03_active_gameplay: bool = False
         self._prev_cutscene: int = 0
+        self._prev_times_killed: int | None = None
         self._weapon_attributor = fw.WeaponKillAttributor(EP_AMMO_INDEX_TO_WEAPON)
 
     def _default_state(self) -> dict[str, Any]:
         return {
-            "version": 1,
+            "version": 2,
             "unlocked": {},
             "profile_difficulty": None,
             "run_started": False,
             "run_min_difficulty": None,
             "run_flashlight_depleted": False,
+            "run_died": False,
+            "run_slowmo_used": False,
+            "run_booster_used": False,
+            "run_campaign_kills": 0,
             "save_last_world": "",
             "endgame_seen": False,
             "collected_phones": [],
             "weapon_kills": {},
+            "live_stats": {},
         }
 
     def _load_state(self) -> dict[str, Any]:
@@ -486,6 +620,7 @@ class EpAchievementTracker:
         self._last_world = ""
         self._hospital03_active_gameplay = False
         self._prev_cutscene = 0
+        self._prev_times_killed = None
         self._weapon_attributor.reset()
 
     def _mark_unlocked(self, out: list[tuple[str, str]], slug: str, reason: str) -> None:
@@ -501,6 +636,10 @@ class EpAchievementTracker:
         self.state["run_started"] = True
         self.state["run_min_difficulty"] = diff
         self.state["run_flashlight_depleted"] = False
+        self.state["run_died"] = False
+        self.state["run_slowmo_used"] = False
+        self.state["run_booster_used"] = False
+        self.state["run_campaign_kills"] = 0
 
     def set_profile_difficulty(self, difficulty: int | None) -> None:
         if difficulty is None or not (0 <= difficulty <= 3):
@@ -521,8 +660,92 @@ class EpAchievementTracker:
             diff = self.state.get("profile_difficulty")
         if diff == 3:
             self._mark_unlocked(out, "mastery-of-fear", f"Completed Extraction Point on Extreme ({source})")
-        if self.state.get("run_started") and not self.state.get("run_flashlight_depleted"):
-            self._mark_unlocked(out, "no-batteries", f"Completed Extraction Point without depleting flashlight ({source})")
+        if self.state.get("run_started"):
+            if not self.state.get("run_flashlight_depleted"):
+                self._mark_unlocked(out, "no-batteries", f"Completed Extraction Point without depleting flashlight ({source})")
+            if not self.state.get("run_died"):
+                self._mark_unlocked(out, "survivalist-ep", f"Completed Extraction Point without dying ({source})")
+            if not self.state.get("run_slowmo_used"):
+                self._mark_unlocked(out, "real-time-ep", f"Completed Extraction Point without SlowMo ({source})")
+            if not self.state.get("run_booster_used"):
+                self._mark_unlocked(out, "no-juice-ep", f"Completed Extraction Point without boosters ({source})")
+            ckills = int(self.state.get("run_campaign_kills") or 0)
+            if ckills >= FEAR_MY_WRATH_MIN_KILLS:
+                self._mark_unlocked(out, "fear-my-wrath", f"Killed {ckills} enemies in Extraction Point ({source})")
+
+    def _check_weapon_targets(self, out: list[tuple[str, str]]) -> None:
+        wkills = self.state.get("weapon_kills") or {}
+        for slug, wkey, target, label in EP_WEAPON_KILL_TARGETS:
+            cnt = int(wkills.get(wkey) or 0)
+            if cnt >= target:
+                self._mark_unlocked(out, slug, f"{cnt}/{target} kills with {label}")
+
+    def process_live_bridge_state(self, doc: dict[str, Any]) -> list[tuple[str, str]]:
+        """Ingest live state JSON written by fearxp_winmm_bridge.dll."""
+        out: list[tuple[str, str]] = []
+        if not isinstance(doc, dict):
+            return out
+        dirty = False
+
+        for slug in doc.get("unlocked") or []:
+            if isinstance(slug, str) and slug in ACHIEVEMENT_CATALOG:
+                if slug not in self.state["unlocked"]:
+                    self._mark_unlocked(out, slug, "Live winmm bridge unlock")
+                    dirty = True
+
+        stats = doc.get("stats")
+        if isinstance(stats, dict):
+            live_stats = self.state.setdefault("live_stats", {})
+            for k, v in stats.items():
+                if isinstance(v, int) and not isinstance(v, bool):
+                    prev = int(live_stats.get(k) or 0)
+                    if v > prev:
+                        live_stats[k] = v
+                        dirty = True
+
+            if stats.get("slowmo_used_in_run") is True and not self.state.get("run_slowmo_used"):
+                self.state["run_slowmo_used"] = True
+                dirty = True
+            if stats.get("player_died_in_run") is True and not self.state.get("run_died"):
+                self.state["run_died"] = True
+                dirty = True
+
+            ck = int(stats.get("campaign_kills") or 0)
+            if ck > int(self.state.get("run_campaign_kills") or 0):
+                self.state["run_campaign_kills"] = ck
+                dirty = True
+
+            if int(stats.get("max_explosive_multikill") or 0) >= 3:
+                self._mark_unlocked(out, "explosives-expert-ep", "Bridge: 3+ kills with single explosive")
+            if int(stats.get("environmental_kills") or 0) >= 10:
+                self._mark_unlocked(out, "environmentalist-ep", "Bridge: 10+ environmental kills")
+            if int(stats.get("max_slowmo_kills") or 0) >= 5:
+                self._mark_unlocked(out, "slow-jo-ep", "Bridge: 5+ kills in single SlowMo")
+            if int(stats.get("headshot_kills") or 0) >= 75:
+                self._mark_unlocked(out, "dead-eye-ep", "Bridge: 75+ headshot kills")
+            if int(stats.get("punch_melee_kills") or 0) >= 20:
+                self._mark_unlocked(out, "brawler-ep", "Bridge: 20+ punch/rifle-butt kills")
+            if int(stats.get("kick_melee_kills") or 0) >= 20:
+                self._mark_unlocked(out, "black-belt-ep", "Bridge: 20+ kick/slide-tackle kills")
+            if int(stats.get("turret_kills") or 0) >= 15:
+                self._mark_unlocked(out, "turret-master-ep", "Bridge: 15+ Deployable Turret kills")
+            if int(stats.get("rev6_kills") or 0) >= 3:
+                self._mark_unlocked(out, "heavy-metal-ep", "Bridge: 3+ REV6 Powered Armor kills")
+            if int(stats.get("phantom_kills") or 0) >= 10:
+                self._mark_unlocked(out, "ghost-buster-ep", "Bridge: 10+ Phantom kills")
+
+        wmap = doc.get("weapon_kills")
+        if isinstance(wmap, dict):
+            wkills = self.state.setdefault("weapon_kills", {})
+            for wkey, val in wmap.items():
+                if isinstance(wkey, str) and isinstance(val, int) and val > int(wkills.get(wkey) or 0):
+                    wkills[wkey] = val
+                    dirty = True
+            self._check_weapon_targets(out)
+
+        if dirty or out:
+            self.save_state()
+        return out
 
     def process_ram_snapshot(self, snap: EpRamSnapshot) -> list[tuple[str, str]]:
         out: list[tuple[str, str]] = []
@@ -550,14 +773,34 @@ class EpAchievementTracker:
 
         alive = snap.player_ptr != 0 and snap.player_state == 1 and (snap.destructible_flags & 0x02) == 0
 
-        # Boosters (verified PC cap: max_hp >= 155, max_slowmo >= 12.25)
+        # Death tracking for Survivalist - EP
+        if snap.player_ptr != 0:
+            if snap.player_state == 2 or (snap.destructible_flags & 0x02) != 0:
+                if not self.state.get("run_died"):
+                    self.state["run_died"] = True
+                    dirty = True
+            if self._prev_times_killed is not None and snap.times_killed > self._prev_times_killed:
+                if not self.state.get("run_died"):
+                    self.state["run_died"] = True
+                    dirty = True
+            self._prev_times_killed = snap.times_killed
+
+            if snap.slowmo_controlled and not self.state.get("run_slowmo_used"):
+                self.state["run_slowmo_used"] = True
+                dirty = True
+
+        # Boosters (verified PC cap: max_hp >= 155, max_slowmo >= 12.25; baseline 100 HP / 10s SlowMo)
         if snap.player_ptr != 0 and math.isfinite(snap.max_hp) and math.isfinite(snap.max_slowmo):
             if 100.0 <= snap.max_hp <= 250.0 and 10.0 <= snap.max_slowmo <= 20.0:
+                if snap.max_hp > 100.5 or snap.max_slowmo > 10.5:
+                    if not self.state.get("run_booster_used"):
+                        self.state["run_booster_used"] = True
+                        dirty = True
                 if snap.max_hp >= 155.0 and snap.max_slowmo >= 12.25:
                     self._mark_unlocked(out, "achievement-boost", f"RAM max HP {snap.max_hp:.0f} & SlowMo {snap.max_slowmo:.2f}s")
                     dirty = True
 
-        # Weapon-specific kill tracking (HRECORD name + CArsenal.m_pAmmo)
+        # Weapon-specific kill tracking fallback (HRECORD name + CArsenal.m_pAmmo)
         if snap.player_ptr != 0:
             attributed = self._weapon_attributor.process_sample(
                 player_ptr=snap.player_ptr,
@@ -569,13 +812,14 @@ class EpAchievementTracker:
             )
             if attributed:
                 wkills = self.state.setdefault("weapon_kills", {})
+                total_delta = 0
                 for wkey, dk in attributed:
                     wkills[wkey] = int(wkills.get(wkey) or 0) + dk
+                    total_delta += dk
+                if total_delta > 0:
+                    self.state["run_campaign_kills"] = int(self.state.get("run_campaign_kills") or 0) + total_delta
                 dirty = True
-                for slug, wkey, target, label in EP_WEAPON_KILL_TARGETS:
-                    cnt = int(wkills.get(wkey) or 0)
-                    if cnt >= target:
-                        self._mark_unlocked(out, slug, f"{cnt}/{target} kills with {label}")
+                self._check_weapon_targets(out)
 
         # Flashlight battery check (persist failure across reloads)
         if alive and snap.cutscene == 0 and snap.flashlight_charge is not None:
@@ -584,8 +828,7 @@ class EpAchievementTracker:
                     self.state["run_flashlight_depleted"] = True
                     dirty = True
 
-        # Campaign completion on Hospital_03 (Interval 06 - Epilogue):
-        # E01-CAM-EndCam / E01-CAM-EndCredits are the ONLY Camera objects in Hospital_03.
+        # Campaign completion on Hospital_03 (Interval 06 - Epilogue)
         if world == "hospital_03":
             if alive and snap.cutscene == 0:
                 self._hospital03_active_gameplay = True
@@ -623,6 +866,10 @@ class EpAchievementTracker:
         max_hp = parsed_sav.get("max_health")
         max_slowmo = parsed_sav.get("max_slowmo")
         if max_hp is not None and max_slowmo is not None:
+            if max_hp > 100.5 or max_slowmo > 10.5:
+                if not self.state.get("run_booster_used"):
+                    self.state["run_booster_used"] = True
+                    dirty = True
             if max_hp >= 155 and max_slowmo >= 12.25:
                 self._mark_unlocked(out, "achievement-boost", f"Save max HP {max_hp} & SlowMo {max_slowmo:.2f}s")
                 dirty = True
@@ -687,8 +934,45 @@ class FearExtractionPointAdapter(GameAdapter):
     catalog = _build_catalog()
     detection_status = "full"
 
-    def __init__(self, state_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        state_path: Path | None = None,
+        live_path: Path | None = None,
+        game_dirs: list[Path] | None = None,
+    ) -> None:
         self.tracker = EpAchievementTracker(state_path=state_path)
+        self._live_path = live_path
+        self._game_dirs = game_dirs
+        self._live_cache_key: tuple[Any, ...] | None = None
+        self._bridge_status: dict[str, str] = {}
+
+    def _ensure_bridges(self) -> None:
+        try:
+            dirs = self._game_dirs if self._game_dirs is not None else fearxp_bridge.discover_game_dirs()
+            running = fearxp_bridge._fearxp_running() if dirs else False
+            for game in dirs:
+                status = fearxp_bridge.install_bridge(game, running=running)
+                if self._bridge_status.get(str(game)) != status:
+                    fearxp_bridge.LOG.info("F.E.A.R. EP winmm bridge %s: %s", game, status)
+                    self._bridge_status[str(game)] = status
+        except Exception as exc:
+            fearxp_bridge.LOG.warning("F.E.A.R. EP bridge discovery skipped: %s", exc)
+
+    def poll_live(self) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        self._ensure_bridges()
+        path = self._live_path or fearxp_bridge.live_state_path()
+        try:
+            st = path.stat()
+            key = (str(path), st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino)
+            if key != self._live_cache_key:
+                doc = fearxp_bridge.read_live_state_doc(path)
+                if doc is not None:
+                    out.extend(self.tracker.process_live_bridge_state(doc))
+                    self._live_cache_key = key
+        except OSError:
+            pass
+        return out
 
     def save_dirs(self, extra_dirs: list[str] | None = None) -> list[Path]:
         dirs = default_ep_roots(extra_dirs)
@@ -699,26 +983,22 @@ class FearExtractionPointAdapter(GameAdapter):
                 dirs.append(p)
         return dirs
 
-    def list_save_files(self, extra_dirs: list[str] | None = None) -> list[Path]:
+    def list_save_files(self, roots: list[Path]) -> list[Path]:
         files: list[Path] = []
         seen: set[str] = set()
-        for root in self.save_dirs(extra_dirs):
+        for root in roots:
             if not root.is_dir():
                 continue
-            profiles_dir = root / "Profiles"
-            if profiles_dir.is_dir():
-                for p in sorted(profiles_dir.glob("Profile*.gdb")):
+            for name in ("Game.ini", "Profile000.gdb"):
+                p = root / name
+                if p.is_file():
                     key = str(p).lower()
-                    if p.is_file() and key not in seen:
+                    if key not in seen:
                         seen.add(key)
                         files.append(p)
-            game_ini = root / "Game.ini"
-            if game_ini.is_file():
-                key = str(game_ini).lower()
-                if key not in seen:
-                    seen.add(key)
-                    files.append(game_ini)
-            save_root = root / "Save" if (root / "Save").is_dir() else root
+            save_root = root / "Save"
+            if not save_root.is_dir():
+                continue
             for p in sorted(save_root.rglob("*")):
                 if not p.is_file():
                     continue
@@ -738,7 +1018,8 @@ class FearExtractionPointAdapter(GameAdapter):
             gdb = fw.parse_gdb_bytes(data)
             if gdb is None:
                 return None
-            return {"kind": "gdb", "difficulty": fw.extract_profile_difficulty(gdb)}
+            diff = fw.extract_profile_difficulty(gdb)
+            return {"kind": "gdb", "difficulty": diff}
         if len(data) >= 8 and data[:8] == fw._SAV_HEADER:
             sav = fw.parse_fear_sav(data)
             if sav is not None:

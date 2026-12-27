@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.37.0"
+WATCHER_VERSION = "0.38.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -1253,6 +1253,35 @@ class MultiGameWatcher:
                 except Exception as exc:
                     log(f"[{appid}] Telemetry poll skipped ({type(exc).__name__}).")
 
+    def poll_fear_live_bridges(self) -> None:
+        """Install F.E.A.R. bridges before launch and collect live unlocks outside RAM polling."""
+        polled = getattr(self, "_fear_live_polled", set())
+        self._fear_live_polled = set()
+        if getattr(self.args, "dry_run", False):
+            return
+        now = time.monotonic()
+        active = self.active_process[0] if self.active_process else None
+        previous = getattr(self, "_fear_live_previous", None)
+        if previous is None:
+            previous = self._fear_live_previous = {}
+        for appid in (21090, 21110):
+            adapter = self.adapters.get(appid)
+            if adapter is None or not hasattr(adapter, "poll_live"):
+                continue
+            last = previous.get(appid)
+            is_active = active == appid
+            if appid in polled:
+                previous[appid] = (now, is_active)
+                continue
+            if not is_active and last is not None and not last[1] and now - last[0] < 10.0:
+                continue
+            previous[appid] = (now, is_active)
+            try:
+                for slug, reason in adapter.poll_live():
+                    self.announce(appid, slug, reason, sync=not self.args.no_sync)
+            except Exception as exc:
+                log(f"[{appid}] Live bridge poll skipped ({type(exc).__name__}).")
+
     def capture_calibration(self) -> None:
         try:
             self.calibration.poll(self.adapters, lambda aid: _extra_save_dirs(self.cfg, aid))
@@ -1380,6 +1409,8 @@ class MultiGameWatcher:
         for slug, reason in tracker.process_ram_snapshot(snap):
             self.announce(21090, slug, reason, sync=not self.args.no_sync)
         if hasattr(adapter, "poll_live"):
+            self._fear_live_polled = getattr(self, "_fear_live_polled", set())
+            self._fear_live_polled.add(21090)
             for slug, reason in adapter.poll_live():
                 self.announce(21090, slug, reason, sync=not self.args.no_sync)
 
@@ -1405,6 +1436,12 @@ class MultiGameWatcher:
             return
         for slug, reason in tracker.process_ram_snapshot(snap):
             self.announce(21110, slug, reason, sync=not self.args.no_sync)
+        if hasattr(adapter, "poll_live"):
+            self._fear_live_polled = getattr(self, "_fear_live_polled", set())
+            self._fear_live_polled.add(21110)
+            for slug, reason in adapter.poll_live():
+                self.announce(21110, slug, reason, sync=not self.args.no_sync)
+
 
     def _poll_fear_pm_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
         if self.fear_pm_memory is None or 21120 not in self.adapters:
@@ -1592,6 +1629,7 @@ class MultiGameWatcher:
                             log(f"[{aid}] Could not apply live catalog ({type(exc).__name__}).")
                 self.reload_rules()
                 self.poll_processes(inspect=inspect)
+                self.poll_fear_live_bridges()
                 self.poll_saves(announce_missing=False)
                 self.poll_telemetry()
                 self.capture_calibration()
