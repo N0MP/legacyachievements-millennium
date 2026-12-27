@@ -178,6 +178,12 @@ def initialize(primary: Path, fallback: Path, defaults: dict, explicit: Path | N
         if not any(str(g) == "8400" for g in result["games"]):
             result["games"].append(8400)
         result["geowars_8400_added"] = True
+    if (saved and isinstance(result.get("games"), list) and result["games"]
+            and 24880 in (defaults.get("games") or [])
+            and not result.get("saboteur_24880_added")):
+        if not any(str(g) == "24880" for g in result["games"]):
+            result["games"].append(24880)
+        result["saboteur_24880_added"] = True
 
     if result != saved or not target.exists():
         try:

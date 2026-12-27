@@ -1,0 +1,1384 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 24880,
+  "game": "The Saboteur",
+  "description": "Set in Nazi-occupied Paris during World War II, play as Irish racing mechanic Sean Devlin fighting to liberate the city alongside the French Resistance.",
+  "note": "45 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "knockwurst",
+      "title": "Knockwurst",
+      "description": "You bested your opponents in the bar fight.",
+      "points": 10,
+      "category": "Progression",
+      "order": 0,
+      "hidden": true,
+      "icon": "icons/24880/knockwurst.png",
+      "lockedIcon": "icons/24880/locked/knockwurst.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "knockwurst",
+        "internal_id": 0,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 0,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_1_BarFight"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "out-of-the-frying-pan",
+      "title": "Out of the Frying Pan",
+      "description": "You escaped from Germany.",
+      "points": 30,
+      "category": "Progression",
+      "order": 1,
+      "hidden": true,
+      "icon": "icons/24880/out-of-the-frying-pan.png",
+      "lockedIcon": "icons/24880/locked/out-of-the-frying-pan.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "out-of-the-frying-pan",
+        "internal_id": 1,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 1,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_1_Escape"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "crashlander",
+      "title": "Crashlander",
+      "description": "You sent the Nazi zeppelin up in flames.",
+      "points": 30,
+      "category": "Progression",
+      "order": 2,
+      "hidden": true,
+      "icon": "icons/24880/crashlander.png",
+      "lockedIcon": "icons/24880/locked/crashlander.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "crashlander",
+        "internal_id": 2,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 2,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "SOE_Zeppelin"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "bridge-buster",
+      "title": "Bridge Buster",
+      "description": "You destroyed the train.",
+      "points": 30,
+      "category": "Progression",
+      "order": 3,
+      "hidden": true,
+      "icon": "icons/24880/bridge-buster.png",
+      "lockedIcon": "icons/24880/locked/bridge-buster.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "bridge-buster",
+        "internal_id": 3,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 3,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "SOE_2_Mission_2"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "repo-man",
+      "title": "Repo Man",
+      "description": "You recovered the Aurora.",
+      "points": 30,
+      "category": "Progression",
+      "order": 4,
+      "hidden": true,
+      "icon": "icons/24880/repo-man.png",
+      "lockedIcon": "icons/24880/locked/repo-man.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "repo-man",
+        "internal_id": 4,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 4,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "SOE_1_Mission_7"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "rescue",
+      "title": "Rescue",
+      "description": "You rescued Veronique.",
+      "points": 40,
+      "category": "Progression",
+      "order": 5,
+      "hidden": true,
+      "icon": "icons/24880/rescue.png",
+      "lockedIcon": "icons/24880/locked/rescue.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "rescue",
+        "internal_id": 5,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 5,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Paris_6_Mission_1"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "pole-position",
+      "title": "Pole Position",
+      "description": "You beat Dierker in the Parisian race.",
+      "points": 40,
+      "category": "Progression",
+      "order": 6,
+      "hidden": true,
+      "icon": "icons/24880/pole-position.png",
+      "lockedIcon": "icons/24880/locked/pole-position.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "pole-position",
+        "internal_id": 6,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 6,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_3_Mission_1"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "payback",
+      "title": "Payback",
+      "description": "You blew up \"Doppelsieg.\"",
+      "points": 50,
+      "category": "Progression",
+      "order": 7,
+      "hidden": true,
+      "icon": "icons/24880/payback.png",
+      "lockedIcon": "icons/24880/locked/payback.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "payback",
+        "internal_id": 7,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 7,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_3_Mission_3"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "the-legend-begins",
+      "title": "The Legend Begins",
+      "description": "You completed The Saboteur.",
+      "points": 100,
+      "category": "Progression",
+      "order": 8,
+      "hidden": true,
+      "icon": "icons/24880/the-legend-begins.png",
+      "lockedIcon": "icons/24880/locked/the-legend-begins.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "the-legend-begins",
+        "internal_id": 8,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 8,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_3_Mission_2"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "tourist",
+      "title": "Tourist",
+      "description": "Collect all monument postcards.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/24880/tourist.png",
+      "lockedIcon": "icons/24880/locked/tourist.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "tourist",
+        "internal_id": 9,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 9,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "ambient_rule": "tourist"
+        }
+      }
+    },
+    {
+      "slug": "hell-on-wheels",
+      "title": "Hell on Wheels",
+      "description": "Complete and win all freeplay races.",
+      "points": 10,
+      "category": "Progression",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/24880/hell-on-wheels.png",
+      "lockedIcon": "icons/24880/locked/hell-on-wheels.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "hell-on-wheels",
+        "internal_id": 10,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 10,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "FP_CountryRace_2"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "weapon-master",
+      "title": "Weapon Master",
+      "description": "Purchase all weapons available in the shops.",
+      "points": 35,
+      "category": "Collection",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/24880/weapon-master.png",
+      "lockedIcon": "icons/24880/locked/weapon-master.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "weapon-master",
+        "internal_id": 11,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 11,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "solid-gold",
+      "title": "Solid Gold",
+      "description": "Complete all gold level perks.",
+      "points": 50,
+      "category": "Collection",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/24880/solid-gold.png",
+      "lockedIcon": "icons/24880/locked/solid-gold.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "solid-gold",
+        "internal_id": 12,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 12,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "perk_rule": "all_gold"
+        }
+      }
+    },
+    {
+      "slug": "saint-honore",
+      "title": "Saint Honoré",
+      "description": "Spend 75,000 contraband.",
+      "points": 15,
+      "category": "Collection",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/24880/saint-honore.png",
+      "lockedIcon": "icons/24880/locked/saint-honore.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "saint-honore",
+        "internal_id": 13,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 13,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "total_contraband_spent",
+            "gte": 75000
+          }
+        }
+      }
+    },
+    {
+      "slug": "demolition-derby",
+      "title": "Demolition Derby",
+      "description": "Destroy 50 vehicles.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/24880/demolition-derby.png",
+      "lockedIcon": "icons/24880/locked/demolition-derby.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "demolition-derby",
+        "internal_id": 14,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 14,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "vehicles_destroyed",
+            "gte": 50
+          }
+        }
+      }
+    },
+    {
+      "slug": "fenderbender",
+      "title": "Fenderbender",
+      "description": "You crashed Dierker's car.",
+      "points": 10,
+      "category": "Progression",
+      "order": 15,
+      "hidden": true,
+      "icon": "icons/24880/fenderbender.png",
+      "lockedIcon": "icons/24880/locked/fenderbender.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "fenderbender",
+        "internal_id": 15,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 15,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_1_GetCaught"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "top-o-the-world",
+      "title": "Top o' the World",
+      "description": "Climb to the top of the Eiffel Tower.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/24880/top-o-the-world.png",
+      "lockedIcon": "icons/24880/locked/top-o-the-world.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "top-o-the-world",
+        "internal_id": 16,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 16,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "EIFFEL",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "topspot_p3_all"
+        }
+      }
+    },
+    {
+      "slug": "liberator-of-france",
+      "title": "Liberator of France",
+      "description": "Inspire the people of France.",
+      "points": 110,
+      "category": "Progression",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/24880/liberator-of-france.png",
+      "lockedIcon": "icons/24880/locked/liberator-of-france.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "liberator-of-france",
+        "internal_id": 17,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 17,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_3_Mission_2",
+            "P1FP_PalaisBombe",
+            "P3FP_OKCorral",
+            "P3FP_BiggerGun",
+            "P2FP_RadioSwap",
+            "P1FP_NaziParty",
+            "FP_AMB_ChambordStart"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "silent-death",
+      "title": "Silent Death",
+      "description": "Stealth kill 50 or more Nazis.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/24880/silent-death.png",
+      "lockedIcon": "icons/24880/locked/silent-death.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "silent-death",
+        "internal_id": 18,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 18,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "nazis_killed_by_surprise",
+            "gte": 50
+          }
+        }
+      }
+    },
+    {
+      "slug": "northern-command",
+      "title": "Northern Command",
+      "description": "Inspire the people of Paris Area 1.",
+      "points": 10,
+      "category": "Progression",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/24880/northern-command.png",
+      "lockedIcon": "icons/24880/locked/northern-command.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "northern-command",
+        "internal_id": 19,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 19,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Paris_4_Mission_1",
+            "Paris_2_Mission_5",
+            "P1FP_PalaisBombe",
+            "P1FP_NaziParty"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "western-command",
+      "title": "Western Command",
+      "description": "Inspire the people of Paris Area 2.",
+      "points": 10,
+      "category": "Progression",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/24880/western-command.png",
+      "lockedIcon": "icons/24880/locked/western-command.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "western-command",
+        "internal_id": 20,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 20,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Paris_5_Mission_3",
+            "P2FP_RadioSwap"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "southern-command",
+      "title": "Southern Command",
+      "description": "Inspire the people of Paris Area 3.",
+      "points": 10,
+      "category": "Progression",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/24880/southern-command.png",
+      "lockedIcon": "icons/24880/locked/southern-command.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "southern-command",
+        "internal_id": 21,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 21,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_3_Mission_1",
+            "P3FP_BiggerGun",
+            "P3FP_OKCorral"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "buried-secrets",
+      "title": "Buried Secrets",
+      "description": "The Resistance was born.",
+      "points": 25,
+      "category": "Progression",
+      "order": 22,
+      "hidden": true,
+      "icon": "icons/24880/buried-secrets.png",
+      "lockedIcon": "icons/24880/locked/buried-secrets.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "buried-secrets",
+        "internal_id": 22,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 22,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Paris_4_Mission_1"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "road-trip",
+      "title": "Road Trip",
+      "description": "You've arrived in Germany with Jules.",
+      "points": 10,
+      "category": "Progression",
+      "order": 23,
+      "hidden": true,
+      "icon": "icons/24880/road-trip.png",
+      "lockedIcon": "icons/24880/locked/road-trip.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "road-trip",
+        "internal_id": 23,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 23,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Act_1_ToGermany"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "pint-and-a-shag",
+      "title": "Pint and a Shag",
+      "description": "You got lucky with Skylar.",
+      "points": 10,
+      "category": "Progression",
+      "order": 24,
+      "hidden": true,
+      "icon": "icons/24880/pint-and-a-shag.png",
+      "lockedIcon": "icons/24880/locked/pint-and-a-shag.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "pint-and-a-shag",
+        "internal_id": 24,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 24,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Connect_ST_109_SkylarSex"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "chain-smoker",
+      "title": "Chain Smoker",
+      "description": "Spend a lot of time idling around doing nothing.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 25,
+      "hidden": false,
+      "icon": "icons/24880/chain-smoker.png",
+      "lockedIcon": "icons/24880/locked/chain-smoker.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "chain-smoker",
+        "internal_id": 25,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 25,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "cigarettes_smoked",
+            "gte": 100
+          }
+        }
+      }
+    },
+    {
+      "slug": "into-the-fire",
+      "title": "Into the Fire",
+      "description": "You reached Paris.",
+      "points": 40,
+      "category": "Progression",
+      "order": 26,
+      "hidden": true,
+      "icon": "icons/24880/into-the-fire.png",
+      "lockedIcon": "icons/24880/locked/into-the-fire.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "into-the-fire",
+        "internal_id": 26,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 26,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Connect_JulesisDeadCin"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "casanova",
+      "title": "Casanova",
+      "description": "Kiss 50 women.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 27,
+      "hidden": false,
+      "icon": "icons/24880/casanova.png",
+      "lockedIcon": "icons/24880/locked/casanova.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "casanova",
+        "internal_id": 27,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 27,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "deescalations_by_kissing",
+            "gte": 50
+          }
+        }
+      }
+    },
+    {
+      "slug": "silver-streak",
+      "title": "Silver Streak",
+      "description": "Obtain your first silver perk.",
+      "points": 10,
+      "category": "Collection",
+      "order": 28,
+      "hidden": false,
+      "icon": "icons/24880/silver-streak.png",
+      "lockedIcon": "icons/24880/locked/silver-streak.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "silver-streak",
+        "internal_id": 28,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 28,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "perk_rule": "any_silver"
+        }
+      }
+    },
+    {
+      "slug": "gold-medalist",
+      "title": "Gold Medalist",
+      "description": "Obtain your first gold perk.",
+      "points": 20,
+      "category": "Collection",
+      "order": 29,
+      "hidden": false,
+      "icon": "icons/24880/gold-medalist.png",
+      "lockedIcon": "icons/24880/locked/gold-medalist.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "gold-medalist",
+        "internal_id": 29,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 29,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "perk_rule": "any_gold"
+        }
+      }
+    },
+    {
+      "slug": "first-blood",
+      "title": "First Blood",
+      "description": "Complete your first ambient freeplay event.",
+      "points": 5,
+      "category": "Exploration",
+      "order": 30,
+      "hidden": false,
+      "icon": "icons/24880/first-blood.png",
+      "lockedIcon": "icons/24880/locked/first-blood.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "first-blood",
+        "internal_id": 30,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 30,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_ANY",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "first_blood"
+        }
+      }
+    },
+    {
+      "slug": "commando",
+      "title": "Commando",
+      "description": "Complete each type of ambient freeplay.",
+      "points": 10,
+      "category": "Exploration",
+      "order": 31,
+      "hidden": false,
+      "icon": "icons/24880/commando.png",
+      "lockedIcon": "icons/24880/locked/commando.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "commando",
+        "internal_id": 31,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 31,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_EACH_TYPE",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "commando"
+        }
+      }
+    },
+    {
+      "slug": "wrecking-crew",
+      "title": "Wrecking Crew",
+      "description": "Complete 333 ambient freeplay in Paris Area 1.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 32,
+      "hidden": false,
+      "icon": "icons/24880/wrecking-crew.png",
+      "lockedIcon": "icons/24880/locked/wrecking-crew.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "wrecking-crew",
+        "internal_id": 32,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 32,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_PARIS1",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "paris1"
+        }
+      }
+    },
+    {
+      "slug": "unnatural-disaster",
+      "title": "Unnatural Disaster",
+      "description": "Complete 212 ambient freeplay in Paris Area 2.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 33,
+      "hidden": false,
+      "icon": "icons/24880/unnatural-disaster.png",
+      "lockedIcon": "icons/24880/locked/unnatural-disaster.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "unnatural-disaster",
+        "internal_id": 33,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 33,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_PARIS2",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "paris2"
+        }
+      }
+    },
+    {
+      "slug": "walking-wmd",
+      "title": "Walking WMD",
+      "description": "Complete 239 ambient freeplay in Paris Area 3.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 34,
+      "hidden": false,
+      "icon": "icons/24880/walking-wmd.png",
+      "lockedIcon": "icons/24880/locked/walking-wmd.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "walking-wmd",
+        "internal_id": 34,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 34,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_PARIS3",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "paris3"
+        }
+      }
+    },
+    {
+      "slug": "fatherland-fighter",
+      "title": "Fatherland Fighter",
+      "description": "Complete 53 ambient freeplay in Saarbrucken.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 35,
+      "hidden": false,
+      "icon": "icons/24880/fatherland-fighter.png",
+      "lockedIcon": "icons/24880/locked/fatherland-fighter.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "fatherland-fighter",
+        "internal_id": 35,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 35,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_SAAR",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "saar"
+        }
+      }
+    },
+    {
+      "slug": "coast-guard",
+      "title": "Coast Guard",
+      "description": "Complete 76 ambient freeplay in Le Havre.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 36,
+      "hidden": false,
+      "icon": "icons/24880/coast-guard.png",
+      "lockedIcon": "icons/24880/locked/coast-guard.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "coast-guard",
+        "internal_id": 36,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 36,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_LEHAVRE",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "lehavre"
+        }
+      }
+    },
+    {
+      "slug": "guerilla-warfare",
+      "title": "Guerilla Warfare",
+      "description": "Complete 425 ambient freeplay in the countryside.",
+      "points": 15,
+      "category": "Exploration",
+      "order": 37,
+      "hidden": false,
+      "icon": "icons/24880/guerilla-warfare.png",
+      "lockedIcon": "icons/24880/locked/guerilla-warfare.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "guerilla-warfare",
+        "internal_id": 37,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 37,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "freeplay_key": "AFP_COUNTRY",
+        "telemetry_file": "%LOCALAPPDATA%\\LegacyAchievements\\saboteur_24880_events.jsonl",
+        "save_rule": {
+          "ambient_rule": "country"
+        }
+      }
+    },
+    {
+      "slug": "pigeon-parfait",
+      "title": "Pigeon Parfait",
+      "description": "Find and play 'Bird Blast.'",
+      "points": 5,
+      "category": "Challenge",
+      "order": 38,
+      "hidden": false,
+      "icon": "icons/24880/pigeon-parfait.png",
+      "lockedIcon": "icons/24880/locked/pigeon-parfait.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "pigeon-parfait",
+        "internal_id": 38,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 38,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "no-witnesses",
+      "title": "No Witnesses",
+      "description": "Complete a mission without raising alarm.",
+      "points": 10,
+      "category": "Challenge",
+      "order": 39,
+      "hidden": false,
+      "icon": "icons/24880/no-witnesses.png",
+      "lockedIcon": "icons/24880/locked/no-witnesses.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "no-witnesses",
+        "internal_id": 39,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 39,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "master-of-disguise",
+      "title": "Master of Disguise",
+      "description": "Complete a story mission with disguise intact.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 40,
+      "hidden": false,
+      "icon": "icons/24880/master-of-disguise.png",
+      "lockedIcon": "icons/24880/locked/master-of-disguise.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "master-of-disguise",
+        "internal_id": 40,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 40,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "trick-or-treat",
+      "title": "Trick or Treat",
+      "description": "Stealth kill a Nazi General while disguised.",
+      "points": 5,
+      "category": "Challenge",
+      "order": 41,
+      "hidden": false,
+      "icon": "icons/24880/trick-or-treat.png",
+      "lockedIcon": "icons/24880/locked/trick-or-treat.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "trick-or-treat",
+        "internal_id": 41,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 41,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "high-diver",
+      "title": "High Diver",
+      "description": "Jump from the Eiffel Tower and survive.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 42,
+      "hidden": false,
+      "icon": "icons/24880/high-diver.png",
+      "lockedIcon": "icons/24880/locked/high-diver.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "high-diver",
+        "internal_id": 42,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 42,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        }
+      }
+    },
+    {
+      "slug": "vive-la-resistance",
+      "title": "Vive La Resistance",
+      "description": "You inspired your first area of Paris.",
+      "points": 25,
+      "category": "Progression",
+      "order": 43,
+      "hidden": true,
+      "icon": "icons/24880/vive-la-resistance.png",
+      "lockedIcon": "icons/24880/locked/vive-la-resistance.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "vive-la-resistance",
+        "internal_id": 43,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 43,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "all_completed_missions": [
+            "Paris_1_Mission_1"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "not-on-my-watch",
+      "title": "Not On My Watch",
+      "description": "Stop the Nazis from executing 40 civilians.",
+      "points": 15,
+      "category": "Challenge",
+      "order": 44,
+      "hidden": false,
+      "icon": "icons/24880/not-on-my-watch.png",
+      "lockedIcon": "icons/24880/locked/not-on-my-watch.png",
+      "trigger_rule": {
+        "type": "saboteur_24880",
+        "achievement": "not-on-my-watch",
+        "internal_id": 44,
+        "read_only": true,
+        "memory": {
+          "process": "Saboteur.exe",
+          "table_ptr": "0x0120F4B8",
+          "table_offset": "0x27074",
+          "slot_index": 44,
+          "slot_type": "int32",
+          "op": ">=",
+          "value": 1
+        },
+        "save_rule": {
+          "stat_rule": {
+            "field": "civilians_saved",
+            "gte": 40
+          }
+        }
+      }
+    }
+  ]
+}

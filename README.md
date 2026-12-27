@@ -33,6 +33,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Far Cry | 21 | 1,000 |
 | Call of Duty: World at War | 58 | 1,000 |
 | Geometry Wars: Retro Evolved | 12 | 1,000 |
+| The Saboteur | 45 | 1,000 |
 
 ## Install
 
