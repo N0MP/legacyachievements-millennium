@@ -16,13 +16,13 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.21.0"
+local PLUGIN_VERSION = "0.22.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
 
 -- Bundled baseline games. Live catalog sync appends any new site games automatically via supported_appids.json.
-local SUPPORTED_DEFAULT = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100 }
+local SUPPORTED_DEFAULT = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680 }
 
 local MAX_JSON_BYTES = 2 * 1024 * 1024
 local MAX_ICON_BYTES = 512 * 1024
@@ -798,7 +798,7 @@ local function initialize_config()
         auto_sync = true,
         auto_update = true,
         auto_update_plugin = true,
-        games = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100 },
+        games = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680 },
         poll_seconds = 0.4,
         catalog_sync_interval_seconds = 1800,
         sync_timeout_seconds = 6,
@@ -869,7 +869,7 @@ local function load_config()
         api_token = "",
         vercel_bypass_token = "",
         auto_start = true,
-        games = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100 },
+        games = { 21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680 },
         poll_seconds = 0.4,
         catalog_sync_interval_seconds = 1800,
         steam_library_export = true,
@@ -1408,7 +1408,7 @@ function get_library_achievements(appid_arg)
 
     -- Built-in games always display the catalog supported by this plugin's watcher.
     -- Preserve unlocks and rarity from cached library files written by older versions.
-    if source == "library" and (appid == 21000 or appid == 213330 or appid == 32440 or appid == 32330 or appid == 21090 or appid == 21110 or appid == 21120 or appid == 16450 or appid == 22320 or appid == 32370 or appid == 12200 or appid == 15700 or appid == 15710 or appid == 9480 or appid == 46500 or appid == 46510 or appid == 17410 or appid == 6860 or appid == 6850 or appid == 247430 or appid == 22370 or appid == 48190 or appid == 15100) then
+    if source == "library" and (appid == 21000 or appid == 213330 or appid == 32440 or appid == 32330 or appid == 21090 or appid == 21110 or appid == 21120 or appid == 16450 or appid == 22320 or appid == 32370 or appid == 12200 or appid == 15700 or appid == 15710 or appid == 9480 or appid == 46500 or appid == 46510 or appid == 17410 or appid == 6860 or appid == 6850 or appid == 247430 or appid == 22370 or appid == 48190 or appid == 15100 or appid == 19680) then
         local text = read_file(bundled_path)
         if not text then text = read_file(bundled_path_win) end
         local bundled = text and decode_json(text) or nil
