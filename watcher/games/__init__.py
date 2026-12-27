@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from .base import GameAdapter, diff_binary_saves, inspect_binary_save
 from .fear_21090 import FearAdapter
+from .fear_ep_21110 import FearExtractionPointAdapter
+from .fear_pm_21120 import FearPerseusMandateAdapter
 from .lb1_21000 import LegoBatman1Adapter
 from .lb2_213330 import LegoBatman2Adapter
 from .lij_32330 import LegoIndianaJonesAdapter
@@ -15,9 +17,11 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     32440: LegoStarWarsTCSAdapter,
     32330: LegoIndianaJonesAdapter,
     21090: FearAdapter,
+    21110: FearExtractionPointAdapter,
+    21120: FearPerseusMandateAdapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
@@ -48,6 +52,8 @@ __all__ = [
     "LegoStarWarsTCSAdapter",
     "LegoIndianaJonesAdapter",
     "FearAdapter",
+    "FearExtractionPointAdapter",
+    "FearPerseusMandateAdapter",
     "create_adapters",
     "diff_binary_saves",
     "find_adapter_for_process",

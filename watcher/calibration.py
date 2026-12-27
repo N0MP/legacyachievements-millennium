@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-RULES_USER_AGENT = "LegacyAchievementsWatcher/0.5.0"
+RULES_USER_AGENT = "LegacyAchievementsWatcher/0.6.0"
 RULES_TIMEOUT_SECONDS = 6
 RULES_MAX_BYTES = 2 * 1024 * 1024
 

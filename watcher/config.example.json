@@ -9,7 +9,9 @@
     213330,
     32440,
     32330,
-    21090
+    21090,
+    21110,
+    21120
   ],
   "poll_seconds": 0.4,
   "catalog_sync_interval_seconds": 1800,

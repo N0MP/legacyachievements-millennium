@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.5.0).
+r"""Unified multi-game Windows achievement watcher for LegacyAchievements (All-in-One Plugin v0.6.0).
 
 Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Batman: The Videogame (Steam AppID 21000) — LiveSplit V4 RAM hooks + save parser (19/19 working achievements, 1,000 points)
@@ -7,6 +7,8 @@ Bundled inside the LegacyAchievements Steam Millennium plugin. Supports:
   - LEGO Star Wars: The Complete Saga (Steam AppID 32440) — verified save-file unlock rules (12/12 working achievements, 1,000 points)
   - LEGO Indiana Jones: The Original Adventures (Steam AppID 32330) — verified save-file unlock rules (24/24 working achievements, 1,000 points)
   - F.E.A.R. (Steam AppID 21090) — read-only live RAM + save/profile watcher (15/15 working achievements, 1,000 points)
+- F.E.A.R.: Extraction Point (Steam AppID 21110) — read-only live RAM + save/profile watcher (6/6 working achievements, 1,000 points)
+- F.E.A.R.: Perseus Mandate (Steam AppID 21120) — read-only live RAM + save/profile watcher (9/9 working achievements, 1,000 points)
   - Plus any new game added to LegacyAchievements via automatic live catalog sync (/api/games).
 
 Pure Python 3 standard library.
@@ -41,6 +43,8 @@ if str(APP_DIR) not in sys.path:
 
 import lego_batman_watcher as lb1
 import fear_watcher as fw
+from games.fear_ep_21110 import EpMemoryReader
+from games.fear_pm_21120 import PmMemoryReader
 import calibration
 import live_sync
 from games import (
@@ -54,7 +58,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.5.0"
+WATCHER_VERSION = "0.6.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -68,7 +72,7 @@ DEFAULT_MULTI_CONFIG: dict[str, Any] = {
     "vercel_bypass_token": "",
     "auto_start": True,
     "auto_sync": True,
-    "games": [21000, 213330, 32440, 32330, 21090],
+    "games": [21000, 213330, 32440, 32330, 21090, 21110, 21120],
     "poll_seconds": 0.4,
     "catalog_sync_interval_seconds": 1800,
     "sync_timeout_seconds": 6,
@@ -548,7 +552,7 @@ def _site_base(cfg: dict[str, Any]) -> str:
 def _icon_headers(cfg: dict[str, Any], url: str) -> dict[str, str]:
     headers = {
         "Accept": "image/png,image/*;q=0.8,*/*;q=0.1",
-        "User-Agent": "LegacyAchievementsWatcher/0.5.0",
+        "User-Agent": "LegacyAchievementsWatcher/0.6.0",
     }
     bypass = str(cfg.get("vercel_bypass_token") or "").strip()
     base = _site_base(cfg)
@@ -1104,9 +1108,13 @@ class MultiGameWatcher:
         self.lb1_coop_seen = False
         self.lb1_death_seen = False
 
-        # Dedicated F.E.A.R. (21090) read-only live-memory watcher helper
+        # Dedicated F.E.A.R. trilogy (21090, 21110, 21120) read-only live-memory watcher helpers
         self.fear_memory = fw.FearMemoryReader() if 21090 in self.adapters else None
         self.fear_attached = False
+        self.fear_ep_memory = EpMemoryReader() if 21110 in self.adapters else None
+        self.fear_ep_attached = False
+        self.fear_pm_memory = PmMemoryReader() if 21120 in self.adapters else None
+        self.fear_pm_attached = False
 
     def announce(self, appid: int, slug: str, reason: str, sync: bool) -> None:
         if slug in self.unlocked_slugs.setdefault(appid, set()):
@@ -1225,7 +1233,7 @@ class MultiGameWatcher:
                         if parsed.get("checksum_ok") is False:
                             log(f"[{appid}]   Checksum mismatch; skipping unlocks for {path.name}.")
                         else:
-                            if appid == 21090:
+                            if appid in (21090, 21110, 21120):
                                 unlocks = adapter.evaluate_save_unlocks(
                                     parsed,
                                     is_reload_sav=(path.name.lower() == "reload.sav"),
@@ -1299,6 +1307,52 @@ class MultiGameWatcher:
         for slug, reason in tracker.process_ram_snapshot(snap):
             self.announce(21090, slug, reason, sync=not self.args.no_sync)
 
+    def _poll_fear_ep_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
+        if self.fear_ep_memory is None or 21110 not in self.adapters:
+            return
+        adapter = self.adapters[21110]
+        tracker = getattr(adapter, "tracker", None)
+        if tracker is None:
+            return
+        if not self.fear_ep_attached:
+            if self.fear_ep_memory.attach(pid):
+                self.fear_ep_attached = True
+                log(f"[21110] Attached read-only to {exe_name} (PID {pid}).")
+            else:
+                return
+        snap = self.fear_ep_memory.read_snapshot()
+        if snap is None:
+            self.fear_ep_memory.close()
+            self.fear_ep_attached = False
+            tracker.reset_ram_baselines()
+            log("[21110] Detached from FEARXP.exe.")
+            return
+        for slug, reason in tracker.process_ram_snapshot(snap):
+            self.announce(21110, slug, reason, sync=not self.args.no_sync)
+
+    def _poll_fear_pm_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
+        if self.fear_pm_memory is None or 21120 not in self.adapters:
+            return
+        adapter = self.adapters[21120]
+        tracker = getattr(adapter, "tracker", None)
+        if tracker is None:
+            return
+        if not self.fear_pm_attached:
+            if self.fear_pm_memory.attach(pid):
+                self.fear_pm_attached = True
+                log(f"[21120] Attached read-only to {exe_name} (PID {pid}).")
+            else:
+                return
+        snap = self.fear_pm_memory.read_snapshot()
+        if snap is None:
+            self.fear_pm_memory.close()
+            self.fear_pm_attached = False
+            tracker.reset_ram_baselines()
+            log("[21120] Detached from FEARXP2.exe.")
+            return
+        for slug, reason in tracker.process_ram_snapshot(snap):
+            self.announce(21120, slug, reason, sync=not self.args.no_sync)
+
     def poll_processes(self, inspect: bool = False) -> None:
         adapter, pid, exe_name = find_running_supported_game(self.adapters)
         if adapter is None or pid is None or exe_name is None:
@@ -1314,6 +1368,18 @@ class MultiGameWatcher:
                 fear_adapter = self.adapters.get(21090)
                 if fear_adapter is not None and hasattr(fear_adapter, "tracker"):
                     fear_adapter.tracker.reset_ram_baselines()
+            if self.fear_ep_attached and self.fear_ep_memory is not None:
+                self.fear_ep_memory.close()
+                self.fear_ep_attached = False
+                ep_adapter = self.adapters.get(21110)
+                if ep_adapter is not None and hasattr(ep_adapter, "tracker"):
+                    ep_adapter.tracker.reset_ram_baselines()
+            if self.fear_pm_attached and self.fear_pm_memory is not None:
+                self.fear_pm_memory.close()
+                self.fear_pm_attached = False
+                pm_adapter = self.adapters.get(21120)
+                if pm_adapter is not None and hasattr(pm_adapter, "tracker"):
+                    pm_adapter.tracker.reset_ram_baselines()
             return
 
         current = (adapter.appid, pid, exe_name)
@@ -1325,6 +1391,10 @@ class MultiGameWatcher:
             self._poll_lb1_memory(pid, exe_name, inspect)
         elif adapter.appid == 21090:
             self._poll_fear_memory(pid, exe_name, inspect)
+        elif adapter.appid == 21110:
+            self._poll_fear_ep_memory(pid, exe_name, inspect)
+        elif adapter.appid == 21120:
+            self._poll_fear_pm_memory(pid, exe_name, inspect)
 
     def loop(self, inspect: bool = False) -> None:
         global _stop_requested
@@ -1563,7 +1633,7 @@ def run_diff_saves(old_path: str, new_path: str, out_file: str | None = None) ->
 
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="LegacyAchievements unified multi-game watcher")
-    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090) or 'auto'")
+    p.add_argument("--appid", default="auto", help="Steam AppID (21000, 213330, 32440, 32330, 21090, 21110, 21120) or 'auto'")
     p.add_argument("--config", default="", help="Optional explicit path to config.json")
     p.add_argument("--test-unlock", action="store_true", help="Show toast and sync one test achievement")
     p.add_argument("--slug", default="", help="Achievement slug for --test-unlock")

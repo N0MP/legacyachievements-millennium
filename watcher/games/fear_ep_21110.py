@@ -1,0 +1,668 @@
+"""F.E.A.R.: Extraction Point (Steam AppID 21110) read-only RAM + save/profile adapter.
+
+Verified against live Steam FEARXP.exe (PE timestamp 0x450B3629) + EchoPatch and
+decoded public Extraction Point saves. 100% read-only (0x0410 access mask).
+"""
+
+from __future__ import annotations
+
+import configparser
+import json
+import math
+import os
+import struct
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import fear_watcher as fw
+
+from .base import GameAdapter
+
+APPID = 21110
+GAME_TITLE = "F.E.A.R.: Extraction Point"
+PROCESS_NAMES: tuple[str, ...] = ("fearxp.exe",)
+
+# Verified FEARXP.exe (PE 0x450B3629) offsets
+EXE_MAP_OFFSET = 0x21007F        # 60-byte ASCII world string (e.g. "Church_01.World00p")
+EXE_LOADING_OFFSET = 0x2173B8    # int32: 0 == loading, nonzero == active gameplay
+EXE_CUTSCENE_OFFSET = 0x214DA4   # int32: 0 == gameplay, nonzero == cutscene/camera active
+
+# Verified client Gam*.tmp flashlight offsets (CPlayerMgr static + 0x388)
+CLIENT_FLASHLIGHT_CHARGE_OFF = 0x211668    # double (max 20.0)
+CLIENT_FLASHLIGHT_MAX_OFF = 0x211670       # float (20.0)
+CLIENT_FLASHLIGHT_RECHARGE_OFF = 0x211674  # float (5.0)
+
+# Verified server Gam*.tmp CPlayerObj offsets (via EchoPatch-safe PlayerObjList AOB)
+OFF_M_FMAXHITPOINTS = 0x754        # f32
+OFF_M_FHITPOINTS = 0x758           # f32
+OFF_M_DESTRUCTIBLEFLAGS = 0x768    # u8 (bit 0x02 = dead)
+OFF_M_EPLAYERSTATE = 0xB1C         # i32 (1=alive, 2=dead)
+OFF_DW_NUM_ENEMY_KILLS = 0x2550    # u32
+OFF_DW_NUM_TIMES_KILLED = 0x255C   # u32
+OFF_M_FSLOWMO_MAX = 0x25F0         # f32
+PLAYER_READ_SIZE = 0x2620
+
+EP_WORLDS: tuple[str, ...] = (
+    "xp_intro",
+    "church_01",
+    "church_02",
+    "warehouse_01",
+    "warehouse_02",
+    "warehouse_03",
+    "subway_01",
+    "subway_02",
+    "subway_03",
+    "office_01",
+    "hospital_01",
+    "hospital_02",
+    "hospital_03",
+)
+
+EP_TRANSITIONS: dict[tuple[str, str], str] = {
+    ("warehouse_02", "warehouse_03"): "entering-desolation",
+    ("subway_03", "office_01"): "confronting-the-leviathans",
+}
+
+EP_MISSION_TO_WORLD: dict[str, str] = {
+    "xp_intro": "xp_intro",
+    "xp_chu01": "church_01",
+    "xp_chu02": "church_02",
+    "xp_war01": "warehouse_01",
+    "xp_war02": "warehouse_02",
+    "xp_war03": "warehouse_03",
+    "xp_sub01": "subway_01",
+    "xp_sub02": "subway_02",
+    "xp_sub03": "subway_03",
+    "xp_off01": "office_01",
+    "xp_hos01": "hospital_01",
+    "xp_hos02": "hospital_02",
+    "xp_hos03": "hospital_03",
+}
+
+ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
+    "entering-desolation": {
+        "title": "Entering Desolation",
+        "description": 'Complete the Extraction Point campaign through "Holiday".',
+        "points": 100,
+        "category": "Progression",
+        "hidden": False,
+    },
+    "confronting-the-leviathans": {
+        "title": "Confronting the Leviathans",
+        "description": 'Complete the Extraction Point campaign through "The L".',
+        "points": 125,
+        "category": "Progression",
+        "hidden": False,
+    },
+    "living-in-fear": {
+        "title": "Living in Fear",
+        "description": "Complete the Extraction Point campaign.",
+        "points": 175,
+        "category": "Completion",
+        "hidden": False,
+    },
+    "mastery-of-fear": {
+        "title": "Mastery of Fear",
+        "description": "Complete the Extraction Point campaign on Extreme.",
+        "points": 300,
+        "category": "Completion",
+        "hidden": False,
+    },
+    "achievement-boost": {
+        "title": "Achievement Boost",
+        "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
+        "points": 175,
+        "category": "Collection",
+        "hidden": False,
+    },
+    "no-batteries": {
+        "title": "No Batteries",
+        "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
+        "points": 125,
+        "category": "Challenge",
+        "hidden": False,
+    },
+}
+
+
+def normalize_ep_world(raw: str | None) -> str:
+    if not raw:
+        return ""
+    s = raw.strip().replace("/", "\\")
+    if "\\" in s:
+        s = s.rsplit("\\", 1)[-1]
+    low = s.lower()
+    if low.endswith(".world00p"):
+        low = low[:-9]
+    elif low.endswith(".world00"):
+        low = low[:-8]
+    return EP_MISSION_TO_WORLD.get(low, low)
+
+
+def default_ep_state_path() -> Path:
+    return fw.default_state_path().parent / "fearxp_state.json"
+
+
+def default_ep_roots(extra_dirs: list[str] | None = None) -> list[Path]:
+    roots: list[Path] = []
+    seen: set[str] = set()
+
+    def _add(p: Path) -> None:
+        key = str(p).lower()
+        if key not in seen and p.is_dir():
+            seen.add(key)
+            roots.append(p)
+
+    for raw in extra_dirs or []:
+        if raw:
+            _add(Path(os.path.expandvars(raw)).expanduser())
+
+    pub = os.environ.get("PUBLIC", "").strip()
+    if pub:
+        _add(Path(pub) / "Documents" / "TimeGate Studios" / "FEARXP")
+    _add(Path(r"C:\Users\Public\Documents\TimeGate Studios\FEARXP"))
+    userprofile = os.environ.get("USERPROFILE", "").strip()
+    if userprofile:
+        _add(Path(userprofile) / "Documents" / "My Games" / "TimeGate Studios" / "FEARXP")
+        _add(Path(userprofile) / "Documents" / "My Games" / "FEARXP")
+    return roots
+
+
+def parse_ep_save_ini(text: str) -> dict[str, Any]:
+    cp = configparser.ConfigParser(interpolation=None)
+    try:
+        cp.read_string(text)
+    except Exception:
+        return {}
+    out: dict[str, Any] = {}
+    if cp.has_section("FEARXP"):
+        for k in ("Reload_World", "Reload_Time", "Reload_Title", "Continue"):
+            if cp.has_option("FEARXP", k):
+                out[k] = cp.get("FEARXP", k).strip()
+        if "Reload_World" in out:
+            out["reload_world_norm"] = normalize_ep_world(out["Reload_World"])
+    return out
+
+
+@dataclass
+class EpRamSnapshot:
+    world: str = ""
+    loading: bool = False
+    cutscene: int = 0
+    player_ptr: int = 0
+    player_state: int = 0
+    destructible_flags: int = 0
+    hp: float = 0.0
+    max_hp: float = 0.0
+    max_slowmo: float = 0.0
+    enemy_kills: int = 0
+    times_killed: int = 0
+    flashlight_charge: float | None = None
+    flashlight_max: float | None = None
+
+
+class EpMemoryReader:
+    """Read-only FEARXP.exe + Gam*.tmp (server + client) memory reader."""
+
+    def __init__(self, backend: fw.MemoryBackend | None = None) -> None:
+        self.backend: fw.MemoryBackend | None = backend
+        self.pid: int | None = None
+        self.exe_base: int = 0
+        self.server_base: int = 0
+        self.server_size: int = 0
+        self.client_base: int = 0
+        self.client_size: int = 0
+        self.begin_global: int = 0
+        self.end_global: int = 0
+
+    def attach(self, pid: int, backend: fw.MemoryBackend | None = None) -> bool:
+        self.close()
+        self.pid = pid
+        if backend is not None:
+            self.backend = backend
+        else:
+            wb = fw.WindowsFearMemoryBackend(pid)
+            if not wb.attached:
+                return False
+            self.backend = wb
+        return self._resolve_modules()
+
+    def _resolve_modules(self) -> bool:
+        if self.backend is None:
+            return False
+        mods = self.backend.list_modules()
+        self.exe_base = 0
+        self.server_base = 0
+        self.server_size = 0
+        self.client_base = 0
+        self.client_size = 0
+        self.begin_global = 0
+        self.end_global = 0
+
+        gam_candidates: list[tuple[str, int, int]] = []
+        for name, base, size in mods:
+            low = name.lower()
+            if low == "fearxp.exe" and self.exe_base == 0:
+                self.exe_base = base
+            elif (low.startswith("gam") and low.endswith(".tmp")) or low in ("gameserver.dll", "gameclient.dll"):
+                gam_candidates.append((low, base, size))
+
+        if self.exe_base == 0:
+            return False
+
+        # Identify server module via PlayerObjList AOB and client module via flashlight constants
+        for low, base, size in gam_candidates:
+            if self.server_base == 0 and size >= 0x200000:
+                img = self.backend.read_bytes(base, size)
+                if img:
+                    hits = fw.scan_aob(img, fw.PLAYER_OBJ_LIST_AOB)
+                    if hits:
+                        off = hits[0]
+                        bg = struct.unpack_from("<I", img, off + 2)[0]
+                        eg = struct.unpack_from("<I", img, off + 8)[0]
+                        if fw.valid_ptr(bg) and fw.valid_ptr(eg):
+                            self.server_base, self.server_size = base, size
+                            self.begin_global, self.end_global = bg, eg
+                            continue
+            if self.client_base == 0 and size >= 0x212000:
+                fc = self.backend.read_bytes(base + CLIENT_FLASHLIGHT_MAX_OFF, 8)
+                if fc and len(fc) == 8:
+                    fmax, frech = struct.unpack("<ff", fc)
+                    if abs(fmax - 20.0) < 0.5 and abs(frech - 5.0) < 0.5:
+                        self.client_base, self.client_size = base, size
+        return True
+
+    def _read_u32(self, addr: int) -> int | None:
+        if self.backend is None or not fw.valid_ptr(addr):
+            return None
+        b = self.backend.read_bytes(addr, 4)
+        return struct.unpack("<I", b)[0] if b and len(b) == 4 else None
+
+    def read_snapshot(self) -> EpRamSnapshot | None:
+        if self.backend is None or not self.exe_base:
+            return None
+
+        raw_world = self.backend.read_bytes(self.exe_base + EXE_MAP_OFFSET, 60)
+        if raw_world is None:
+            return None
+        nul = raw_world.find(b"\x00")
+        if nul != -1:
+            raw_world = raw_world[:nul]
+        world_str = raw_world.decode("ascii", errors="ignore").strip()
+
+        load_b = self.backend.read_bytes(self.exe_base + EXE_LOADING_OFFSET, 4)
+        cut_b = self.backend.read_bytes(self.exe_base + EXE_CUTSCENE_OFFSET, 4)
+        loading = (struct.unpack("<i", load_b)[0] == 0) if load_b and len(load_b) == 4 else False
+        cutscene = struct.unpack("<i", cut_b)[0] if cut_b and len(cut_b) == 4 else 0
+
+        snap = EpRamSnapshot(world=world_str, loading=loading, cutscene=cutscene)
+        if loading or not world_str:
+            return snap
+
+        if not self.begin_global or not self.client_base:
+            self._resolve_modules()
+
+        if self.client_base:
+            fb = self.backend.read_bytes(self.client_base + CLIENT_FLASHLIGHT_CHARGE_OFF, 12)
+            if fb and len(fb) == 12:
+                fcharge, fmax = struct.unpack("<df", fb)
+                if math.isfinite(fcharge) and math.isfinite(fmax) and 0.0 <= fcharge <= 25.0 and abs(fmax - 20.0) < 0.5:
+                    snap.flashlight_charge = fcharge
+                    snap.flashlight_max = fmax
+
+        if not self.begin_global:
+            return snap
+
+        vec_begin = self._read_u32(self.begin_global)
+        vec_end = self._read_u32(self.end_global)
+        if not vec_begin or not vec_end or vec_end <= vec_begin:
+            return snap
+        player_ptr = self._read_u32(vec_begin)
+        if not fw.valid_ptr(player_ptr):
+            return snap
+
+        pbuf = self.backend.read_bytes(player_ptr, PLAYER_READ_SIZE)
+        if not pbuf or len(pbuf) < PLAYER_READ_SIZE:
+            return snap
+
+        snap.player_ptr = player_ptr
+        snap.max_hp = struct.unpack_from("<f", pbuf, OFF_M_FMAXHITPOINTS)[0]
+        snap.hp = struct.unpack_from("<f", pbuf, OFF_M_FHITPOINTS)[0]
+        snap.destructible_flags = pbuf[OFF_M_DESTRUCTIBLEFLAGS]
+        snap.player_state = struct.unpack_from("<i", pbuf, OFF_M_EPLAYERSTATE)[0]
+        snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
+        snap.times_killed = struct.unpack_from("<I", pbuf, OFF_DW_NUM_TIMES_KILLED)[0]
+        snap.max_slowmo = struct.unpack_from("<f", pbuf, OFF_M_FSLOWMO_MAX)[0]
+        return snap
+
+    def close(self) -> None:
+        if self.backend is not None:
+            try:
+                self.backend.close()
+            except Exception:
+                pass
+        self.backend = None
+        self.pid = None
+        self.exe_base = 0
+        self.server_base = 0
+        self.client_base = 0
+        self.begin_global = 0
+        self.end_global = 0
+
+
+class EpAchievementTracker:
+    """Stateful tracker for F.E.A.R.: Extraction Point (21110)."""
+
+    def __init__(self, state_path: Path | None = None) -> None:
+        self.state_path = state_path or default_ep_state_path()
+        self.state: dict[str, Any] = self._load_state()
+        self._last_world: str = ""
+        self._hospital03_active_gameplay: bool = False
+        self._prev_cutscene: int = 0
+
+    def _default_state(self) -> dict[str, Any]:
+        return {
+            "version": 1,
+            "unlocked": {},
+            "profile_difficulty": None,
+            "run_started": False,
+            "run_min_difficulty": None,
+            "run_flashlight_depleted": False,
+            "save_last_world": "",
+            "endgame_seen": False,
+        }
+
+    def _load_state(self) -> dict[str, Any]:
+        st = self._default_state()
+        if self.state_path.is_file():
+            try:
+                loaded = json.loads(self.state_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, dict):
+                    st.update(loaded)
+            except Exception:
+                pass
+        return st
+
+    def save_state(self) -> None:
+        try:
+            self.state_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.state_path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.state, indent=2, sort_keys=True), encoding="utf-8")
+            tmp.replace(self.state_path)
+        except Exception:
+            pass
+
+    def reset_ram_baselines(self) -> None:
+        self._last_world = ""
+        self._hospital03_active_gameplay = False
+        self._prev_cutscene = 0
+
+    def _mark_unlocked(self, out: list[tuple[str, str]], slug: str, reason: str) -> None:
+        if slug not in ACHIEVEMENT_CATALOG:
+            return
+        if slug in self.state["unlocked"]:
+            return
+        self.state["unlocked"][slug] = int(time.time())
+        out.append((slug, reason))
+
+    def _start_new_run(self) -> None:
+        diff = self.state.get("profile_difficulty")
+        self.state["run_started"] = True
+        self.state["run_min_difficulty"] = diff
+        self.state["run_flashlight_depleted"] = False
+
+    def set_profile_difficulty(self, difficulty: int | None) -> None:
+        if difficulty is None or not (0 <= difficulty <= 3):
+            return
+        prev = self.state.get("profile_difficulty")
+        self.state["profile_difficulty"] = difficulty
+        if self.state.get("run_started"):
+            cur_min = self.state.get("run_min_difficulty")
+            if cur_min is None or difficulty < cur_min:
+                self.state["run_min_difficulty"] = difficulty
+        if prev != difficulty:
+            self.save_state()
+
+    def _evaluate_completion(self, out: list[tuple[str, str]], source: str) -> None:
+        self._mark_unlocked(out, "living-in-fear", f"Completed Extraction Point ({source})")
+        diff = self.state.get("run_min_difficulty")
+        if diff is None:
+            diff = self.state.get("profile_difficulty")
+        if diff == 3:
+            self._mark_unlocked(out, "mastery-of-fear", f"Completed Extraction Point on Extreme ({source})")
+        if self.state.get("run_started") and not self.state.get("run_flashlight_depleted"):
+            self._mark_unlocked(out, "no-batteries", f"Completed Extraction Point without depleting flashlight ({source})")
+
+    def process_ram_snapshot(self, snap: EpRamSnapshot) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        if snap.loading:
+            return out
+
+        world = normalize_ep_world(snap.world)
+        dirty = False
+
+        # Level transitions & new-run detection
+        if world:
+            prev_w = self._last_world
+            if world in ("xp_intro", "church_01") and prev_w not in ("xp_intro", "church_01"):
+                if not self.state.get("run_started") or world == "xp_intro":
+                    self._start_new_run()
+                    dirty = True
+            if prev_w and (prev_w, world) in EP_TRANSITIONS:
+                slug = EP_TRANSITIONS[(prev_w, world)]
+                self._mark_unlocked(out, slug, f"RAM transition {prev_w} -> {world}")
+                dirty = True
+            if world != prev_w:
+                self._last_world = world
+                if world != "hospital_03":
+                    self._hospital03_active_gameplay = False
+
+        alive = snap.player_ptr != 0 and snap.player_state == 1 and (snap.destructible_flags & 0x02) == 0
+
+        # Boosters (verified PC cap: max_hp >= 155, max_slowmo >= 12.25)
+        if snap.player_ptr != 0 and math.isfinite(snap.max_hp) and math.isfinite(snap.max_slowmo):
+            if 100.0 <= snap.max_hp <= 250.0 and 10.0 <= snap.max_slowmo <= 20.0:
+                if snap.max_hp >= 155.0 and snap.max_slowmo >= 12.25:
+                    self._mark_unlocked(out, "achievement-boost", f"RAM max HP {snap.max_hp:.0f} & SlowMo {snap.max_slowmo:.2f}s")
+                    dirty = True
+
+        # Flashlight battery check (persist failure across reloads)
+        if alive and snap.cutscene == 0 and snap.flashlight_charge is not None:
+            if snap.flashlight_charge <= 0.05:
+                if not self.state.get("run_flashlight_depleted"):
+                    self.state["run_flashlight_depleted"] = True
+                    dirty = True
+
+        # Campaign completion on Hospital_03 (Interval 06 - Epilogue):
+        # E01-CAM-EndCam / E01-CAM-EndCredits are the ONLY Camera objects in Hospital_03.
+        if world == "hospital_03":
+            if alive and snap.cutscene == 0:
+                self._hospital03_active_gameplay = True
+            elif self._hospital03_active_gameplay and self._prev_cutscene == 0 and snap.cutscene != 0 and alive:
+                self._evaluate_completion(out, "Hospital_03 end cutscene")
+                dirty = True
+
+        self._prev_cutscene = snap.cutscene
+        if dirty or out:
+            self.save_state()
+        return out
+
+    def process_save_event(
+        self,
+        parsed_sav: dict[str, Any],
+        *,
+        is_reload_sav: bool = True,
+        is_initial_scan: bool = False,
+    ) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        dirty = False
+
+        max_hp = parsed_sav.get("max_health")
+        max_slowmo = parsed_sav.get("max_slowmo")
+        if max_hp is not None and max_slowmo is not None:
+            if max_hp >= 155 and max_slowmo >= 12.25:
+                self._mark_unlocked(out, "achievement-boost", f"Save max HP {max_hp} & SlowMo {max_slowmo:.2f}s")
+                dirty = True
+
+        world = normalize_ep_world(parsed_sav.get("world") or parsed_sav.get("mission"))
+        if is_reload_sav and world and not is_initial_scan:
+            prev_w = self.state.get("save_last_world", "")
+            if world in ("xp_intro", "church_01") and prev_w != world:
+                self._start_new_run()
+                dirty = True
+            elif prev_w and (prev_w, world) in EP_TRANSITIONS:
+                slug = EP_TRANSITIONS[(prev_w, world)]
+                self._mark_unlocked(out, slug, f"Save transition {prev_w} -> {world}")
+                dirty = True
+            if world != prev_w:
+                self.state["save_last_world"] = world
+                dirty = True
+
+        if dirty or out:
+            self.save_state()
+        return out
+
+    def process_game_ini_event(self, parsed_ini: dict[str, Any], *, is_initial_scan: bool = False) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        end_game = bool(parsed_ini.get("end_game"))
+        prev_seen = bool(self.state.get("endgame_seen"))
+        if is_initial_scan:
+            if end_game != prev_seen:
+                self.state["endgame_seen"] = end_game
+                self.save_state()
+            return out
+        if end_game and not prev_seen:
+            self.state["endgame_seen"] = True
+            self._evaluate_completion(out, "Game.ini EndGame=1")
+            self.save_state()
+        elif not end_game and prev_seen:
+            self.state["endgame_seen"] = False
+            self.save_state()
+        return out
+
+
+def _build_catalog() -> dict[str, dict[str, Any]]:
+    out: dict[str, dict[str, Any]] = {}
+    for order, (slug, meta) in enumerate(ACHIEVEMENT_CATALOG.items()):
+        out[slug] = {
+            "title": meta["title"],
+            "description": meta["description"],
+            "points": int(meta["points"]),
+            "category": meta["category"],
+            "order": order,
+            "hidden": bool(meta.get("hidden", False)),
+        }
+    return out
+
+
+class FearExtractionPointAdapter(GameAdapter):
+    appid = APPID
+    title = GAME_TITLE
+    short_name = "fear_ep"
+    process_names = PROCESS_NAMES
+    default_test_slug = "entering-desolation"
+    catalog = _build_catalog()
+    detection_status = "full"
+
+    def __init__(self, state_path: Path | None = None) -> None:
+        self.tracker = EpAchievementTracker(state_path=state_path)
+
+    def save_dirs(self, extra_dirs: list[str] | None = None) -> list[Path]:
+        dirs = default_ep_roots(extra_dirs)
+        seen = {str(p).lower() for p in dirs}
+        for p in super().save_dirs(extra_dirs):
+            if str(p).lower() not in seen:
+                seen.add(str(p).lower())
+                dirs.append(p)
+        return dirs
+
+    def list_save_files(self, extra_dirs: list[str] | None = None) -> list[Path]:
+        files: list[Path] = []
+        seen: set[str] = set()
+        for root in self.save_dirs(extra_dirs):
+            if not root.is_dir():
+                continue
+            profiles_dir = root / "Profiles"
+            if profiles_dir.is_dir():
+                for p in sorted(profiles_dir.glob("Profile*.gdb")):
+                    key = str(p).lower()
+                    if p.is_file() and key not in seen:
+                        seen.add(key)
+                        files.append(p)
+            game_ini = root / "Game.ini"
+            if game_ini.is_file():
+                key = str(game_ini).lower()
+                if key not in seen:
+                    seen.add(key)
+                    files.append(game_ini)
+            save_root = root / "Save" if (root / "Save").is_dir() else root
+            for p in sorted(save_root.rglob("*")):
+                if not p.is_file():
+                    continue
+                low_parts = [part.lower() for part in p.parts]
+                if "working" in low_parts:
+                    continue
+                lname = p.name.lower()
+                if lname in ("reload.sav", "save1001.ini"):
+                    key = str(p).lower()
+                    if key not in seen:
+                        seen.add(key)
+                        files.append(p)
+        return files
+
+    def parse_save(self, data: bytes) -> dict[str, Any] | None:
+        if len(data) >= 4 and data[:4] == b"GADB":
+            gdb = fw.parse_gdb_bytes(data)
+            if gdb is None:
+                return None
+            return {"kind": "gdb", "difficulty": fw.extract_profile_difficulty(gdb)}
+        if len(data) >= 8 and data[:8] == fw._SAV_HEADER:
+            sav = fw.parse_fear_sav(data)
+            if sav is not None:
+                sav["kind"] = "sav"
+            return sav
+        text = data.decode("latin1", errors="ignore")
+        if "[Game]" in text and "EndGame" in text:
+            ini = fw.parse_game_ini(text)
+            ini["kind"] = "game_ini"
+            return ini
+        if "[FEARXP]" in text and ("Reload_World" in text or "Continue" in text):
+            ini = parse_ep_save_ini(text)
+            ini["kind"] = "save_ini"
+            return ini
+        return None
+
+    def evaluate_save_unlocks(
+        self,
+        parsed: dict[str, Any],
+        is_reload_sav: bool = True,
+        is_initial_scan: bool = False,
+    ) -> list[tuple[str, str]]:
+        if not parsed:
+            return []
+        kind = parsed.get("kind")
+        if kind == "gdb":
+            self.tracker.set_profile_difficulty(parsed.get("difficulty"))
+            return []
+        if kind == "game_ini":
+            return self.tracker.process_game_ini_event(parsed, is_initial_scan=is_initial_scan)
+        if kind == "save_ini":
+            rw = parsed.get("reload_world_norm")
+            if rw:
+                return self.tracker.process_save_event({"world": rw}, is_reload_sav=True, is_initial_scan=is_initial_scan)
+            return []
+        if kind == "sav":
+            return self.tracker.process_save_event(parsed, is_reload_sav=is_reload_sav, is_initial_scan=is_initial_scan)
+        return []
+
+    def format_save(self, parsed: dict[str, Any]) -> str:
+        kind = parsed.get("kind")
+        if kind == "gdb":
+            return f"Profile difficulty={parsed.get('difficulty')}"
+        if kind == "game_ini":
+            return f"Game.ini EndGame={parsed.get('end_game')}"
+        if kind == "save_ini":
+            return f"Save1001.ini Reload_World={parsed.get('reload_world_norm') or parsed.get('Reload_World')}"
+        return f"world={parsed.get('world') or parsed.get('mission')} max_hp={parsed.get('max_health')} max_slowmo={parsed.get('max_slowmo')}"

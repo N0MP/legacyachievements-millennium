@@ -1,0 +1,86 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 21110,
+  "game": "F.E.A.R.: Extraction Point",
+  "note": "6 verified single-player achievements (1,000 points): 2 story transitions (Reload.sav + live RAM), 1 booster collection (save + RAM), 2 campaign completion & Extreme mastery achievements, and 1 live RAM No Batteries flashlight challenge. A file at %LOCALAPPDATA%\\LegacyAchievements\\library\\21110.json written by the watcher overrides this one.",
+  "achievements": [
+    {
+      "slug": "entering-desolation",
+      "title": "Entering Desolation",
+      "description": "Complete the Extraction Point campaign through \"Holiday\".",
+      "points": 100,
+      "category": "Progression",
+      "order": 0,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "entering-desolation.png",
+      "icon_locked": "locked/entering-desolation.png"
+    },
+    {
+      "slug": "confronting-the-leviathans",
+      "title": "Confronting the Leviathans",
+      "description": "Complete the Extraction Point campaign through \"The L\".",
+      "points": 125,
+      "category": "Progression",
+      "order": 1,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "confronting-the-leviathans.png",
+      "icon_locked": "locked/confronting-the-leviathans.png"
+    },
+    {
+      "slug": "living-in-fear",
+      "title": "Living in Fear",
+      "description": "Complete the Extraction Point campaign.",
+      "points": 175,
+      "category": "Completion",
+      "order": 2,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "living-in-fear.png",
+      "icon_locked": "locked/living-in-fear.png"
+    },
+    {
+      "slug": "mastery-of-fear",
+      "title": "Mastery of Fear",
+      "description": "Complete the Extraction Point campaign on Extreme.",
+      "points": 300,
+      "category": "Completion",
+      "order": 3,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "mastery-of-fear.png",
+      "icon_locked": "locked/mastery-of-fear.png"
+    },
+    {
+      "slug": "achievement-boost",
+      "title": "Achievement Boost",
+      "description": "Find all the health and slo-mo boosters in the Extraction Point campaign.",
+      "points": 175,
+      "category": "Collection",
+      "order": 4,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "achievement-boost.png",
+      "icon_locked": "locked/achievement-boost.png"
+    },
+    {
+      "slug": "no-batteries",
+      "title": "No Batteries",
+      "description": "Complete the Extraction Point campaign without letting the flashlight run down.",
+      "points": 125,
+      "category": "Challenge",
+      "order": 5,
+      "hidden": false,
+      "unlocked": false,
+      "unlocked_at": 0,
+      "icon": "no-batteries.png",
+      "icon_locked": "locked/no-batteries.png"
+    }
+  ]
+}
