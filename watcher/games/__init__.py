@@ -14,6 +14,7 @@ from .kotor_32370 import KotorAdapter
 from .bully_12200 import BullyAdapter
 from .abes_oddysee_15700 import AbesOddyseeAdapter
 from .abes_exoddus_15710 import ExoddusAdapter
+from .saints_row_2_9480 import SaintsRow2Adapter
 from .morrowind_22320 import MorrowindAdapter
 from .tcs_32440 import LegoStarWarsTCSAdapter
 
@@ -31,9 +32,10 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     12200: BullyAdapter,
     15700: AbesOddyseeAdapter,
     15710: ExoddusAdapter,
+    9480: SaintsRow2Adapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
@@ -77,6 +79,7 @@ __all__ = [
     "BullyAdapter",
     "AbesOddyseeAdapter",
     "ExoddusAdapter",
+    "SaintsRow2Adapter",
     "all_adapters",
     "create_adapters",
     "diff_binary_saves",
