@@ -1,0 +1,170 @@
+[
+  {
+    "name": "profile_allocation",
+    "group": "profile",
+    "va": 6051677,
+    "rva": 1857373,
+    "bytes": "8B 0D A4 FE 8A 00 8B 01 6A 00 68 4C 03 00 00 FF 50 34 6A 00 A3 C4 23 89 00 E8 05 FA FF FF",
+    "matches": 1
+  },
+  {
+    "name": "profile_reset",
+    "group": "profile",
+    "va": 6050192,
+    "rva": 1855888,
+    "bytes": "8B 15 C4 23 89 00 57 6A 01 33 C0 8B FA B9 D3 00 00 00 53 F3 AB 6A 13 89 15 0C 54 89 00",
+    "matches": 1
+  },
+  {
+    "name": "profile_artifacts",
+    "group": "profile",
+    "va": 4622704,
+    "rva": 428400,
+    "bytes": "E8 1B A6 15 00 8B 0D 0C 54 89 00 8B F0 8D 04 76 C1 E0 03 FE 84 08 64 01 00 00 8B 15 0C 54 89 00 8B 4C 24 10 8D 0C 49 8D 8C CA DC 01 00 00",
+    "matches": 1
+  },
+  {
+    "name": "profile_relics",
+    "group": "profile",
+    "va": 4622864,
+    "rva": 428560,
+    "bytes": "E8 7B A5 15 00 8B 0D 0C 54 89 00 8B F0 8D 04 76 C1 E0 03 FE 84 08 65 01 00 00 8B 15 0C 54 89 00 8B 4C 24 10 8D 0C 49 8D 8C CA DD 01 00 00",
+    "matches": 1
+  },
+  {
+    "name": "profile_gold",
+    "group": "profile",
+    "va": 4623024,
+    "rva": 428720,
+    "bytes": "E8 DB A4 15 00 8B 0D 0C 54 89 00 8B F0 8D 04 76 C1 E0 03 FE 84 08 66 01 00 00 8B 15 0C 54 89 00 8B 4C 24 10 8D 0C 49 8D 8C CA DE 01 00 00",
+    "matches": 1
+  },
+  {
+    "name": "level_complete",
+    "group": "profile",
+    "va": 6052784,
+    "rva": 1858480,
+    "bytes": "A1 0C 54 89 00 85 C0 74 20 6A 35 E8 20 F6 E8 FF 83 C4 04 E8 BC 0B 07 00 8B 0D 0C 54 89 00 8D 04 40 C6 84 C1 DF 01 00 00 01",
+    "matches": 1
+  },
+  {
+    "name": "chapter_complete",
+    "group": "profile",
+    "va": 6055984,
+    "rva": 1861680,
+    "bytes": "6A 39 E8 A9 E9 E8 FF D9 05 2C F8 65 00 DA E9 83 C4 04 DF E0 F6 C4 44 7A 1A A1 04 54 89 00 0F BF 40 0A 8B 15 0C 54 89 00 8D 0C 40 C6 84 CA 67 01 00 00 01",
+    "matches": 1
+  },
+  {
+    "name": "time_trial_complete",
+    "group": "profile",
+    "va": 6052923,
+    "rva": 1858619,
+    "bytes": "E8 A0 F5 E8 FF 83 C4 04 E8 3C 0B 07 00 83 C0 14 8D 14 40 A1 0C 54 89 00 C6 04 D0 01 EB 1D",
+    "matches": 1
+  },
+  {
+    "name": "chapter_time_trial",
+    "group": "profile",
+    "va": 6047986,
+    "rva": 1853682,
+    "bytes": "8B 15 0C 54 89 00 8D 4C 40 2D 53 8A 1C CA 33 C0 84 DB 0F 95 C0 5B C3 33 C0 C3",
+    "matches": 1
+  },
+  {
+    "name": "game_complete",
+    "group": "profile",
+    "va": 6056464,
+    "rva": 1862160,
+    "bytes": "A1 0C 54 89 00 80 08 40 A1 04 54 89 00 80 08 40 A1 08 54 89 00 80 08 40 E9 03 FE FF FF",
+    "matches": 1
+  },
+  {
+    "name": "difficulty",
+    "group": "profile",
+    "va": 4545344,
+    "rva": 351040,
+    "bytes": "56 8B 35 0C 54 89 00 85 F6 74 10 D9 05 2C F8 65 00 D9 05 30 54 66 00 DA E9 DF E0 D9 44 24 08 E8 20 0C 1E 00 66 89 46 20 5E C3 CC",
+    "matches": 1
+  },
+  {
+    "name": "save_allocation",
+    "group": "weapons",
+    "va": 6042720,
+    "rva": 1848416,
+    "bytes": "8B 15 70 F3 88 00 53 55 56 57 8D 82 F4 32 00 00 A3 7C F3 88 00 33 C0 8B FA 8D B2 FC 7B 01 00 B9 00 5F 00 00 F3 AB C7 06 EF BE AD DE 33 DB B9 A0 01 00 00 BF F0 EC 88 00 F3 AB 8B 0D 74 F3 88 00 6A 01 89 15 04 54 89 00 89 0D 08 54 89 00",
+    "matches": 1
+  },
+  {
+    "name": "player_link",
+    "group": "weapons",
+    "va": 5888231,
+    "rva": 1693927,
+    "bytes": "8B 4C 24 18 89 86 3C 02 00 00 83 C0 70 A3 0C C9 86 00 8B 96 94 00 00 00 8B 42 44 89 86 C0 01 00 00 89 71 0C",
+    "matches": 1
+  },
+  {
+    "name": "weapons",
+    "group": "weapons",
+    "va": 6046098,
+    "rva": 1851794,
+    "bytes": "C6 06 00 8B 0D 0C C9 86 00 8B 91 0C 04 00 00 85 D2 0F 94 C1 FE C9 BB F5 FF FF FF 83 E1 02 88 0E 8B 15 0C C9 86 00 8B BA FC 03 00 00 85 FF 0F 94 C0 FE C8 8D 7E 10 83 E0 08 0A C1 88 06 8B 0D 0C C9 86 00 8B 91 F4 03 00 00 85 D2 0F 94 C2 FE CA 83 E2 04 0A D0 88 16",
+    "matches": 1
+  },
+  {
+    "name": "shotgun_slot",
+    "group": "weapons",
+    "va": 5902016,
+    "rva": 1707712,
+    "bytes": "8B 0D 0C C9 86 00 8A 91 E7 03 00 00 33 C0 80 FA 03 0F 94 C0 48",
+    "matches": 1
+  },
+  {
+    "name": "death_state",
+    "group": "diagnostics",
+    "va": 4397632,
+    "rva": 203328,
+    "bytes": "A1 28 CD 86 00 8B 48 04 8B 11 8B 42 10 83 78 04 10 0F 94 C0 C3",
+    "matches": 1
+  },
+  {
+    "name": "current_region",
+    "group": "diagnostics",
+    "va": 6041488,
+    "rva": 1847184,
+    "bytes": "A1 04 54 89 00 0F BF 40 0A C3",
+    "matches": 1
+  },
+  {
+    "name": "super_action",
+    "group": "diagnostics",
+    "va": 4397792,
+    "rva": 203488,
+    "bytes": "8A 44 24 04 A2 8B 84 83 00 C3",
+    "matches": 1
+  },
+  {
+    "name": "level_change",
+    "group": "diagnostics",
+    "va": 4539328,
+    "rva": 345024,
+    "bytes": "56 8B 74 24 0C 8A 86 E1 00 00 00 84 C0 75 49 83 8E C0 00 00 00 01 E8 35 B5 17 00 8B 44 24 08 81 C6 CC 00 00 00 8B D6",
+    "matches": 1
+  },
+  {
+    "name": "player_tracker",
+    "group": "weapons",
+    "va": 6041520,
+    "rva": 1847216,
+    "bytes": "A1 3C 83 83 00 85 C0 74 17 0F BF 80 B2 00 00 00 50 E8 BA 78 01 00 8B E8 83 C4 04 83 C5 0C EB 05 BD FC 83 83 00",
+    "matches": 1
+  },
+  {
+    "name": "player_cleanup",
+    "group": "weapons",
+    "va": 5887950,
+    "rva": 1693646,
+    "bytes": "8B 44 24 18 89 9E 3C 02 00 00 89 1D 0C C9 86 00 89 58 0C",
+    "matches": 1
+  }
+]

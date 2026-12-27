@@ -1,0 +1,273 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 8000,
+  "game": "Tomb Raider: Anniversary",
+  "description": "Retrace Lara Croft's original globe-trotting adventure across Peru, Greece, Egypt, and the Lost Island in pursuit of the legendary Scion of Atlantis.",
+  "note": "16 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "croft_manor",
+      "title": "Croft Manor",
+      "description": "Completed all challenges in the Croft Manor.",
+      "points": 45,
+      "category": "Exploration",
+      "order": 0,
+      "hidden": true,
+      "icon": "icons/8000/croft_manor.png",
+      "lockedIcon": "icons/8000/locked/croft_manor.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "field": "croft_manor_completed",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "slug": "weapon_master_iii",
+      "title": "Weapon Master III",
+      "description": "Collect the Shotgun weapon.",
+      "points": 25,
+      "category": "Combat",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/8000/weapon_master_iii.png",
+      "lockedIcon": "icons/8000/locked/weapon_master_iii.png",
+      "trigger_rule": {
+        "type": "tra_save",
+        "field": "has_shotgun",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "slug": "weapon_master_i",
+      "title": "Weapon Master I",
+      "description": "Collect the Magnum weapon.",
+      "points": 25,
+      "category": "Combat",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/8000/weapon_master_i.png",
+      "lockedIcon": "icons/8000/locked/weapon_master_i.png",
+      "trigger_rule": {
+        "type": "tra_save",
+        "field": "has_magnums",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "slug": "weapon_master_ii",
+      "title": "Weapon Master II",
+      "description": "Collect the Uzi weapon.",
+      "points": 25,
+      "category": "Combat",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/8000/weapon_master_ii.png",
+      "lockedIcon": "icons/8000/locked/weapon_master_ii.png",
+      "trigger_rule": {
+        "type": "tra_save",
+        "field": "has_uzis",
+        "op": "==",
+        "value": true
+      }
+    },
+    {
+      "slug": "peruvian_tomb_raider",
+      "title": "Peruvian Tomb Raider",
+      "description": "Collect all the artifacts and relics in Peru.",
+      "points": 95,
+      "category": "Collectibles",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/8000/peruvian_tomb_raider.png",
+      "lockedIcon": "icons/8000/locked/peruvian_tomb_raider.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "peru",
+        "artifacts_gte": 8,
+        "relics_gte": 2
+      }
+    },
+    {
+      "slug": "greek_tomb_raider",
+      "title": "Greek Tomb Raider",
+      "description": "Collect all the artifacts and relics in Greece.",
+      "points": 95,
+      "category": "Collectibles",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/8000/greek_tomb_raider.png",
+      "lockedIcon": "icons/8000/locked/greek_tomb_raider.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "greece",
+        "artifacts_gte": 10,
+        "relics_gte": 2
+      }
+    },
+    {
+      "slug": "egyptian_tomb_raider",
+      "title": "Egyptian Tomb Raider",
+      "description": "Collect all the artifacts and relics in Egypt.",
+      "points": 95,
+      "category": "Collectibles",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/8000/egyptian_tomb_raider.png",
+      "lockedIcon": "icons/8000/locked/egyptian_tomb_raider.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "egypt",
+        "artifacts_gte": 9,
+        "relics_gte": 2
+      }
+    },
+    {
+      "slug": "lost_island_tomb_raider",
+      "title": "Lost Island Tomb Raider",
+      "description": "Collect all the artifacts and relics in Lost Island.",
+      "points": 95,
+      "category": "Collectibles",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/8000/lost_island_tomb_raider.png",
+      "lockedIcon": "icons/8000/locked/lost_island_tomb_raider.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "lost_island",
+        "artifacts_gte": 9,
+        "relics_gte": 2
+      }
+    },
+    {
+      "slug": "easy_game",
+      "title": "Easy Game",
+      "description": "Complete the game on Easy difficulty.",
+      "points": 45,
+      "category": "Story",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/8000/easy_game.png",
+      "lockedIcon": "icons/8000/locked/easy_game.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "field": "game_completed",
+        "min_difficulty": 0
+      }
+    },
+    {
+      "slug": "medium_game",
+      "title": "Medium Game",
+      "description": "Complete the game on Medium difficulty (includes Easy Game achievement).",
+      "points": 55,
+      "category": "Story",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/8000/medium_game.png",
+      "lockedIcon": "icons/8000/locked/medium_game.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "field": "game_completed",
+        "min_difficulty": 1
+      }
+    },
+    {
+      "slug": "hard_game",
+      "title": "Hard Game",
+      "description": "Complete the game on Hard difficulty (includes Easy and Medium Game achievements).",
+      "points": 100,
+      "category": "Story",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/8000/hard_game.png",
+      "lockedIcon": "icons/8000/locked/hard_game.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "field": "game_completed",
+        "min_difficulty": 2
+      }
+    },
+    {
+      "slug": "croft_manor_speed_run",
+      "title": "Croft Manor Speed Run",
+      "description": "Complete the Croft Manor Time Trial.",
+      "points": 60,
+      "category": "Challenge",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/8000/croft_manor_speed_run.png",
+      "lockedIcon": "icons/8000/locked/croft_manor_speed_run.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "croft_manor",
+        "time_trial": true
+      }
+    },
+    {
+      "slug": "peruvian_speed_run",
+      "title": "Peruvian Speed Run",
+      "description": "Complete all the Peru Time Trials.",
+      "points": 60,
+      "category": "Challenge",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/8000/peruvian_speed_run.png",
+      "lockedIcon": "icons/8000/locked/peruvian_speed_run.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "peru",
+        "time_trial": true
+      }
+    },
+    {
+      "slug": "greek_speed_run",
+      "title": "Greek Speed Run",
+      "description": "Complete all the Greece Time Trials.",
+      "points": 60,
+      "category": "Challenge",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/8000/greek_speed_run.png",
+      "lockedIcon": "icons/8000/locked/greek_speed_run.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "greece",
+        "time_trial": true
+      }
+    },
+    {
+      "slug": "egyptian_speed_run",
+      "title": "Egyptian Speed Run",
+      "description": "Complete all the Egypt Time Trials.",
+      "points": 60,
+      "category": "Challenge",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/8000/egyptian_speed_run.png",
+      "lockedIcon": "icons/8000/locked/egyptian_speed_run.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "egypt",
+        "time_trial": true
+      }
+    },
+    {
+      "slug": "lost_island_speed_run",
+      "title": "Lost Island Speed Run",
+      "description": "Complete all the Lost Island Time Trials.",
+      "points": 60,
+      "category": "Challenge",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/8000/lost_island_speed_run.png",
+      "lockedIcon": "icons/8000/locked/lost_island_speed_run.png",
+      "trigger_rule": {
+        "type": "tra_profile",
+        "chapter": "lost_island",
+        "time_trial": true
+      }
+    }
+  ]
+}

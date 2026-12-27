@@ -230,7 +230,8 @@ class LegoBatman2Tests(unittest.TestCase):
         for slug in sorted(SAVE_SLUGS):
             with self.subTest(slug=slug):
                 self.assertIn(slug, evaluate(save([slug])))
-        data = save(SAVE_SLUGS)
+        # Sorted so "the-end" (100%) is written after "halfway-through" (50%), which share one offset.
+        data = save(sorted(SAVE_SLUGS))
         self.assertEqual(evaluate(data), SAVE_SLUGS)
 
         # An older or incomplete cache must not remove save fallback.
@@ -357,8 +358,8 @@ class LegoBatman2Tests(unittest.TestCase):
                 self.assertLess(row["max_batch"], limit)
 
     def test_version(self):
-        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.42.0")
-        self.assertEqual(watcher.WATCHER_VERSION, "0.42.0")
+        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.43.0")
+        self.assertEqual(watcher.WATCHER_VERSION, "0.43.0")
 
 
 def bridge_pe(data):
