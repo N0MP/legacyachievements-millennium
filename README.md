@@ -28,6 +28,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Hitman: Contracts | 25 | 1,000 |
 | Fallout 3 | 72 | 1,000 |
 | Assassin's Creed Brotherhood | 50 | 1,000 |
+| Assassin's Creed: Director's Cut Edition | 44 | 1,000 |
 
 ## Install
 
