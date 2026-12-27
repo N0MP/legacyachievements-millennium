@@ -10,9 +10,11 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | LEGO Batman 2: DC Super Heroes | 27 | 1,000 |
 | LEGO Star Wars: The Complete Saga | 12 | 1,000 |
 | LEGO Indiana Jones: The Original Adventures | 24 | 1,000 |
-| F.E.A.R. | 15 | 1,000 |
-| F.E.A.R.: Extraction Point | 6 | 1,000 |
-| F.E.A.R.: Perseus Mandate | 9 | 1,000 |
+| F.E.A.R. | 29 | 1,000 |
+| F.E.A.R.: Extraction Point | 9 | 1,000 |
+| F.E.A.R.: Perseus Mandate | 16 | 1,000 |
+| F.E.A.R. 2: Project Origin | 39 | 1,000 |
+| The Elder Scrolls III: Morrowind | 50 | 1,000 |
 | Star Wars: Knights of the Old Republic | 45 | 1,000 |
 | Bully: Scholarship Edition | 38 | 1,000 |
 | Oddworld: Abe's Oddysee | 31 | 1,000 |
