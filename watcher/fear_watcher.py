@@ -71,6 +71,7 @@ AMMO_ARRAY_COUNT = 35
 
 OFF_M_EPLAYERSTATE = 0xA94                     # i32 (1=PS_ALIVE, 2=PS_DYING, 3=PS_DEAD)
 OFF_DW_NUM_TIMES_KILLED = 0x2474               # u32
+OFF_DW_HEADSHOT_HITS = 0x2480                  # MissionStats.dwHitLocations[HL_HEAD] (u32)
 
 OFF_M_INVENTORY = 0x24A4
 OFF_M_VEC_GEAR_BEGIN = OFF_M_INVENTORY + 0x28  # 0x24CC (u8* begin)
@@ -150,96 +151,96 @@ RELOAD_ENTRY_INTERVAL: dict[str, str] = {
     "alma": "secret-facility",
 }
 
-# Official 29-achievement F.E.A.R. catalog (EXACTLY 1,000 points, 1:1 with Turso & data/21090.json)
+# Official 38-achievement F.E.A.R. catalog (EXACTLY 1,000 points, 1:1 with Turso & data/21090.json)
 ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     'initiation': {
         'title': 'Initiation',
         'description': 'Completed Interval 2 in the Campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Progression',
         'hidden': False,
     },
     'water-treatment-facility': {
         'title': 'Water Treatment Facility',
         'description': 'Completed Interval 3 in the Campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Progression',
         'hidden': False,
     },
     'armacham': {
         'title': 'Armacham',
         'description': 'Completed Interval 7 in the Campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Progression',
         'hidden': False,
     },
     'slums': {
         'title': 'Slums',
         'description': 'Completed Interval 8 in the Campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Progression',
         'hidden': False,
     },
     'secret-facility': {
         'title': 'Secret Facility',
         'description': 'Completed Interval 10 in the Campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Progression',
         'hidden': False,
     },
     'fearless': {
         'title': 'Fearless',
         'description': 'Win the Campaign on any difficulty except Low.',
-        'points': 50,
+        'points': 40,
         'category': 'Completion',
         'hidden': False,
     },
     'fearsome': {
         'title': 'Fearsome',
         'description': 'Complete the Campaign on Extreme difficulty.',
-        'points': 90,
+        'points': 80,
         'category': 'Mastery',
         'hidden': False,
     },
     'explorer': {
         'title': 'Explorer',
         'description': 'Find every Health Booster and Reflex Booster in the campaign.',
-        'points': 50,
+        'points': 40,
         'category': 'Collection',
         'hidden': False,
     },
     'intel': {
         'title': 'Intel',
         'description': 'Gather every phone message and laptop in the campaign.',
-        'points': 60,
+        'points': 45,
         'category': 'Collection',
         'hidden': False,
     },
     'no-juice': {
         'title': 'No Juice',
         'description': 'Complete the Campaign on any difficulty without using any boosters.',
-        'points': 55,
+        'points': 45,
         'category': 'Challenge',
         'hidden': False,
     },
     'ammo-hog': {
         'title': 'Ammo Hog',
         'description': 'Won the Campaign using less than 500 rounds of ammo.',
-        'points': 50,
+        'points': 40,
         'category': 'Challenge',
         'hidden': False,
     },
     'real-time': {
         'title': 'Real Time',
         'description': 'Complete the Campaign on any difficulty without using SlowMo.',
-        'points': 55,
+        'points': 45,
         'category': 'Challenge',
         'hidden': False,
     },
     'survivalist': {
         'title': 'Survivalist',
         'description': 'Complete the Campaign on any difficulty without dying.',
-        'points': 120,
+        'points': 100,
         'category': 'Mastery',
         'hidden': False,
     },
@@ -253,106 +254,169 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     'medic': {
         'title': 'Medic!',
         'description': 'Use 50 Medkits in the Campaign.',
-        'points': 35,
+        'points': 25,
         'category': 'Combat',
         'hidden': False,
     },
     'bullet-sponge': {
         'title': 'Bullet Sponge',
         'description': 'Use 50 armor vests in the Campaign.',
-        'points': 35,
+        'points': 25,
         'category': 'Combat',
         'hidden': False,
     },
     'pistoleer': {
         'title': 'Pistoleer',
         'description': 'Kill 50 enemies with the AT-14 Pistol or Dual Pistols in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'sub-jugator': {
         'title': 'Sub-Jugator',
         'description': 'Kill 50 enemies with the RPL Submachine Gun in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'assaulter': {
         'title': 'Assaulter',
         'description': 'Kill 50 enemies with the G2A2 Assault Rifle in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'pumpshotty-ownage': {
         'title': 'PumpShotty Ownage',
         'description': 'Kill 50 enemies with the VK-12 Combat Shotgun in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'perforator': {
         'title': 'Perforator',
         'description': 'Kill 50 enemies with the 10mm HV Penetrator in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'sniper': {
         'title': 'Sniper',
         'description': 'Kill 50 enemies with the ASP Rifle in the campaign.',
-        'points': 20,
+        'points': 15,
         'category': 'Combat',
         'hidden': False,
     },
     'repeating-offender': {
         'title': 'Repeating Offender',
         'description': 'Kill 25 enemies with the MP-50 Repeating Cannon in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'disintegrator': {
         'title': 'Disintegrator',
         'description': 'Kill 25 enemies with the Type-7 Particle Weapon in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'rocketman': {
         'title': 'Rocketman',
         'description': 'Kill 25 enemies with the MOD-3 Multi-Rocket Launcher in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'grenadier': {
         'title': 'Grenadier',
         'description': 'Kill 25 enemies with the N6A3 Fragmentation Grenade in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'trap-layer': {
         'title': 'Trap Layer',
         'description': 'Kill 25 enemies with the AT-S Proximity Mine in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'sapper': {
         'title': 'Sapper',
         'description': 'Kill 25 enemies with the M77 Remote Bomb in the campaign.',
-        'points': 25,
+        'points': 20,
         'category': 'Combat',
         'hidden': False,
     },
     'demolitions-expert': {
         'title': 'Demolitions Expert',
         'description': 'Kill 50 enemies with the N6A3, AT-S, or M77 in the campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'explosives-expert': {
+        'title': 'Explosives Expert',
+        'description': 'Kill 3 or more enemies with a single N6A3, AT-S, or M77 in the Campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'environmentalist': {
+        'title': 'Environmentalist',
+        'description': 'Kill 10 enemies with barrels, fire extinguishers, or fuse boxes in the Campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'slow-jo': {
+        'title': 'Slow Jo',
+        'description': 'Kill 5 enemies with one SlowMo use in the Campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'vermin-badge': {
+        'title': 'Vermin Badge',
+        'description': 'Kill 5 rats or crows in the Campaign.',
+        'points': 5,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'dead-eye': {
+        'title': 'Dead Eye',
+        'description': 'Kill 150 enemies with headshots in the Campaign.',
         'points': 30,
         'category': 'Combat',
+        'hidden': False,
+    },
+    'brawler': {
+        'title': 'Brawler',
+        'description': 'Kill 50 enemies with Punches or Rifle Butts in the Campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'black-belt': {
+        'title': 'Black Belt',
+        'description': 'Kill 50 enemies with Roundhouse Kicks, Flying Kicks, or Slide Tackles in the Campaign.',
+        'points': 25,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'belly-gunner': {
+        'title': 'Belly Gunner',
+        'description': 'Kill 20 enemies with mounted turrets in the Campaign.',
+        'points': 20,
+        'category': 'Combat',
+        'hidden': False,
+    },
+    'exterminator': {
+        'title': 'Exterminator',
+        'description': 'Kill every enemy in the Campaign.',
+        'points': 40,
+        'category': 'Mastery',
         'hidden': False,
     },
 }
@@ -992,6 +1056,81 @@ class FearAchievementTracker:
         self._weapon_attributor._handle_to_weapon.clear()
         self._weapon_prev = None
 
+
+    def process_live_bridge_state(self, doc: dict[str, Any]) -> list[tuple[str, str]]:
+        """Process live fear_live_state.json emitted by fear_winmm_bridge.dll."""
+        if not isinstance(doc, dict):
+            return []
+        out: list[tuple[str, str]] = []
+        changed = False
+
+        # 1. Direct unlocked slugs from bridge
+        for slug in doc.get("unlocked") or []:
+            if isinstance(slug, str) and slug in ACHIEVEMENT_CATALOG:
+                if slug not in self.state["unlocked"]:
+                    self._mark_unlocked(out, slug, "F.E.A.R. live winmm bridge")
+                    changed = True
+
+        # 2. Cumulative combat stats from bridge
+        stats = doc.get("stats") if isinstance(doc.get("stats"), dict) else {}
+        if stats:
+            bs = self.state.setdefault("bridge_stats", {})
+            for k in (
+                "headshot_kills",
+                "punch_melee_kills",
+                "kick_melee_kills",
+                "turret_kills",
+                "environmental_kills",
+                "vermin_kills",
+                "max_slowmo_kills",
+                "max_explosive_multikill",
+                "campaign_kills",
+                "total_kills",
+            ):
+                val = int(stats.get(k, 0) or 0)
+                if val > int(bs.get(k, 0) or 0):
+                    bs[k] = val
+                    changed = True
+
+            unlocked_set = set(self.state.setdefault("unlocked", []))
+            if int(bs.get("max_explosive_multikill", 0)) >= 3 and "explosives-expert" not in unlocked_set:
+                self._mark_unlocked(out, "explosives-expert", "3+ kills with a single explosive")
+            if int(bs.get("environmental_kills", 0)) >= 10 and "environmentalist" not in unlocked_set:
+                self._mark_unlocked(out, "environmentalist", "10 environmental kills")
+            if int(bs.get("max_slowmo_kills", 0)) >= 5 and "slow-jo" not in unlocked_set:
+                self._mark_unlocked(out, "slow-jo", "5 kills in a single SlowMo use")
+            if int(bs.get("vermin_kills", 0)) >= 5 and "vermin-badge" not in unlocked_set:
+                self._mark_unlocked(out, "vermin-badge", "5 rats/crows killed")
+            if int(bs.get("headshot_kills", 0)) >= 150 and "dead-eye" not in unlocked_set:
+                self._mark_unlocked(out, "dead-eye", "150 headshot kills")
+            if int(bs.get("punch_melee_kills", 0)) >= 50 and "brawler" not in unlocked_set:
+                self._mark_unlocked(out, "brawler", "50 punch/rifle-butt kills")
+            if int(bs.get("kick_melee_kills", 0)) >= 50 and "black-belt" not in unlocked_set:
+                self._mark_unlocked(out, "black-belt", "50 kick/slide-tackle kills")
+            if int(bs.get("turret_kills", 0)) >= 20 and "belly-gunner" not in unlocked_set:
+                self._mark_unlocked(out, "belly-gunner", "20 mounted turret kills")
+
+        # 3. Exact weapon kills from bridge m_hDeathAmmo
+        wk = doc.get("weapon_kills") if isinstance(doc.get("weapon_kills"), dict) else {}
+        if wk:
+            cur_wk = self.state.setdefault("weapon_kills", {})
+            for key, cnt in wk.items():
+                if isinstance(key, str) and isinstance(cnt, int) and cnt > int(cur_wk.get(key, 0) or 0):
+                    cur_wk[key] = cnt
+                    changed = True
+            unlocked = self.state.setdefault("unlocked", [])
+            for slug, key, target in BASE_WEAPON_KILL_TARGETS:
+                if key == "explosives":
+                    count = sum(int(cur_wk.get(k) or 0) for k in BASE_THROWABLE_EXPLOSIVES)
+                else:
+                    count = int(cur_wk.get(key) or 0)
+                if count >= target and slug not in unlocked:
+                    self._mark_unlocked(out, slug, f"{count}/{target} kills: {ACHIEVEMENT_CATALOG[slug]['title']}")
+
+        if changed or out:
+            self.save_state()
+        return out
+
     def process_ram_snapshot(self, snap: FearRamSnapshot) -> list[tuple[str, str]]:
         """Process one live RAM snapshot and return any newly triggered (slug, reason) unlocks."""
         out = self._process_campaign_snapshot(snap)
@@ -1537,19 +1676,31 @@ class FearMemoryReader:
         self.begin_global = 0
         self.end_global = 0
 
+        gam_candidates: list[tuple[str, int, int]] = []
         for name, base, size in mods:
             low = name.lower()
             if low == "fear.exe" and self.exe_base == 0:
                 self.exe_base, self.exe_size = base, size
-            elif ((low.startswith("gam") and low.endswith(".tmp")) or low == "gameserver.dll") and self.server_base == 0:
-                self.server_base, self.server_size = base, size
+            elif (low.startswith("gam") and low.endswith(".tmp")) or low == "gameserver.dll":
+                gam_candidates.append((low, base, size))
 
         if self.exe_base == 0:
             return False
 
-        # Server module may load after entering a map; resolve AOB if present
-        if self.server_base and self.server_size:
-            self._resolve_player_list_aob()
+        # Scan all Gam*.tmp candidates (GameClient.dll often appears before GameServer.dll)
+        for _low, base, size in gam_candidates:
+            if size >= 0x200000:
+                img = self.backend.read_bytes(base, size)
+                if img:
+                    hits = scan_aob(img, PLAYER_OBJ_LIST_AOB)
+                    if hits:
+                        off = hits[0]
+                        bg = struct.unpack_from("<I", img, off + 2)[0]
+                        eg = struct.unpack_from("<I", img, off + 8)[0]
+                        if valid_ptr(bg) and valid_ptr(eg):
+                            self.server_base, self.server_size = base, size
+                            self.begin_global, self.end_global = bg, eg
+                            break
         return True
 
     def _resolve_player_list_aob(self) -> bool:
@@ -1655,6 +1806,7 @@ class FearMemoryReader:
         snap.weapons_ptr = struct.unpack_from("<I", pbuf, OFF_M_PWEAPONS)[0]
         snap.shots_fired = struct.unpack_from("<I", pbuf, OFF_DW_NUM_SHOTS_FIRED)[0]
         snap.enemy_kills = struct.unpack_from("<I", pbuf, OFF_DW_NUM_ENEMY_KILLS)[0]
+        snap.headshot_hits = struct.unpack_from("<I", pbuf, OFF_DW_HEADSHOT_HITS)[0]
 
         # 5. Re-resolve heap gear vector [player+0x24CC..0x24D0]
         gear_begin = struct.unpack_from("<I", pbuf, OFF_M_VEC_GEAR_BEGIN)[0]

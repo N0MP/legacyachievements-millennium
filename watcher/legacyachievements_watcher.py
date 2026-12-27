@@ -71,7 +71,7 @@ from games import (
 )
 
 PLUGIN_ROOT = APP_DIR.parent
-WATCHER_VERSION = "0.36.0"
+WATCHER_VERSION = "0.37.0"
 BUNDLED_DATA_DIR = PLUGIN_ROOT / "data"
 MAX_LOG_BYTES = 2 * 1024 * 1024
 
@@ -1379,6 +1379,9 @@ class MultiGameWatcher:
             return
         for slug, reason in tracker.process_ram_snapshot(snap):
             self.announce(21090, slug, reason, sync=not self.args.no_sync)
+        if hasattr(adapter, "poll_live"):
+            for slug, reason in adapter.poll_live():
+                self.announce(21090, slug, reason, sync=not self.args.no_sync)
 
     def _poll_fear_ep_memory(self, pid: int, exe_name: str, inspect: bool) -> None:
         if self.fear_ep_memory is None or 21110 not in self.adapters:

@@ -7,6 +7,7 @@ from typing import Any
 
 import fear_watcher as fw
 
+from . import fear_bridge
 from .base import GameAdapter
 
 
@@ -33,9 +34,46 @@ class FearAdapter(GameAdapter):
     catalog = _build_catalog()
     detection_status = "full"
 
-    def __init__(self, state_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        state_path: Path | None = None,
+        live_path: Path | None = None,
+        game_dirs: list[Path] | None = None,
+    ) -> None:
         self.tracker = fw.FearAchievementTracker(state_path=state_path)
         self._seen_files: set[str] = set()
+        self._live_path = live_path
+        self._game_dirs = game_dirs
+        self._live_cache_key: tuple[Any, ...] | None = None
+        self._bridge_status: dict[str, str] = {}
+
+    def _ensure_bridges(self) -> None:
+        try:
+            dirs = self._game_dirs if self._game_dirs is not None else fear_bridge.discover_game_dirs()
+            running = fear_bridge._fear_running() if dirs else False
+            for game in dirs:
+                status = fear_bridge.install_bridge(game, running=running)
+                if self._bridge_status.get(str(game)) != status:
+                    fear_bridge.LOG.info("F.E.A.R. winmm bridge %s: %s", game, status)
+                    self._bridge_status[str(game)] = status
+        except Exception as exc:
+            fear_bridge.LOG.warning("F.E.A.R. bridge discovery skipped: %s", exc)
+
+    def poll_live(self) -> list[tuple[str, str]]:
+        out: list[tuple[str, str]] = []
+        self._ensure_bridges()
+        path = self._live_path or fear_bridge.live_state_path()
+        try:
+            st = path.stat()
+            key = (str(path), st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino)
+            if key != self._live_cache_key:
+                doc = fear_bridge.read_live_state_doc(path)
+                if doc is not None:
+                    out.extend(self.tracker.process_live_bridge_state(doc))
+                    self._live_cache_key = key
+        except OSError:
+            pass
+        return out
 
     def save_dirs(self, extra_dirs: list[str] | None = None) -> list[Path]:
         dirs = fw.default_fear_roots(extra_dirs)
