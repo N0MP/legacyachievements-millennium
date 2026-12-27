@@ -16,6 +16,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Star Wars: Knights of the Old Republic | 45 | 1,000 |
 | Bully: Scholarship Edition | 38 | 1,000 |
 | Oddworld: Abe's Oddysee | 31 | 1,000 |
+| Oddworld: Abe's Exoddus | 34 | 1,000 |
 
 ## Install
 
