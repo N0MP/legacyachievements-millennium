@@ -1,0 +1,539 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 8400,
+  "game": "Geometry Wars: Retro Evolved",
+  "description": "A neon twin-stick arcade shooter in which a lone ship battles waves of geometric enemies.",
+  "note": "12 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "multitastic",
+      "title": "Multitastic",
+      "description": "Earn x10 multiplier",
+      "points": 100,
+      "category": "Challenge",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/8400/multitastic.png",
+      "lockedIcon": "icons/8400/locked/multitastic.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "multitastic",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "multiplier",
+              "offset": "0xc0",
+              "type": "int32",
+              "op": ">=",
+              "value": 10
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "mad-cat-skillz",
+      "title": "Mad Cat Skillz",
+      "description": "Collect 9 lives",
+      "points": 100,
+      "category": "Challenge",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/8400/mad-cat-skillz.png",
+      "lockedIcon": "icons/8400/locked/mad-cat-skillz.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "mad-cat-skillz",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "lives",
+              "offset": "0xa0",
+              "type": "int32",
+              "op": ">=",
+              "value": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "quartermaster",
+      "title": "Quartermaster",
+      "description": "Collect 9 bombs",
+      "points": 100,
+      "category": "Challenge",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/8400/quartermaster.png",
+      "lockedIcon": "icons/8400/locked/quartermaster.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "quartermaster",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "bombs",
+              "offset": "0x8c",
+              "type": "int32",
+              "op": ">=",
+              "value": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "pacifism",
+      "title": "Pacifism",
+      "description": "Survive the first 60 seconds of the game without firing",
+      "points": 50,
+      "category": "Challenge",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/8400/pacifism.png",
+      "lockedIcon": "icons/8400/locked/pacifism.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "pacifism",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "elapsed",
+              "offset": "0xd0",
+              "type": "float32",
+              "op": ">=",
+              "value": 60
+            },
+            {
+              "field": "fired",
+              "offset": "0xcc",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            },
+            {
+              "field": "died",
+              "offset": "0xcd",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "score-100000",
+      "title": "Score 100,000",
+      "description": "Earn 100,000 points",
+      "points": 25,
+      "category": "Score",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/8400/score-100000.png",
+      "lockedIcon": "icons/8400/locked/score-100000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "score-100000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 100000
+            }
+          ]
+        },
+        "highscore": {
+          "offset": "0x23c898",
+          "leaderboard": "0x243448",
+          "type": "int64",
+          "op": ">=",
+          "value": 100000
+        },
+        "save": {
+          "file": "%LOCALAPPDATA%\\Bizarre Creations\\Geometry Wars Retro Evolved\\data.bin",
+          "size": 320,
+          "entries": 10,
+          "entry_size": 32,
+          "score_offset": 0,
+          "type": "int64",
+          "op": ">=",
+          "value": 100000
+        }
+      }
+    },
+    {
+      "slug": "score-250000",
+      "title": "Score 250,000",
+      "description": "Earn 250,000 points",
+      "points": 50,
+      "category": "Score",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/8400/score-250000.png",
+      "lockedIcon": "icons/8400/locked/score-250000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "score-250000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 250000
+            }
+          ]
+        },
+        "highscore": {
+          "offset": "0x23c898",
+          "leaderboard": "0x243448",
+          "type": "int64",
+          "op": ">=",
+          "value": 250000
+        },
+        "save": {
+          "file": "%LOCALAPPDATA%\\Bizarre Creations\\Geometry Wars Retro Evolved\\data.bin",
+          "size": 320,
+          "entries": 10,
+          "entry_size": 32,
+          "score_offset": 0,
+          "type": "int64",
+          "op": ">=",
+          "value": 250000
+        }
+      }
+    },
+    {
+      "slug": "score-500000",
+      "title": "Score 500,000",
+      "description": "Earn 500,000 points",
+      "points": 100,
+      "category": "Score",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/8400/score-500000.png",
+      "lockedIcon": "icons/8400/locked/score-500000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "score-500000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 500000
+            }
+          ]
+        },
+        "highscore": {
+          "offset": "0x23c898",
+          "leaderboard": "0x243448",
+          "type": "int64",
+          "op": ">=",
+          "value": 500000
+        },
+        "save": {
+          "file": "%LOCALAPPDATA%\\Bizarre Creations\\Geometry Wars Retro Evolved\\data.bin",
+          "size": 320,
+          "entries": 10,
+          "entry_size": 32,
+          "score_offset": 0,
+          "type": "int64",
+          "op": ">=",
+          "value": 500000
+        }
+      }
+    },
+    {
+      "slug": "score-1000000",
+      "title": "Score 1,000,000",
+      "description": "Earn 1,000,000 points",
+      "points": 150,
+      "category": "Score",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/8400/score-1000000.png",
+      "lockedIcon": "icons/8400/locked/score-1000000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "score-1000000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 1000000
+            }
+          ]
+        },
+        "highscore": {
+          "offset": "0x23c898",
+          "leaderboard": "0x243448",
+          "type": "int64",
+          "op": ">=",
+          "value": 1000000
+        },
+        "save": {
+          "file": "%LOCALAPPDATA%\\Bizarre Creations\\Geometry Wars Retro Evolved\\data.bin",
+          "size": 320,
+          "entries": 10,
+          "entry_size": 32,
+          "score_offset": 0,
+          "type": "int64",
+          "op": ">=",
+          "value": 1000000
+        }
+      }
+    },
+    {
+      "slug": "survived-100000",
+      "title": "Survived 100,000",
+      "description": "Earn 100,000 points without dying",
+      "points": 25,
+      "category": "Challenge",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/8400/survived-100000.png",
+      "lockedIcon": "icons/8400/locked/survived-100000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "survived-100000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 100000
+            },
+            {
+              "field": "died",
+              "offset": "0xcd",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "survived-250000",
+      "title": "Survived 250,000",
+      "description": "Earn 250,000 points without dying",
+      "points": 50,
+      "category": "Challenge",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/8400/survived-250000.png",
+      "lockedIcon": "icons/8400/locked/survived-250000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "survived-250000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 250000
+            },
+            {
+              "field": "died",
+              "offset": "0xcd",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "survived-500000",
+      "title": "Survived 500,000",
+      "description": "Earn 500,000 points without dying",
+      "points": 100,
+      "category": "Challenge",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/8400/survived-500000.png",
+      "lockedIcon": "icons/8400/locked/survived-500000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "survived-500000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 500000
+            },
+            {
+              "field": "died",
+              "offset": "0xcd",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slug": "survived-1000000",
+      "title": "Survived 1,000,000",
+      "description": "Earn 1,000,000 points without dying",
+      "points": 150,
+      "category": "Challenge",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/8400/survived-1000000.png",
+      "lockedIcon": "icons/8400/locked/survived-1000000.png",
+      "trigger_rule": {
+        "type": "geowars_8400",
+        "achievement": "survived-1000000",
+        "read_only": true,
+        "memory": {
+          "process": "GeometryWars.exe",
+          "player_list": "0x170094",
+          "player_vtable": "0xe120c",
+          "game_state": "0x23c8c4",
+          "active_states": [
+            2,
+            3
+          ],
+          "conditions": [
+            {
+              "field": "score",
+              "offset": "0x98",
+              "type": "int64",
+              "op": ">=",
+              "value": 1000000
+            },
+            {
+              "field": "died",
+              "offset": "0xcd",
+              "type": "uint8",
+              "op": "==",
+              "value": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

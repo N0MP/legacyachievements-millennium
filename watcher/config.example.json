@@ -30,7 +30,8 @@
     15100,
     19680,
     13520,
-    10090
+    10090,
+    8400
   ],
   "poll_seconds": 0.4,
   "catalog_sync_interval_seconds": 1800,

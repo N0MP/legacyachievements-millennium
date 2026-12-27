@@ -170,6 +170,15 @@ def initialize(primary: Path, fallback: Path, defaults: dict, explicit: Path | N
             if blank(result.get("username")):
                 result["username"] = user["persona_name"]
 
+    # Enable Geometry Wars once for existing installations, including before
+    # the game has written its first leaderboard. Later user choices are kept.
+    if (saved and isinstance(result.get("games"), list) and result["games"]
+            and 8400 in (defaults.get("games") or [])
+            and not result.get("geowars_8400_added")):
+        if not any(str(g) == "8400" for g in result["games"]):
+            result["games"].append(8400)
+        result["geowars_8400_added"] = True
+
     if result != saved or not target.exists():
         try:
             live_sync.write_json(target, result)

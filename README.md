@@ -32,6 +32,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | Alice: Madness Returns | 44 | 1,000 |
 | Far Cry | 21 | 1,000 |
 | Call of Duty: World at War | 58 | 1,000 |
+| Geometry Wars: Retro Evolved | 12 | 1,000 |
 
 ## Install
 
