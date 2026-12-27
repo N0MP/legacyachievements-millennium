@@ -84,7 +84,7 @@
     {
       "slug": "explorer",
       "title": "Explorer",
-      "description": "Find every Health Booster and Reflex Booster in the single player campaign.",
+      "description": "Find every Health Booster and Reflex Booster in the campaign.",
       "points": 50,
       "category": "Collection",
       "order": 7,
@@ -183,7 +183,7 @@
     {
       "slug": "pistoleer",
       "title": "Pistoleer",
-      "description": "Kill 50 enemies with the AT-14 Pistol or Dual Pistols in the single-player campaign.",
+      "description": "Kill 50 enemies with the AT-14 Pistol or Dual Pistols in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 16,
@@ -194,7 +194,7 @@
     {
       "slug": "sub-jugator",
       "title": "Sub-Jugator",
-      "description": "Kill 50 enemies with the RPL Submachine Gun in the single-player campaign.",
+      "description": "Kill 50 enemies with the RPL Submachine Gun in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 17,
@@ -205,7 +205,7 @@
     {
       "slug": "assaulter",
       "title": "Assaulter",
-      "description": "Kill 50 enemies with the G2A2 Assault Rifle in the single-player campaign.",
+      "description": "Kill 50 enemies with the G2A2 Assault Rifle in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 18,
@@ -216,7 +216,7 @@
     {
       "slug": "pumpshotty-ownage",
       "title": "PumpShotty Ownage",
-      "description": "Kill 50 enemies with the VK-12 Combat Shotgun in the single-player campaign.",
+      "description": "Kill 50 enemies with the VK-12 Combat Shotgun in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 19,
@@ -227,7 +227,7 @@
     {
       "slug": "perforator",
       "title": "Perforator",
-      "description": "Kill 50 enemies with the 10mm HV Penetrator in the single-player campaign.",
+      "description": "Kill 50 enemies with the 10mm HV Penetrator in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 20,
@@ -238,7 +238,7 @@
     {
       "slug": "sniper",
       "title": "Sniper",
-      "description": "Kill 50 enemies with the ASP Rifle in the single-player campaign.",
+      "description": "Kill 50 enemies with the ASP Rifle in the campaign.",
       "points": 20,
       "category": "Combat",
       "order": 21,
@@ -249,7 +249,7 @@
     {
       "slug": "repeating-offender",
       "title": "Repeating Offender",
-      "description": "Kill 25 enemies with the MP-50 Repeating Cannon in the single-player campaign.",
+      "description": "Kill 25 enemies with the MP-50 Repeating Cannon in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 22,
@@ -260,7 +260,7 @@
     {
       "slug": "disintegrator",
       "title": "Disintegrator",
-      "description": "Kill 25 enemies with the Type-7 Particle Weapon in the single-player campaign.",
+      "description": "Kill 25 enemies with the Type-7 Particle Weapon in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 23,
@@ -271,7 +271,7 @@
     {
       "slug": "rocketman",
       "title": "Rocketman",
-      "description": "Kill 25 enemies with the MOD-3 Multi-Rocket Launcher in the single-player campaign.",
+      "description": "Kill 25 enemies with the MOD-3 Multi-Rocket Launcher in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 24,
@@ -282,7 +282,7 @@
     {
       "slug": "grenadier",
       "title": "Grenadier",
-      "description": "Kill 25 enemies with the N6A3 Fragmentation Grenade in the single-player campaign.",
+      "description": "Kill 25 enemies with the N6A3 Fragmentation Grenade in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 25,
@@ -293,7 +293,7 @@
     {
       "slug": "trap-layer",
       "title": "Trap Layer",
-      "description": "Kill 25 enemies with the AT-S Proximity Mine in the single-player campaign.",
+      "description": "Kill 25 enemies with the AT-S Proximity Mine in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 26,
@@ -304,7 +304,7 @@
     {
       "slug": "sapper",
       "title": "Sapper",
-      "description": "Kill 25 enemies with the M77 Remote Bomb in the single-player campaign.",
+      "description": "Kill 25 enemies with the M77 Remote Bomb in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 27,
@@ -315,7 +315,7 @@
     {
       "slug": "demolitions-expert",
       "title": "Demolitions Expert",
-      "description": "Kill 50 enemies with the N6A3, AT-S, or M77 in the single-player campaign.",
+      "description": "Kill 50 enemies with the N6A3, AT-S, or M77 in the campaign.",
       "points": 30,
       "category": "Combat",
       "order": 28,
