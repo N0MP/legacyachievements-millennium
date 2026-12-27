@@ -1,25 +1,23 @@
-LegacyAchievements — Optional Morrowind Lua Telemetry Bridges
-=============================================================
+LegacyAchievements — Morrowind Live Mid-Gameplay Telemetry Bridges (v0.8.1)
+===========================================================================
 
-NOTE: These scripts are 100% OPTIONAL.
-  - 46 of 50 Morrowind achievements work completely out of the box with ZERO mods
-    on both vanilla Steam Morrowind (.ess) and OpenMW (.omwsave), including on
-    existing playthroughs.
-  - The remaining 4 live-action achievements (Feathers in the Ash, Wizardfall,
-    Blind Courier, Caravan Circuit) also work with ZERO mods via LegacyAchievements'
-    built-in save-diff tracker (just quicksave with F5 before/after).
+ALL 50 Morrowind achievements pop LIVE mid-gameplay with ZERO manual setup:
 
-Install one of these strictly read-only bridges ONLY if you want those 4 live-action
-achievements to pop instantaneously mid-gameplay without ever pressing F5:
+1) Vanilla Steam Morrowind.exe (1.6.1820, unmodded)
+   - LegacyAchievements automatically reads Morrowind.exe memory strictly read-only
+     (PROCESS_VM_READ | PROCESS_QUERY_INFORMATION) to track all 50 achievements
+     live mid-gameplay—no mods or manual saves required.
+   - Existing .ess saves are also parsed automatically for instant retroactive unlocks.
 
-1) OpenMW 0.48+
-   - Copy the contents of 'openmw/' into an OpenMW data folder (e.g.
-     Documents\My Games\OpenMW\data\LegacyAchievementsBridge\)
-   - Add 'data=...' and 'content=LegacyAchievementsBridge.omwscripts' in openmw.cfg
-     (or enable LegacyAchievementsBridge.omwscripts in the OpenMW Launcher).
-   - LegacyAchievements automatically tails openmw.log read-only.
+2) OpenMW 0.48+ / 0.49+ / 0.50+
+   - LegacyAchievements automatically deploys these read-only Lua scripts into
+     %LOCALAPPDATA%\LegacyAchievements\openmw-bridge\ and safely registers them in
+     openmw.cfg (making a .bak backup first, never duplicating lines or touching mods).
+   - Existing .omwsave saves are also parsed automatically for instant retroactive unlocks.
 
-2) Vanilla Steam Morrowind.exe with MGE XE / MWSE 2.1+
-   - Copy 'mwse\MWSE\mods\LegacyAchievements\main.lua' into your Morrowind
-     Data Files\MWSE\mods\LegacyAchievements\ folder.
-   - LegacyAchievements automatically tails %LOCALAPPDATA%\LegacyAchievements\morrowind_events.jsonl.
+3) Vanilla Steam Morrowind.exe with MGE XE / MWSE 2.1+
+   - When <Morrowind>\Data Files\MWSE\mods\ exists, LegacyAchievements automatically
+     deploys MWSE\mods\LegacyAchievements\main.lua and tails
+     %LOCALAPPDATA%\LegacyAchievements\morrowind_events.jsonl.
+
+All bridges are 100% strictly read-only and never modify saves, stats, or gameplay.

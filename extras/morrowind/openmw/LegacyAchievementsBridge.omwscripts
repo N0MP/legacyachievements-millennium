@@ -1,3 +1,7 @@
-# LegacyAchievements Optional Read-Only Telemetry Bridge for OpenMW 0.48+
-# Strictly read-only: does not modify gameplay, stats, or save files.
+# LegacyAchievements Read-Only Live Telemetry Bridge for OpenMW 0.48+ / 0.49+ / 0.50+
+# Auto-deployed by LegacyAchievements v0.8.1+.
+# Strictly read-only: never modifies gameplay, stats, or save files.
 PLAYER: scripts/LegacyAchievements/player.lua
+CREATURE: scripts/LegacyAchievements/creature.lua
+NPC: scripts/LegacyAchievements/npc.lua
+GLOBAL: scripts/LegacyAchievements/global.lua
