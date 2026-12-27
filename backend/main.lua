@@ -16,7 +16,7 @@ local json       = require("json")
 local utils      = require("utils")
 local fs         = require("fs")
 
-local PLUGIN_VERSION = "0.27.0"
+local PLUGIN_VERSION = "0.28.0"
 local DEFAULT_SITE_URL = "https://legacyachievements.vercel.app"
 local LEGACY_SITE_URL = "https://legacyachievements-git-main-legacy-achievements.vercel.app"
 local DEFAULT_USERNAME = ""
@@ -1707,6 +1707,60 @@ function legacy_diagnostics()
         }
     end
     return encode_json(info)
+end
+
+--- Small, local snapshot of the Steam UI state; contains no account or settings data.
+function record_frontend_diag(arg)
+    local ok, result = pcall(function()
+        local incoming = arg
+        if type(arg) == "table" and type(arg.payload) == "string" then
+            incoming = arg.payload
+        end
+        if type(incoming) == "string" then
+            if #incoming > 16384 then return { ok = false, error = "diagnostic payload too large" } end
+            incoming = decode_json(incoming)
+        end
+        if type(incoming) ~= "table" then return { ok = false, error = "invalid diagnostic payload" } end
+        local appid = tonumber(incoming.appid)
+        if not appid or appid <= 0 then return { ok = false, error = "invalid appid" } end
+        appid = math.floor(appid)
+
+        local headings = {}
+        if type(incoming.headingsFound) == "table" then
+            for _, heading in ipairs(incoming.headingsFound) do
+                if type(heading) == "string" and #headings < 20 then
+                    headings[#headings + 1] = heading:sub(1, 100)
+                end
+            end
+        end
+        local function str(v, limit)
+            if type(v) ~= "string" then return "" end
+            return v:sub(1, limit)
+        end
+        local snapshot = {
+            version = str(incoming.version, 40),
+            appid = appid,
+            supported = incoming.supported == true,
+            eligibility = str(incoming.eligibility, 40),
+            hasData = incoming.hasData == true,
+            dataCount = tonumber(incoming.dataCount) or 0,
+            nativeFound = incoming.nativeFound == true,
+            nativeClass = str(incoming.nativeClass, 300),
+            settingsBtnAttached = incoming.settingsBtnAttached == true,
+            fallbackMounted = incoming.fallbackMounted == true,
+            rightColumnFound = incoming.rightColumnFound == true,
+            headingsFound = headings,
+            docsCount = tonumber(incoming.docsCount) or 0,
+            updatedAt = str(incoming.updatedAt, 40),
+        }
+        local dir, sep = data_dir()
+        ensure_dir(dir)
+        local written, err = write_file_atomic(dir .. sep .. "frontend_diag.json", encode_json(snapshot))
+        if not written then return { ok = false, error = tostring(err) } end
+        return { ok = true }
+    end)
+    if not ok then return encode_json({ ok = false, error = tostring(result) }) end
+    return encode_json(result)
 end
 
 -- ---------------------------------------------------------------- lifecycle

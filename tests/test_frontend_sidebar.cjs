@@ -193,6 +193,7 @@ function browserTests() {
       const native = document.createElement("div");
       native.className = "AchievementsSection";
       native.style.height = "50px";
+      native.innerHTML = "<div>Achievements</div><div>0 / 1</div>";
       document.getElementById("sidebar").appendChild(native);
       await plugin.tick();
       eq(card(), null, "native section replaces fallback");
@@ -220,6 +221,146 @@ function browserTests() {
       eq(await plugin.refreshData(22320, true), false);
       eq(plugin.data.get(22320)?.source, "bundled");
     });
+    await check("attaches one settings button when F.E.A.R. has an inner AchievementList", async () => {
+      plugin.setApp(21090);
+      layout({ side:
+        '<div id="fear"><div id="fear-header"><div><span>aChIeVeMeNtS</span></div><div>0 / 1</div></div>' +
+        '<div><div id="inner-list" class="AchievementList" style="height:60px"><img style="width:40px;height:40px" alt=""></div></div></div>' +
+        section("NOTES") });
+      await plugin.tick();
+      plugin.advance(1600);
+      await plugin.tick();
+      eq(id(plugin.findNativeSection(document)), "fear");
+      const buttons = document.querySelectorAll("[data-la-settings-btn]");
+      eq(buttons.length, 1);
+      eq(id(buttons[0].parentElement), "fear-header");
+      eq(buttons[0].getAttribute("data-appid"), "21090");
+      plugin.attachNativeSettingsButton(document, document.getElementById("inner-list"), 21090);
+      await plugin.tick();
+      eq(document.querySelectorAll("[data-la-settings-btn]").length, 1);
+      eq(card(), null);
+    });
+
+    await check("ignores hidden kept-alive F.E.A.R. tabs and mounts Morrowind fallback", async () => {
+      const hiddenStyles = [
+        "position:absolute;left:-5000px;top:0;width:300px",
+        "position:absolute;left:5000px;top:0;width:300px",
+        "position:absolute;left:0;top:-5000px;width:300px",
+        "opacity:0",
+        "visibility:hidden",
+        "display:none",
+      ];
+      for (const style of hiddenStyles) {
+        plugin.reset();
+        layout();
+        const old = document.createElement("div");
+        old.setAttribute("style", style);
+        old.innerHTML = '<div class="AchievementsSection"><div>ACHIEVEMENTS</div><div class="AchievementList"><img style="width:40px;height:40px" alt="">0 / 50</div></div>';
+        document.body.prepend(old);
+        eq(plugin.findNativeSection(document), undefined, style);
+        await plugin.tick();
+        plugin.advance(2600);
+        await plugin.tick();
+        eq(id(card()?.parentElement), "sidebar", style);
+        eq(document.getElementById("sidebar").firstElementChild, card(), style);
+        eq(document.querySelectorAll("[data-la-settings-btn]").length, 0, style);
+      }
+      for (const attr of ["hidden", "aria-hidden"]) {
+        plugin.reset();
+        layout();
+        const old = document.createElement("div");
+        old.setAttribute(attr, "true");
+        old.innerHTML = '<div class="AchievementsSection"><div>Achievements</div><div>0 / 50</div></div>';
+        document.body.prepend(old);
+        eq(plugin.findNativeSection(document), undefined, attr);
+      }
+    });
+
+    await check("ignores empty native achievement placeholders", async () => {
+      layout({ side: '<div class="AchievementsSection" style="height:40px"></div>' +
+        '<div class="AchievementsContainer"><div>Achievements</div></div>' + morrowind.map(section).join("") });
+      eq(plugin.findNativeSection(document), undefined);
+      await plugin.tick();
+      plugin.advance(2600);
+      await plugin.tick();
+      eq(document.getElementById("sidebar").firstElementChild, card());
+      eq(id(card()?.parentElement), "sidebar");
+    });
+
+    await check("mounts at the top of flex and grid sidebars with split headings", async () => {
+      for (const display of ["flex", "grid"]) {
+        plugin.reset();
+        const split = [
+          "<span>CON</span><span>TROLLER</span>",
+          "<span>FRIENDS WHO</span><span> PLAY</span>",
+          "<span>ADDITIONAL</span><span> CONTENT</span>",
+          "<span>NO</span><span>TES</span>",
+        ];
+        layout({
+          main: section("ACTIVITY") + section("COMMUNITY CONTENT"),
+          side: split.map((h, i) => '<div class="section"><div class="heading">' + h + '</div><div class="content">Content</div></div>' +
+            (i === 0 ? '<div style="height:1px"></div>' : "")).join(""),
+        });
+        const sidebar = document.getElementById("sidebar");
+        sidebar.style.display = display;
+        if (display === "flex") sidebar.style.flexDirection = "column";
+        sidebar.style.gap = "12px";
+        document.getElementById("main").style.width = "960px"; // overlaps the sidebar by 10px
+        await plugin.tick();
+        plugin.advance(2600);
+        await plugin.tick();
+        eq(id(card()?.parentElement), "sidebar", display);
+        eq(sidebar.firstElementChild, card(), display);
+      }
+    });
+
+    await check("uses the common ancestor when sidebar geometry is unusual", async () => {
+      layout({ side: morrowind.map(section).join("") });
+      const sidebar = document.getElementById("sidebar");
+      // Overlapping sections prevent the primary structural check from accepting this column.
+      sidebar.children[1].style.marginTop = "-30px";
+      document.getElementById("main").style.display = "none";
+      eq(id(plugin.findRightColumnByHeadings(document)), "sidebar");
+      await plugin.tick();
+      plugin.advance(2600);
+      await plugin.tick();
+      eq(sidebar.firstElementChild, card());
+      eq(id(card()?.parentElement), "sidebar");
+    });
+
+    await check("records throttled frontend diagnostics without blocking the UI", async () => {
+      layout();
+      await plugin.tick();
+      eq(plugin.diags.length, 1);
+      eq(plugin.diags[0].appid, 22320);
+      eq(plugin.diags[0].version, plugin.version);
+      plugin.advance(2600);
+      await plugin.tick();
+      eq(plugin.diags.length, 1);
+      plugin.runTimersUntil(5000);
+      const last = plugin.diags[plugin.diags.length - 1];
+      eq(plugin.diags.length, 2);
+      eq(last.fallbackMounted, true);
+      eq(last.rightColumnFound, true);
+      eq(last.nativeFound, false);
+      eq(last.hasData, true);
+      eq(last.dataCount, 1);
+      eq(last.eligibility, "eligible");
+      eq(last.supported, true);
+      eq(last.docsCount, 1);
+      eq(last.headingsFound.join("|"), morrowind.join("|"));
+      for (const key of ["version","appid","supported","eligibility","hasData","dataCount","nativeFound","nativeClass","settingsBtnAttached","fallbackMounted","rightColumnFound","headingsFound","docsCount","updatedAt"]) {
+        eq(Object.prototype.hasOwnProperty.call(last, key), true, key);
+      }
+      plugin.reset();
+      layout();
+      plugin.failDiag();
+      await plugin.tick();
+      plugin.advance(2600);
+      await plugin.tick();
+      eq(id(card()?.parentElement), "sidebar");
+    });
+
   })();
   const finish = (value) => {
     const out = document.createElement("pre");
@@ -254,7 +395,14 @@ test("Steam sidebar fallback and eligibility", { timeout: 60000 }, async (t) => 
       "let queries = [];",
       "let fail = false;",
       "const calls = [];",
+      "const diags = [];",
+      "let diagFail = false;",
       "const callable = (name) => async (arg) => {",
+      '  if (name === "record_frontend_diag") {',
+      '    if (diagFail) throw new Error("diagnostics unavailable");',
+      '    diags.push(JSON.parse(arg.payload));',
+      '    return JSON.stringify({ok:true});',
+      '  }',
       '  if (name === "get_library_achievements") {',
       "    calls.push(arg.appid);",
       '    if (fail) return JSON.stringify({ok:false, error:"temporary failure"});',
@@ -269,7 +417,10 @@ test("Steam sidebar fallback and eligibility", { timeout: 60000 }, async (t) => 
       "applyApp = function (id) { applied.add(id); };",
       "repairApp = function () {};",
       "window.__test = {",
-      "findRightColumn, findRightColumnByHeadings, eligibility, tick, data, refreshData, calls,",
+      "findRightColumn, findRightColumnByHeadings, findNativeSection, attachNativeSettingsButton, eligibility, tick, data, refreshData, calls, diags,",
+      "version: VERSION,",
+      "setApp(id) { supported = new Set([id]); location.pathname = '/library/app/' + id; },",
+      "failDiag() { diagFail = true; },",
       "setQueries(q) { queries = q; },",
       "advance(ms) { now += ms; },",
       "failRefresh() { fail = true; },",
@@ -288,6 +439,8 @@ test("Steam sidebar fallback and eligibility", { timeout: 60000 }, async (t) => 
       "},",
       "reset() {",
       "  timers = []; queries = []; fail = false; calls.length = 0; now = 100000;",
+      "  diags.length = 0; diagFail = false; frontendDiagLast.clear(); frontendDiagTimer = undefined; frontendDiagPending = undefined;",
+      "  location.pathname = '/library/app/22320';",
       "  supported = new Set([22320]);",
       "  for (const m of [data, revisions, verdicts, firstSeen, nativeSeen, pageEntered, local, savedDetails]) m.clear();",
       "  applied.clear(); lastApp = undefined; ticking = false; document.body.innerHTML = '';",

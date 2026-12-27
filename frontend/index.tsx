@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.27.0";
+const VERSION = "0.28.0";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -23,6 +23,7 @@ const error = (...a: unknown[]) => console.error(TAG, ...a);
 const callListSupported = callable<[], string>("list_supported_appids");
 const callGetLibrary = callable<[{ appid: number }], string>("get_library_achievements");
 const callDiagnostics = callable<[], string>("legacy_diagnostics");
+const callRecordFrontendDiag = callable<[{ payload: string }], string>("record_frontend_diag");
 const callGetSettings = callable<[], string>("get_settings");
 const callSaveSettings = callable<[{ payload: string }], string>("save_settings");
 const callWatcherStatus = callable<[], string>("get_watcher_status");
@@ -1070,9 +1071,108 @@ function hasClassPart(el: Element, part: string): boolean {
     return classTokens(part).some((t) => el.classList.contains(t));
 }
 
-function isVisible(el: Element): boolean {
+/** True only for elements rendered on the active page, excluding Steam's kept-alive hidden tabs. */
+function isOnScreenVisible(el: Element, doc: Document = el.ownerDocument): boolean {
     const r = (el as HTMLElement).getBoundingClientRect?.();
-    return !!r && r.width > 0 && r.height > 0;
+    if (!r || r.width <= 0 || r.height <= 0) return false;
+    const view = doc.defaultView;
+    const width = view?.innerWidth ?? 1280;
+    if (r.right <= 0 || r.left >= width) return false;
+
+    let scrolled = view && view.scrollY > 0 ? view.scrollY : 0;
+    let cur: Element | null = el;
+    while (cur) {
+        if (cur.hasAttribute("hidden") || cur.getAttribute("aria-hidden") === "true" || cur.hasAttribute("inert")) return false;
+        const style = view?.getComputedStyle(cur);
+        if (style) {
+            if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return false;
+            if (style.opacity !== "" && Number(style.opacity) === 0) return false;
+            if (style.contentVisibility === "hidden") return false;
+        }
+        if (cur !== el) scrolled += cur.scrollTop || 0;
+        cur = cur.parentElement;
+    }
+    // Keep native sections that the user has simply scrolled past, so scrolling never creates a duplicate card.
+    if (r.bottom <= 0 && !(scrolled > 0 && r.bottom + scrolled > 0)) return false;
+    return true;
+}
+
+function isVisible(el: Element): boolean {
+    return isOnScreenVisible(el);
+}
+
+const ACHIEVEMENT_PROGRESS = /\d+\s*\/\s*\d+|\d+\s*%/;
+
+function isAchievementHeading(el: Element): boolean {
+    if (el.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]")) return false;
+    const text = el.textContent ?? "";
+    return text.length <= 80 && /^ACHIEVEMENTS$/i.test(text.replace(/\s+/g, " ").trim());
+}
+
+function findAchievementHeading(root: Element): Element | undefined {
+    const candidates = [root, ...Array.from(root.querySelectorAll("div, span, h1, h2, h3, h4, a, p"))];
+    for (const el of candidates) {
+        if (!isAchievementHeading(el) || !isVisible(el)) continue;
+        let heading = el;
+        // Skip section containers whose only text happens to be the heading.
+        while (heading === root || heading.querySelector("img, svg, [class*='AchievementList']") ||
+               hasClassPart(heading, "AchievementList") || hasClassPart(heading, "AchievementsSection") ||
+               hasClassPart(heading, "AchievementsContainer")) {
+            const child = Array.from(heading.children).find((c) => isAchievementHeading(c) && isVisible(c));
+            if (!child) break;
+            heading = child;
+        }
+        return heading;
+    }
+    return undefined;
+}
+
+/** Whether a container extends beyond the Achievements section into other library sections. */
+function containsOtherSections(el: Element): boolean {
+    const doc = el.ownerDocument;
+    const walker = doc.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+        const text = (node.nodeValue ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+        if (!text || text.length > 40) continue;
+        if (SIDEBAR_HEADINGS.has(text) || text === "ACTIVITY" || text === "COMMUNITY CONTENT") {
+            const parent = node.parentElement;
+            if (parent && !parent.closest("[" + FALLBACK_ATTR + "]") && isVisible(parent)) return true;
+        }
+    }
+    return false;
+}
+
+function enclosingAchievementSection(el: Element): Element {
+    if (findAchievementHeading(el)) return el;
+    const doc = el.ownerDocument;
+    let parent = el.parentElement;
+    for (let i = 0; i < 3 && parent; i++, parent = parent.parentElement) {
+        if (parent === doc.body || parent === doc.documentElement) break;
+        if (containsOtherSections(parent)) break;
+        if (findAchievementHeading(parent)) return parent;
+    }
+    return el;
+}
+
+function hasAchievementContent(el: Element): boolean {
+    for (const img of Array.from(el.querySelectorAll("img"))) {
+        if (!img.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]") && isVisible(img)) return true;
+    }
+    const walker = el.ownerDocument.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+        if (!ACHIEVEMENT_PROGRESS.test(node.nodeValue ?? "")) continue;
+        const parent = node.parentElement;
+        if (parent && !parent.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]") && isVisible(parent)) return true;
+    }
+    // Progress counters can be split across adjacent elements, e.g. <span>0</span><span>/</span><span>50</span>.
+    for (const child of [el, ...Array.from(el.querySelectorAll("div, span"))]) {
+        if (child.closest("[" + FALLBACK_ATTR + "]")) continue;
+        const text = (child.textContent ?? "").trim();
+        if (text.length <= 40 && ACHIEVEMENT_PROGRESS.test(text) && isVisible(child)) return true;
+    }
+    return false;
 }
 
 /** Steam's own Achievements section on the page (not our fallback card). */
@@ -1080,19 +1180,20 @@ function findNativeSection(doc: Document): Element | undefined {
     for (const el of Array.from(doc.querySelectorAll("div, section"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         if (hasClassPart(el, "AchievementList") || hasClassPart(el, "AchievementsSection") || hasClassPart(el, "AchievementsContainer")) {
-            if (isVisible(el)) return el;
+            if (!isOnScreenVisible(el, doc)) continue;
+            const section = enclosingAchievementSection(el);
+            if (isOnScreenVisible(section, doc) && hasAchievementContent(section)) return section;
         }
     }
-    // Heading text fallback: a visible "Achievements" heading with achievement tiles near it.
-    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3"))) {
+    // Heading text fallback: a visible "Achievements" heading with achievement content near it.
+    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         if (el.children.length > 2) continue;
-        const text = (el.textContent ?? "").trim();
-        if (text !== "Achievements" && text !== "ACHIEVEMENTS") continue;
-        if (!isVisible(el)) continue;
+        if (!isAchievementHeading(el) || !isOnScreenVisible(el, doc)) continue;
         let box: Element | null = el.parentElement;
         for (let i = 0; i < 4 && box; i++, box = box.parentElement) {
-            if (box.querySelectorAll("img").length >= 1 || /\d+\s*\/\s*\d+|\d+\s*%/.test(box.textContent ?? "")) return box;
+            if (box === doc.body || box === doc.documentElement || containsOtherSections(box)) break;
+            if (isOnScreenVisible(box, doc) && hasAchievementContent(box)) return box;
         }
     }
     return undefined;
@@ -1124,17 +1225,21 @@ function findRightColumnByHeadings(doc: Document): Element | undefined {
     if (!doc.body) return undefined;
     const view = doc.defaultView;
     const headings = new Map<Element, string>();
+    const addHeading = (el: Element | null, text: string): void => {
+        const title = sidebarHeading(text);
+        if (!title || !el || headings.has(el) || !isOnScreenVisible(el, doc)) return;
+        if (el.closest("[" + FALLBACK_ATTR + '], [hidden], script, style, textarea, input, select, [contenteditable="true"]')) return;
+        headings.set(el, title);
+    };
     const walker = doc.createTreeWalker(doc.body, 4 /* NodeFilter.SHOW_TEXT */);
     let node: Node | null;
-    while ((node = walker.nextNode())) {
-        const title = sidebarHeading(node.nodeValue ?? "");
-        if (!title) continue;
-        const el = node.parentElement;
-        if (!el || !isVisible(el)) continue;
-        if (el.closest("[" + FALLBACK_ATTR + '], [hidden], script, style, textarea, input, select, [contenteditable="true"]')) continue;
-        const style = view?.getComputedStyle(el);
-        if (style && (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse")) continue;
-        headings.set(el, title);
+    while ((node = walker.nextNode())) addHeading(node.parentElement, node.nodeValue ?? "");
+    // Steam may split a heading across several spans or add a badge beside it.
+    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4"))) {
+        if (el.children.length > 2) continue;
+        const text = el.textContent ?? "";
+        if (text.length > 100) continue;
+        addHeading(el, text);
     }
     if (headings.size === 0) return undefined;
 
@@ -1143,14 +1248,17 @@ function findRightColumnByHeadings(doc: Document): Element | undefined {
         const r = column.getBoundingClientRect();
         if (r.width < 120) return false;
         const children = Array.from(column.children).filter(isVisible);
-        if (children.length < 2) return false;
 
-        // Sidebar sections are stacked vertically and aligned with one another.
+        // Ignore thin dividers, spacers, and decorative overlays.
         const sections = children.filter((c) => {
             const cr = c.getBoundingClientRect();
-            return cr.width >= r.width * 0.5;
+            if (cr.width < r.width * 0.5 || cr.height <= 8) return false;
+            const style = view?.getComputedStyle(c);
+            if (style && (style.position === "absolute" || style.position === "fixed") && (c.textContent ?? "").trim() === "") return false;
+            return true;
         });
-        if (sections.length < 2) return false;
+        const knownTitles = titlesIn(column);
+        if (sections.length < 1 || (sections.length < 2 && knownTitles.size < 2)) return false;
         for (let i = 0; i < sections.length; i++) {
             const a = sections[i].getBoundingClientRect();
             if (a.left < r.left - 8 || a.right > r.right + 8) return false;
@@ -1169,7 +1277,8 @@ function findRightColumnByHeadings(doc: Document): Element | undefined {
                 if (sibling === branch || sibling.closest("[" + FALLBACK_ATTR + "]") || !isVisible(sibling)) continue;
                 const s = sibling.getBoundingClientRect();
                 const verticalOverlap = Math.min(r.bottom, s.bottom) - Math.max(r.top, s.top);
-                if (s.width > r.width && s.left < r.left && s.right <= r.left + 8 && verticalOverlap > 0) return true;
+                const toLeft = s.right <= r.left + 48 || s.left + s.width / 2 < r.left;
+                if (s.width > r.width && s.left < r.left && toLeft && verticalOverlap > 0) return true;
             }
             branch = parent;
         }
@@ -1202,12 +1311,46 @@ function findRightColumnByHeadings(doc: Document): Element | undefined {
                     }
                     return outer;
                 }
-                break;
+                // A wrapper may not itself be a suitable container; keep looking at narrow ancestors.
+                const parent = column.parentElement;
+                if (!parent || parent === doc.body) break;
+                const cr = column.getBoundingClientRect();
+                const pr = parent.getBoundingClientRect();
+                if (cr.width > 0 && pr.width > cr.width + 32) break;
             }
             section = column;
             column = section.parentElement;
         }
     }
+
+    // Secondary fallback: common ancestor of visible sidebar headings on the right side.
+    const viewportWidth = view?.innerWidth ?? 1280;
+    const rightHeadings = Array.from(headings.entries()).filter(([el]) => el.getBoundingClientRect().left >= viewportWidth * 0.45);
+    let bestCommon: Element | undefined;
+    let bestCount = 1;
+    for (let i = 0; i < rightHeadings.length; i++) {
+        for (let j = i + 1; j < rightHeadings.length; j++) {
+            if (rightHeadings[i][1] === rightHeadings[j][1]) continue;
+            let common: Element | null = rightHeadings[i][0];
+            while (common && !common.contains(rightHeadings[j][0])) common = common.parentElement;
+            if (!common || common === doc.body || common === doc.documentElement || !isVisible(common)) continue;
+            const r = common.getBoundingClientRect();
+            if (r.width >= viewportWidth * 0.55) continue;
+            // Never use a container that also holds the main column's sections.
+            const mainHeadings = Array.from(common.querySelectorAll("div, span, h1, h2, h3, h4")).some((el) => {
+                if (el.children.length > 2) return false;
+                const text = (el.textContent ?? "").replace(/\s+/g, " ").trim().toUpperCase();
+                return (text === "ACTIVITY" || text === "COMMUNITY CONTENT") && isVisible(el);
+            });
+            if (mainHeadings) continue;
+            const count = titlesIn(common).size;
+            if (count > bestCount) {
+                bestCommon = common;
+                bestCount = count;
+            }
+        }
+    }
+    if (bestCommon) return bestCommon;
 
     // A sidebar may show only one of the known headings. Use a full-width section card
     // with sibling cards, without inserting into the heading's own card.
@@ -1333,12 +1476,16 @@ function removeFallback(appid?: number): void {
     }
 }
 
-function updateFallback(appid: number): void {
+function updateFallbackUI(appid: number): void {
     const d = data.get(appid);
     if (!d) return;
     for (const doc of allDocuments()) {
         const native = findNativeSection(doc);
-        const existing = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]') as HTMLElement | null;
+        let existing = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]') as HTMLElement | null;
+        if (existing?.parentElement && !isOnScreenVisible(existing.parentElement, doc)) {
+            existing.remove();
+            existing = null;
+        }
         if (native) {
             if (!nativeSeen.has(appid)) {
                 log("Steam's native Achievements section is mounted for appid", appid, "(fallback card not needed)");
@@ -1384,6 +1531,90 @@ function updateFallback(appid: number): void {
 }
 const columnWarned = new Set<number>();
 
+
+// ------------------------------------------------------------------ frontend diagnostics
+
+const FRONTEND_DIAG_INTERVAL_MS = 5000;
+const frontendDiagLast = new Map<number, number>();
+let frontendDiagTimer: ReturnType<typeof setTimeout> | undefined;
+let frontendDiagPending: number | undefined;
+
+function recordFrontendDiag(appid: number): void {
+    try {
+        if (lastApp !== undefined && lastApp !== appid) return;
+        const now = Date.now();
+        const previous = frontendDiagLast.get(appid);
+        if (previous !== undefined && now >= previous && now - previous < FRONTEND_DIAG_INTERVAL_MS) {
+            // Capture the latest state once the throttle expires.
+            if (frontendDiagTimer !== undefined && frontendDiagPending === appid) return;
+            if (frontendDiagTimer !== undefined) clearTimeout(frontendDiagTimer);
+            frontendDiagPending = appid;
+            frontendDiagTimer = setTimeout(() => {
+                frontendDiagTimer = undefined;
+                frontendDiagPending = undefined;
+                if (lastApp === appid) recordFrontendDiag(appid);
+            }, FRONTEND_DIAG_INTERVAL_MS - (now - previous));
+            return;
+        }
+        frontendDiagLast.set(appid, now);
+        const docs = allDocuments();
+        const d = data.get(appid);
+        let native: Element | undefined;
+        let column: Element | undefined;
+        let fallbackMounted = false;
+        let settingsBtnAttached = false;
+        const headingsFound = new Set<string>();
+        for (const doc of docs) {
+            const n = findNativeSection(doc);
+            if (n && !native) native = n;
+            if (doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]')) fallbackMounted = true;
+            if (n) {
+                const scope = enclosingAchievementSection(n);
+                if (scope.querySelector("[data-la-settings-btn]")) settingsBtnAttached = true;
+            }
+            for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4"))) {
+                if (el.children.length > 2) continue;
+                const text = el.textContent ?? "";
+                if (text.length > 100) continue;
+                const title = sidebarHeading(text);
+                if (title && !el.closest("[" + FALLBACK_ATTR + "]") && isOnScreenVisible(el, doc)) headingsFound.add(title);
+            }
+        }
+        for (const doc of docs) {
+            column = findRightColumn(doc);
+            if (column) break;
+        }
+        const payload = {
+            version: VERSION,
+            appid,
+            supported: supported.has(appid),
+            eligibility: verdicts.get(appid) ?? "unknown",
+            hasData: !!d,
+            dataCount: d?.achievements.length ?? 0,
+            nativeFound: !!native,
+            nativeClass: native && typeof native.className === "string" ? native.className : "",
+            settingsBtnAttached,
+            fallbackMounted,
+            rightColumnFound: !!column,
+            headingsFound: Array.from(headingsFound),
+            docsCount: docs.length,
+            updatedAt: new Date(now).toISOString(),
+        };
+        void Promise.resolve(callRecordFrontendDiag({ payload: JSON.stringify(payload) })).catch(() => {
+            /* diagnostics must never affect the UI */
+        });
+    } catch {
+        /* diagnostics must never affect the UI */
+    }
+}
+
+function updateFallback(appid: number): void {
+    try {
+        updateFallbackUI(appid);
+    } finally {
+        recordFrontendDiag(appid);
+    }
+}
 
 // ------------------------------------------------------------------ in-Steam settings UI
 
@@ -1568,22 +1799,25 @@ async function openSettingsModal(doc: Document): Promise<void> {
 }
 
 function attachNativeSettingsButton(doc: Document, native: Element, appid: number): void {
-    const existing = native.querySelector("[" + SETTINGS_BTN_ATTR + "]") as HTMLElement | null;
-    if (existing) {
-        existing.setAttribute("data-appid", String(appid));
+    let heading = findAchievementHeading(native);
+    let scope: Element = native;
+    let parent = native.parentElement;
+    for (let i = 0; !heading && i < 3 && parent; i++, parent = parent.parentElement) {
+        if (parent === doc.body || parent === doc.documentElement || containsOtherSections(parent)) break;
+        heading = findAchievementHeading(parent);
+        if (heading) scope = parent;
+    }
+    if (!heading) return;
+
+    const header = heading.parentElement ?? heading;
+    const buttons = new Set<HTMLElement>(Array.from(scope.querySelectorAll<HTMLElement>("[" + SETTINGS_BTN_ATTR + "]")));
+    for (const btn of Array.from(header.querySelectorAll<HTMLElement>("[" + SETTINGS_BTN_ATTR + "]"))) buttons.add(btn);
+    const existing = Array.from(buttons);
+    if (existing.length > 0) {
+        existing[0].setAttribute("data-appid", String(appid));
+        for (const duplicate of existing.slice(1)) duplicate.remove();
         return;
     }
-    // Find the Achievements header row inside Steam's native section
-    let header: Element | null = null;
-    for (const el of Array.from(native.querySelectorAll("div, span, h1, h2, h3"))) {
-        if (el.children.length > 3) continue;
-        const text = (el.textContent ?? "").trim();
-        if (text === "Achievements" || text === "ACHIEVEMENTS") {
-            header = el.parentElement ?? el;
-            break;
-        }
-    }
-    if (!header) return;
     const btn = doc.createElement("button");
     btn.type = "button";
     btn.setAttribute(SETTINGS_BTN_ATTR, "1");
@@ -1599,7 +1833,10 @@ function attachNativeSettingsButton(doc: Document, native: Element, appid: numbe
         ev.stopPropagation();
         void openSettingsModal(doc);
     });
-    header.appendChild(btn);
+    let branch: Element = heading;
+    while (branch.parentElement && branch.parentElement !== header) branch = branch.parentElement;
+    if (branch.parentElement === header) header.insertBefore(btn, branch.nextSibling);
+    else header.appendChild(btn);
 }
 
 // Keep status helper reachable for console debugging
@@ -1659,6 +1896,7 @@ async function tick(): Promise<void> {
                 nativeSeen.delete(appid);
                 if (!firstSeen.has(appid)) firstSeen.set(appid, now);
                 scheduleFallbackChecks(appid);
+                recordFrontendDiag(appid);
             } else {
                 for (const timer of pageTimers) clearTimeout(timer);
                 pageTimers.length = 0;
@@ -1685,6 +1923,8 @@ async function tick(): Promise<void> {
                 if (id === appid && appIdFromLocation() === id) updateFallback(id);
             } catch (e) {
                 error("tick failed for", id, e);
+            } finally {
+                if (id === appid && appIdFromLocation() === id) recordFrontendDiag(id);
             }
         }
     } catch (e) {
