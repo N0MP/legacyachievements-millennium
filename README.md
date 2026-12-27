@@ -36,6 +36,7 @@ LegacyAchievements adds custom achievements, unlock notifications, and achieveme
 | The Saboteur | 45 | 1,000 |
 | Far Cry 2 | 33 | 1,000 |
 | Assassin's Creed II | 50 | 1,000 |
+| Bionic Commando | 49 | 1,000 |
 
 ## Install
 

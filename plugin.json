@@ -3,7 +3,7 @@
   "name": "legacyachievements",
   "common_name": "LegacyAchievements",
   "description": "LegacyAchievements for Steam Millennium: automatically syncs live achievement catalogs, icons and unlock rules, watches game saves, and displays unlocks in Steam.",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "useBackend": true,
   "backendType": "lua",
   "github_repository": "N0MP/legacyachievements-millennium"

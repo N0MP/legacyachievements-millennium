@@ -1,0 +1,1703 @@
+{
+  "format": "legacyachievements-library-v1",
+  "appid": 21670,
+  "game": "Bionic Commando",
+  "description": "Nathan Spencer swings through Ascension City with a bionic arm to uncover the conspiracy that framed him.",
+  "note": "49 achievements (1,000 points exact).",
+  "achievements": [
+    {
+      "slug": "blood-trial",
+      "title": "Blood Trial",
+      "description": "Kill 10 Grunts",
+      "points": 5,
+      "category": "Challenges",
+      "order": 0,
+      "hidden": false,
+      "icon": "icons/21670/blood-trial.png",
+      "lockedIcon": "icons/21670/locked/blood-trial.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "blood-trial",
+        "internal_id": 0,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "blood-trial"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.blood_trial.done"
+        }
+      }
+    },
+    {
+      "slug": "close-up",
+      "title": "Close Up",
+      "description": "Shoot an enemy while zoomed in",
+      "points": 5,
+      "category": "Challenges",
+      "order": 1,
+      "hidden": false,
+      "icon": "icons/21670/close-up.png",
+      "lockedIcon": "icons/21670/locked/close-up.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "close-up",
+        "internal_id": 1,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "close-up"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.close_up.done"
+        }
+      }
+    },
+    {
+      "slug": "leap-up",
+      "title": "Leap Up!",
+      "description": "Perform a Leap Up",
+      "points": 5,
+      "category": "Challenges",
+      "order": 2,
+      "hidden": false,
+      "icon": "icons/21670/leap-up.png",
+      "lockedIcon": "icons/21670/locked/leap-up.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "leap-up",
+        "internal_id": 2,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "leap-up"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.leap_up.done"
+        }
+      }
+    },
+    {
+      "slug": "kaboom",
+      "title": "Kaboom",
+      "description": "Use a grenade to kill 1 Grunt",
+      "points": 5,
+      "category": "Challenges",
+      "order": 3,
+      "hidden": false,
+      "icon": "icons/21670/kaboom.png",
+      "lockedIcon": "icons/21670/locked/kaboom.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "kaboom",
+        "internal_id": 3,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "kaboom"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.kaboom.done"
+        }
+      }
+    },
+    {
+      "slug": "train-wreck",
+      "title": "Train Wreck",
+      "description": "Pull down 3 train cars",
+      "points": 5,
+      "category": "Challenges",
+      "order": 4,
+      "hidden": false,
+      "icon": "icons/21670/train-wreck.png",
+      "lockedIcon": "icons/21670/locked/train-wreck.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "train-wreck",
+        "internal_id": 4,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "train-wreck"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.train_wreck.done"
+        }
+      }
+    },
+    {
+      "slug": "swinger",
+      "title": "Swinger",
+      "description": "Complete 3 consecutive swings",
+      "points": 5,
+      "category": "Challenges",
+      "order": 5,
+      "hidden": false,
+      "icon": "icons/21670/swinger.png",
+      "lockedIcon": "icons/21670/locked/swinger.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "swinger",
+        "internal_id": 5,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "swinger"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.swinger.done"
+        }
+      }
+    },
+    {
+      "slug": "man-locked-up",
+      "title": "Man Locked Up",
+      "description": "Use the Tarantula's lock-on ability to kill 1 infantry unit",
+      "points": 5,
+      "category": "Challenges",
+      "order": 6,
+      "hidden": false,
+      "icon": "icons/21670/man-locked-up.png",
+      "lockedIcon": "icons/21670/locked/man-locked-up.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "man-locked-up",
+        "internal_id": 6,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "man-locked-up"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.man_locked_up.done"
+        }
+      }
+    },
+    {
+      "slug": "stroke-of-luck",
+      "title": "Stroke of Luck",
+      "description": "Kill 1 enemy with the Bulldog",
+      "points": 5,
+      "category": "Challenges",
+      "order": 7,
+      "hidden": false,
+      "icon": "icons/21670/stroke-of-luck.png",
+      "lockedIcon": "icons/21670/locked/stroke-of-luck.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "stroke-of-luck",
+        "internal_id": 7,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "stroke-of-luck"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.stroke_of_luck.done"
+        }
+      }
+    },
+    {
+      "slug": "kick-in-the-back",
+      "title": "Kick In The Back",
+      "description": "Perform 2 Zip Kicks on an enemy",
+      "points": 10,
+      "category": "Challenges",
+      "order": 8,
+      "hidden": false,
+      "icon": "icons/21670/kick-in-the-back.png",
+      "lockedIcon": "icons/21670/locked/kick-in-the-back.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "kick-in-the-back",
+        "internal_id": 8,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "kick-in-the-back"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.kick_in_the_back.done"
+        }
+      }
+    },
+    {
+      "slug": "receiving-end",
+      "title": "Receiving End",
+      "description": "Throw an object at an enemy",
+      "points": 10,
+      "category": "Challenges",
+      "order": 9,
+      "hidden": false,
+      "icon": "icons/21670/receiving-end.png",
+      "lockedIcon": "icons/21670/locked/receiving-end.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "receiving-end",
+        "internal_id": 9,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "receiving-end"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.receiving_end.done"
+        }
+      }
+    },
+    {
+      "slug": "jabber-man",
+      "title": "Jabber Man",
+      "description": "Kill 10 grunts in hand-to-hand combat",
+      "points": 10,
+      "category": "Challenges",
+      "order": 10,
+      "hidden": false,
+      "icon": "icons/21670/jabber-man.png",
+      "lockedIcon": "icons/21670/locked/jabber-man.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "jabber-man",
+        "internal_id": 10,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "jabber-man"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.jabber_man.done"
+        }
+      }
+    },
+    {
+      "slug": "incoming",
+      "title": "Incoming!",
+      "description": "Kill an enemy with Death from Above",
+      "points": 10,
+      "category": "Challenges",
+      "order": 11,
+      "hidden": false,
+      "icon": "icons/21670/incoming.png",
+      "lockedIcon": "icons/21670/locked/incoming.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "incoming",
+        "internal_id": 11,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "incoming"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.incoming.done"
+        }
+      }
+    },
+    {
+      "slug": "slayer",
+      "title": "Slayer",
+      "description": "Kill 25 Grunts",
+      "points": 10,
+      "category": "Challenges",
+      "order": 12,
+      "hidden": false,
+      "icon": "icons/21670/slayer.png",
+      "lockedIcon": "icons/21670/locked/slayer.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "slayer",
+        "internal_id": 12,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "slayer"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.slayer.done"
+        }
+      }
+    },
+    {
+      "slug": "torn-into-pieces",
+      "title": "Torn Into Pieces",
+      "description": "While in the air, destroy 1 Polycraft",
+      "points": 10,
+      "category": "Challenges",
+      "order": 13,
+      "hidden": false,
+      "icon": "icons/21670/torn-into-pieces.png",
+      "lockedIcon": "icons/21670/locked/torn-into-pieces.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "torn-into-pieces",
+        "internal_id": 13,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "torn-into-pieces"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.torn_into_pieces.done"
+        }
+      }
+    },
+    {
+      "slug": "fair-fight",
+      "title": "Fair Fight!",
+      "description": "Defeat 1 Biomech to complete the challenge",
+      "points": 10,
+      "category": "Challenges",
+      "order": 14,
+      "hidden": false,
+      "icon": "icons/21670/fair-fight.png",
+      "lockedIcon": "icons/21670/locked/fair-fight.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "fair-fight",
+        "internal_id": 14,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "fair-fight"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.fair_fight.done"
+        }
+      }
+    },
+    {
+      "slug": "cracker",
+      "title": "Cracker",
+      "description": "Defeat 5 Biomechs",
+      "points": 15,
+      "category": "Challenges",
+      "order": 15,
+      "hidden": false,
+      "icon": "icons/21670/cracker.png",
+      "lockedIcon": "icons/21670/locked/cracker.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "cracker",
+        "internal_id": 15,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "cracker"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.cracker.done"
+        }
+      }
+    },
+    {
+      "slug": "whoo-paah",
+      "title": "Whoo-paah!",
+      "description": "Kill 1 grunt with a Whip Spin",
+      "points": 10,
+      "category": "Challenges",
+      "order": 16,
+      "hidden": false,
+      "icon": "icons/21670/whoo-paah.png",
+      "lockedIcon": "icons/21670/locked/whoo-paah.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "whoo-paah",
+        "internal_id": 16,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "whoo-paah"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.whoo_paah.done"
+        }
+      }
+    },
+    {
+      "slug": "down-to-earth",
+      "title": "Down To Earth",
+      "description": "Kite a Grunt and pull him down on another Grunt",
+      "points": 10,
+      "category": "Challenges",
+      "order": 17,
+      "hidden": false,
+      "icon": "icons/21670/down-to-earth.png",
+      "lockedIcon": "icons/21670/locked/down-to-earth.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "down-to-earth",
+        "internal_id": 17,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "down-to-earth"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.down_to_earth.done"
+        }
+      }
+    },
+    {
+      "slug": "rocket-man",
+      "title": "Rocket Man",
+      "description": "Use the Tarantula to kill 10 enemies.",
+      "points": 10,
+      "category": "Challenges",
+      "order": 18,
+      "hidden": false,
+      "icon": "icons/21670/rocket-man.png",
+      "lockedIcon": "icons/21670/locked/rocket-man.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "rocket-man",
+        "internal_id": 18,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "rocket-man"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.rocket_man.done"
+        }
+      }
+    },
+    {
+      "slug": "two-hit-wonder",
+      "title": "Two Hit Wonder",
+      "description": "Kill 2 Grunts with a single HIKER shot",
+      "points": 10,
+      "category": "Challenges",
+      "order": 19,
+      "hidden": false,
+      "icon": "icons/21670/two-hit-wonder.png",
+      "lockedIcon": "icons/21670/locked/two-hit-wonder.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "two-hit-wonder",
+        "internal_id": 19,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "two-hit-wonder"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.two_hit_wonder.done"
+        }
+      }
+    },
+    {
+      "slug": "explosive-delivery",
+      "title": "Explosive Delivery",
+      "description": "Kill 2 Grunts with the Bulldog while swinging",
+      "points": 10,
+      "category": "Challenges",
+      "order": 20,
+      "hidden": false,
+      "icon": "icons/21670/explosive-delivery.png",
+      "lockedIcon": "icons/21670/locked/explosive-delivery.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "explosive-delivery",
+        "internal_id": 20,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "explosive-delivery"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.explosive_delivery.done"
+        }
+      }
+    },
+    {
+      "slug": "the-pinball-effect",
+      "title": "The Pinball Effect",
+      "description": "Kill 2 Enemies with 1 throw",
+      "points": 10,
+      "category": "Challenges",
+      "order": 21,
+      "hidden": false,
+      "icon": "icons/21670/the-pinball-effect.png",
+      "lockedIcon": "icons/21670/locked/the-pinball-effect.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "the-pinball-effect",
+        "internal_id": 21,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "the-pinball-effect"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.the_pinball_effect.done"
+        }
+      }
+    },
+    {
+      "slug": "worthy-foe",
+      "title": "Worthy Foe",
+      "description": "Kill 3 Biomechs in hand-to-hand combat",
+      "points": 10,
+      "category": "Challenges",
+      "order": 22,
+      "hidden": false,
+      "icon": "icons/21670/worthy-foe.png",
+      "lockedIcon": "icons/21670/locked/worthy-foe.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "worthy-foe",
+        "internal_id": 22,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "worthy-foe"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.worthy_foe.done"
+        }
+      }
+    },
+    {
+      "slug": "spence-is-in-the-air",
+      "title": "Spence is in the Air",
+      "description": "Finish off a Polycraft with an Adrenaline Finishing Move",
+      "points": 10,
+      "category": "Challenges",
+      "order": 23,
+      "hidden": false,
+      "icon": "icons/21670/spence-is-in-the-air.png",
+      "lockedIcon": "icons/21670/locked/spence-is-in-the-air.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "spence-is-in-the-air",
+        "internal_id": 23,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "spence-is-in-the-air"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.spence_is_in_the_air.done"
+        }
+      }
+    },
+    {
+      "slug": "the-river",
+      "title": "The River",
+      "description": "Kill 5 Grunts with a single grenade",
+      "points": 10,
+      "category": "Challenges",
+      "order": 24,
+      "hidden": false,
+      "icon": "icons/21670/the-river.png",
+      "lockedIcon": "icons/21670/locked/the-river.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "the-river",
+        "internal_id": 24,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "the-river"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.the_river.done"
+        }
+      }
+    },
+    {
+      "slug": "let-the-dog-out",
+      "title": "Let the Dog Out",
+      "description": "Kill 3 Grunts with one Bulldog shot",
+      "points": 15,
+      "category": "Challenges",
+      "order": 25,
+      "hidden": false,
+      "icon": "icons/21670/let-the-dog-out.png",
+      "lockedIcon": "icons/21670/locked/let-the-dog-out.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "let-the-dog-out",
+        "internal_id": 25,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "let-the-dog-out"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.let_the_dog_out.done"
+        }
+      }
+    },
+    {
+      "slug": "barrage",
+      "title": "Barrage",
+      "description": "Kill 3 enemies at the same time with Death From Above",
+      "points": 15,
+      "category": "Challenges",
+      "order": 26,
+      "hidden": false,
+      "icon": "icons/21670/barrage.png",
+      "lockedIcon": "icons/21670/locked/barrage.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "barrage",
+        "internal_id": 26,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "barrage"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.barrage.done"
+        }
+      }
+    },
+    {
+      "slug": "air-to-surface",
+      "title": "Air to Surface",
+      "description": "Use the Tarantula to kill 6 enemies while swinging",
+      "points": 20,
+      "category": "Challenges",
+      "order": 27,
+      "hidden": false,
+      "icon": "icons/21670/air-to-surface.png",
+      "lockedIcon": "icons/21670/locked/air-to-surface.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "air-to-surface",
+        "internal_id": 27,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "air-to-surface"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.air_to_surface.done"
+        }
+      }
+    },
+    {
+      "slug": "drive-by",
+      "title": "Drive-by",
+      "description": "Kill 3 Grunts with the HIKER while swinging",
+      "points": 20,
+      "category": "Challenges",
+      "order": 28,
+      "hidden": false,
+      "icon": "icons/21670/drive-by.png",
+      "lockedIcon": "icons/21670/locked/drive-by.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "drive-by",
+        "internal_id": 28,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "drive-by"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.drive_by.done"
+        }
+      }
+    },
+    {
+      "slug": "pull",
+      "title": "Pull!",
+      "description": "Kill an airborne enemy with a Throw attack",
+      "points": 15,
+      "category": "Challenges",
+      "order": 29,
+      "hidden": false,
+      "icon": "icons/21670/pull.png",
+      "lockedIcon": "icons/21670/locked/pull.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "pull",
+        "internal_id": 29,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "pull"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.pull.done"
+        }
+      }
+    },
+    {
+      "slug": "come-out-and-play",
+      "title": "Come Out and Play",
+      "description": "Finish off a Biomech with an Adrenaline Finishing Move",
+      "points": 20,
+      "category": "Challenges",
+      "order": 30,
+      "hidden": false,
+      "icon": "icons/21670/come-out-and-play.png",
+      "lockedIcon": "icons/21670/locked/come-out-and-play.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "come-out-and-play",
+        "internal_id": 30,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "come-out-and-play"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.come_out_and_play.done"
+        }
+      }
+    },
+    {
+      "slug": "bionically-challenged",
+      "title": "Bionically Challenged",
+      "description": "Complete all challenges in the game.",
+      "points": 50,
+      "category": "Challenges",
+      "order": 31,
+      "hidden": false,
+      "icon": "icons/21670/bionically-challenged.png",
+      "lockedIcon": "icons/21670/locked/bionically-challenged.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "bionically-challenged",
+        "internal_id": 31,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "bionically-challenged"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "all_challenges_done",
+          "path": "ChallengeManager.challenges",
+          "required_keys": [
+            "act_1_completed",
+            "act_2_completed",
+            "air_to_surface",
+            "anti_air_measures",
+            "barrage",
+            "biomech_sweeper",
+            "blood_trial",
+            "boss_buraq",
+            "boss_constructor",
+            "boss_mohole",
+            "bulldogs_eye",
+            "close_up",
+            "come_out_and_play",
+            "cracker",
+            "crowd_control",
+            "down_to_earth",
+            "drive_by",
+            "explosive_delivery",
+            "fair_fight",
+            "feel_the_beat_yall",
+            "first_swing",
+            "game_completed",
+            "go_to_heaven",
+            "hand_to_hand",
+            "headshot_bonanza",
+            "incoming",
+            "jabber_man",
+            "kaboom",
+            "kick_in_the_back",
+            "lash_out",
+            "lead_sprayer",
+            "leap_up",
+            "let_the_dog_out",
+            "man_locked_up",
+            "monkey_man",
+            "nemesis",
+            "poly_cruncher",
+            "pull",
+            "receiving_end",
+            "reel_in",
+            "rocket_man",
+            "shellshock",
+            "shoot_em_up",
+            "slayer",
+            "speed_swinger",
+            "spence_is_in_the_air",
+            "stroke_of_luck",
+            "swinger",
+            "the_bold_approach",
+            "the_pinball_effect",
+            "the_pitcher",
+            "the_river",
+            "the_turn",
+            "torn_into_pieces",
+            "train_block",
+            "train_wreck",
+            "two_hit_wonder",
+            "whip_em_good",
+            "whoo_paah",
+            "worthy_foe"
+          ],
+          "excluded_keys": [
+            "total_collectables",
+            "current_area_collectables"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "crowd-control",
+      "title": "Crowd Control",
+      "description": "Kill 6 Grunts with one Whip Spin",
+      "points": 20,
+      "category": "Challenges",
+      "order": 32,
+      "hidden": false,
+      "icon": "icons/21670/crowd-control.png",
+      "lockedIcon": "icons/21670/locked/crowd-control.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "crowd-control",
+        "internal_id": 32,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "crowd-control"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.crowd_control.done"
+        }
+      }
+    },
+    {
+      "slug": "shoot-em-up",
+      "title": "Shoot 'Em Up!",
+      "description": "Use the Kite ability on 15 Grunts",
+      "points": 15,
+      "category": "Challenges",
+      "order": 33,
+      "hidden": false,
+      "icon": "icons/21670/shoot-em-up.png",
+      "lockedIcon": "icons/21670/locked/shoot-em-up.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "shoot-em-up",
+        "internal_id": 33,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "shoot-em-up"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.shoot_em_up.done"
+        }
+      }
+    },
+    {
+      "slug": "out-of-the-bush",
+      "title": "Out of the Bush",
+      "description": "Defeat the Buraq",
+      "points": 30,
+      "category": "Progression",
+      "order": 34,
+      "hidden": false,
+      "icon": "icons/21670/out-of-the-bush.png",
+      "lockedIcon": "icons/21670/locked/out-of-the-bush.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "out-of-the-bush",
+        "internal_id": 34,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "out-of-the-bush"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.boss_buraq.done"
+        }
+      }
+    },
+    {
+      "slug": "can-you-dig-it",
+      "title": "Can you dig it?",
+      "description": "Defeat the Mohole!",
+      "points": 40,
+      "category": "Progression",
+      "order": 35,
+      "hidden": false,
+      "icon": "icons/21670/can-you-dig-it.png",
+      "lockedIcon": "icons/21670/locked/can-you-dig-it.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "can-you-dig-it",
+        "internal_id": 35,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "can-you-dig-it"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.boss_mohole.done"
+        }
+      }
+    },
+    {
+      "slug": "choke-on-that",
+      "title": "Choke on that",
+      "description": "Kill Groeder – Kill him for good",
+      "points": 50,
+      "category": "Progression",
+      "order": 36,
+      "hidden": true,
+      "icon": "icons/21670/choke-on-that.png",
+      "lockedIcon": "icons/21670/locked/choke-on-that.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "choke-on-that",
+        "internal_id": 36,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ObjectivesManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "choke-on-that"
+          },
+          "hooks": [
+            "ObjectivesManager:complete_objective(self, id, force), id == \"mission_groeder\""
+          ]
+        },
+        "save_rule": {
+          "type": "objective_complete",
+          "path": "ObjectivesManager.objective_map.mission_groeder.complete"
+        }
+      }
+    },
+    {
+      "slug": "the-pitcher",
+      "title": "The Pitcher",
+      "description": "Kill 50 enemies with the Throw attack",
+      "points": 25,
+      "category": "Challenges",
+      "order": 37,
+      "hidden": false,
+      "icon": "icons/21670/the-pitcher.png",
+      "lockedIcon": "icons/21670/locked/the-pitcher.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "the-pitcher",
+        "internal_id": 37,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "the-pitcher"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.the_pitcher.done"
+        }
+      }
+    },
+    {
+      "slug": "feel-the-beat-yall",
+      "title": "Feel the Beat, Y'all!",
+      "description": "Kill 30 Grunts in Hand-to-Hand Combat",
+      "points": 25,
+      "category": "Challenges",
+      "order": 38,
+      "hidden": false,
+      "icon": "icons/21670/feel-the-beat-yall.png",
+      "lockedIcon": "icons/21670/locked/feel-the-beat-yall.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "feel-the-beat-yall",
+        "internal_id": 38,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "feel-the-beat-yall"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.feel_the_beat_yall.done"
+        }
+      }
+    },
+    {
+      "slug": "shellshock",
+      "title": "Shellshock",
+      "description": "Kill 5 enemies with a single Death from Above",
+      "points": 25,
+      "category": "Challenges",
+      "order": 39,
+      "hidden": false,
+      "icon": "icons/21670/shellshock.png",
+      "lockedIcon": "icons/21670/locked/shellshock.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "shellshock",
+        "internal_id": 39,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "shellshock"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.shellshock.done"
+        }
+      }
+    },
+    {
+      "slug": "headshot-bonanza",
+      "title": "Headshot Bonanza",
+      "description": "Kill 50 Grunts with a headshot",
+      "points": 25,
+      "category": "Challenges",
+      "order": 40,
+      "hidden": false,
+      "icon": "icons/21670/headshot-bonanza.png",
+      "lockedIcon": "icons/21670/locked/headshot-bonanza.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "headshot-bonanza",
+        "internal_id": 40,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "headshot-bonanza"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.headshot_bonanza.done"
+        }
+      }
+    },
+    {
+      "slug": "poly-cruncher",
+      "title": "Poly Cruncher",
+      "description": "Destroy 10 Polycraft",
+      "points": 25,
+      "category": "Challenges",
+      "order": 41,
+      "hidden": false,
+      "icon": "icons/21670/poly-cruncher.png",
+      "lockedIcon": "icons/21670/locked/poly-cruncher.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "poly-cruncher",
+        "internal_id": 41,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "poly-cruncher"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.poly_cruncher.done"
+        }
+      }
+    },
+    {
+      "slug": "nemesis",
+      "title": "Nemesis",
+      "description": "Kill 350 Grunts",
+      "points": 25,
+      "category": "Challenges",
+      "order": 42,
+      "hidden": false,
+      "icon": "icons/21670/nemesis.png",
+      "lockedIcon": "icons/21670/locked/nemesis.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "nemesis",
+        "internal_id": 42,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "nemesis"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.nemesis.done"
+        }
+      }
+    },
+    {
+      "slug": "biomech-sweeper",
+      "title": "Biomech Sweeper",
+      "description": "Defeat 15 Biomechs",
+      "points": 25,
+      "category": "Challenges",
+      "order": 43,
+      "hidden": false,
+      "icon": "icons/21670/biomech-sweeper.png",
+      "lockedIcon": "icons/21670/locked/biomech-sweeper.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "biomech-sweeper",
+        "internal_id": 43,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "biomech-sweeper"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.biomech_sweeper.done"
+        }
+      }
+    },
+    {
+      "slug": "whip-em-good",
+      "title": "Whip 'Em Good",
+      "description": "Kill 50 Grunts by using the Whip Spin attack",
+      "points": 25,
+      "category": "Challenges",
+      "order": 44,
+      "hidden": false,
+      "icon": "icons/21670/whip-em-good.png",
+      "lockedIcon": "icons/21670/locked/whip-em-good.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "whip-em-good",
+        "internal_id": 44,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "whip-em-good"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)"
+          ]
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.whip_em_good.done"
+        }
+      }
+    },
+    {
+      "slug": "the-collector",
+      "title": "The Collector",
+      "description": "Find all collectibles in the game.",
+      "points": 50,
+      "category": "Collectibles",
+      "order": 45,
+      "hidden": false,
+      "icon": "icons/21670/the-collector.png",
+      "lockedIcon": "icons/21670/locked/the-collector.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "the-collector",
+        "internal_id": 45,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/managers/ChallengeManager.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "the-collector"
+          },
+          "hooks": [
+            "ChallengeManager.Challenge:check_done(self, silent)",
+            "ZonesManager:pick_up_collectable(self), when self:get_total_collectables_taken() == 150"
+          ],
+          "alternate_module": "compiled/win32/data/lib/managers/ZonesManager.luc"
+        },
+        "save_rule": {
+          "type": "challenge_done",
+          "path": "ChallengeManager.challenges.total_collectables.done"
+        }
+      }
+    },
+    {
+      "slug": "end-game",
+      "title": "End Game",
+      "description": "Complete the final mission",
+      "points": 50,
+      "category": "Progression",
+      "order": 46,
+      "hidden": false,
+      "icon": "icons/21670/end-game.png",
+      "lockedIcon": "icons/21670/locked/end-game.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "end-game",
+        "internal_id": 46,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/units/boss/Terracotta/Terracotta.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "end-game"
+          },
+          "hooks": [
+            "Terracotta:clbk_cutscene_3_exit(self)"
+          ]
+        },
+        "save_rule": {
+          "type": "campaign_complete",
+          "path": "ChallengeManager.challenges.game_completed.done"
+        }
+      }
+    },
+    {
+      "slug": "i-got-hard",
+      "title": "I got Hard",
+      "description": "Finish the game in Hard mode.",
+      "points": 75,
+      "category": "Progression",
+      "order": 47,
+      "hidden": false,
+      "icon": "icons/21670/i-got-hard.png",
+      "lockedIcon": "icons/21670/locked/i-got-hard.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "i-got-hard",
+        "internal_id": 47,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/units/boss/Terracotta/Terracotta.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "i-got-hard"
+          },
+          "hooks": [
+            "Terracotta:clbk_cutscene_3_exit(self)"
+          ]
+        },
+        "save_rule": {
+          "type": "campaign_complete",
+          "path": "ChallengeManager.challenges.game_completed.done",
+          "difficulty_path": "difficulty",
+          "difficulties": [
+            "hard",
+            "commando"
+          ]
+        }
+      }
+    },
+    {
+      "slug": "i-went-commando",
+      "title": "I went Commando",
+      "description": "Finish the game in Commando mode.",
+      "points": 100,
+      "category": "Progression",
+      "order": 48,
+      "hidden": false,
+      "icon": "icons/21670/i-went-commando.png",
+      "lockedIcon": "icons/21670/locked/i-went-commando.png",
+      "trigger_rule": {
+        "type": "bionic_21670",
+        "achievement": "i-went-commando",
+        "internal_id": 48,
+        "read_only": true,
+        "live": {
+          "process": "bionic_commando.exe",
+          "module": "compiled/win32/data/lib/units/boss/Terracotta/Terracotta.luc",
+          "telemetry": "bionic_21670_events.jsonl",
+          "event": {
+            "type": "achievement",
+            "key": "i-went-commando"
+          },
+          "hooks": [
+            "Terracotta:clbk_cutscene_3_exit(self)"
+          ]
+        },
+        "save_rule": {
+          "type": "campaign_complete",
+          "path": "ChallengeManager.challenges.game_completed.done",
+          "difficulty_path": "difficulty",
+          "difficulties": [
+            "commando"
+          ]
+        }
+      }
+    }
+  ]
+}
