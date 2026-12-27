@@ -22,6 +22,7 @@ from .syberia1_46500 import SyberiaAdapter
 from .syberia2_46510 import Syberia2Adapter
 from .mirrors_edge_17410 import MirrorsEdgeAdapter
 from .hitman_blood_money_6860 import HitmanBloodMoneyAdapter
+from .hitman_2_6850 import Hitman2Adapter
 from .morrowind_22320 import MorrowindAdapter
 from .tcs_32440 import LegoStarWarsTCSAdapter
 
@@ -44,9 +45,10 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     46510: Syberia2Adapter,
     17410: MirrorsEdgeAdapter,
     6860: HitmanBloodMoneyAdapter,
+    6850: Hitman2Adapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:
@@ -190,6 +192,7 @@ __all__ = [
     "Syberia2Adapter",
     "MirrorsEdgeAdapter",
     "HitmanBloodMoneyAdapter",
+    "Hitman2Adapter",
     "all_adapters",
     "create_adapters",
     "diff_binary_saves",
