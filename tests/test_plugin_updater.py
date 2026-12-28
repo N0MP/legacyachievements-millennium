@@ -267,7 +267,8 @@ class UpdaterTests(unittest.TestCase):
             self.skipTest("requires source checkout")
         tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=PLUGIN).decode().split("\0")
         for name in filter(None, tracked):
-            if name == "package-lock.json" or name.startswith("tests/"):
+            # Repository-only files are not installed or updated in Steam.
+            if name in ("package-lock.json", "CLAUDE.md", "HANDOFF.md") or name.startswith("tests/"):
                 continue
             with self.subTest(name=name):
                 self.assertTrue(u.is_plugin_file(name))

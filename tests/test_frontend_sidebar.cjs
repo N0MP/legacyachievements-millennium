@@ -233,7 +233,8 @@ function browserTests() {
       eq(id(plugin.findNativeSection(document)), "fear");
       const buttons = document.querySelectorAll("[data-la-settings-btn]");
       eq(buttons.length, 1);
-      eq(id(buttons[0].parentElement), "fear-header");
+      eq(buttons[0].parentElement.textContent.trim().toUpperCase(), "ACHIEVEMENTS");
+      eq(document.getElementById("fear-header").contains(buttons[0]), true);
       eq(buttons[0].getAttribute("data-appid"), "21090");
       plugin.attachNativeSettingsButton(document, document.getElementById("inner-list"), 21090);
       await plugin.tick();

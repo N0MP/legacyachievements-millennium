@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.49.1";
+const VERSION = "0.49.2";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -1172,7 +1172,7 @@ function isAchievementHeading(el: Element): boolean {
 }
 
 function findAchievementHeading(root: Element): Element | undefined {
-    const candidates = [root, ...Array.from(root.querySelectorAll("div, span, h1, h2, h3, h4, a, p"))];
+    const candidates = [root, ...Array.from(root.querySelectorAll("div, span, h1, h2, h3, h4, h5, h6, a, p"))];
     for (const el of candidates) {
         if (!isAchievementHeading(el) || !isVisible(el)) continue;
         let heading = el;
@@ -1237,28 +1237,80 @@ function hasAchievementContent(el: Element): boolean {
     return false;
 }
 
+/** Locate the heading belonging to this native section, including deeply nested Steam layouts. */
+function settingsHeadingFor(doc: Document, native: Element): { heading: Element; scope: Element } | undefined {
+    const inside = findAchievementHeading(native);
+    if (inside) return { heading: inside, scope: native };
+    let branch: Element = native;
+    let parent = native.parentElement;
+    for (let i = 0; i < 12 && parent; i++, branch = parent, parent = parent.parentElement) {
+        if (parent === doc.body || parent === doc.documentElement) break;
+        if (!containsOtherSections(parent)) {
+            const heading = findAchievementHeading(parent);
+            if (heading) return { heading, scope: parent };
+            continue;
+        }
+        // The parent spans several library sections (or contains a label such as "DLC").
+        // Only accept a heading immediately preceding this branch; never borrow another section's heading.
+        for (let sib = branch.previousElementSibling; sib; sib = sib.previousElementSibling) {
+            if (sib.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]") || !isVisible(sib)) continue;
+            if (containsOtherSections(sib)) break;
+            const heading = findAchievementHeading(sib);
+            if (heading) return { heading, scope: parent };
+            break;
+        }
+    }
+    return undefined;
+}
+
 /** Steam's own Achievements section on the page (not our fallback card). */
 function findNativeSection(doc: Document): Element | undefined {
+    let withoutHeading: Element | undefined;
     for (const el of Array.from(doc.querySelectorAll("div, section"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
         if (hasClassPart(el, "AchievementList") || hasClassPart(el, "AchievementsSection") || hasClassPart(el, "AchievementsContainer")) {
             if (!isOnScreenVisible(el, doc)) continue;
             const section = enclosingAchievementSection(el);
-            if (isOnScreenVisible(section, doc) && hasAchievementContent(section)) return section;
+            if (isOnScreenVisible(section, doc) && hasAchievementContent(section)) {
+                // An earlier activity item can match the same classes. Prefer the section
+                // that actually belongs to an Achievements heading.
+                if (settingsHeadingFor(doc, section)) return section;
+                if (!withoutHeading) withoutHeading = section;
+            }
         }
     }
     // Heading text fallback: a visible "Achievements" heading with achievement content near it.
-    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4"))) {
-        if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
-        if (el.children.length > 2) continue;
+    for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4, h5, h6"))) {
+        if (el.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]")) continue;
+        if (Array.from(el.children).filter((c) => !c.hasAttribute("data-la-settings-btn")).length > 2) continue;
         if (!isAchievementHeading(el) || !isOnScreenVisible(el, doc)) continue;
         let box: Element | null = el.parentElement;
         for (let i = 0; i < 4 && box; i++, box = box.parentElement) {
             if (box === doc.body || box === doc.documentElement || containsOtherSections(box)) break;
             if (isOnScreenVisible(box, doc) && hasAchievementContent(box)) return box;
         }
+        // Flat layouts render the heading and its card as siblings within the sidebar.
+        let branch: Element = el;
+        for (let i = 0; i < 3; i++) {
+            let next = branch.nextElementSibling;
+            while (next && next.hasAttribute("data-la-settings-btn")) next = next.nextElementSibling;
+            if (next) {
+                if (!next.closest("[" + FALLBACK_ATTR + "]") && isOnScreenVisible(next, doc) &&
+                    !containsOtherSections(next) && !findAchievementHeading(next) && hasAchievementContent(next)) {
+                    const parent = branch.parentElement;
+                    if (parent && parent !== doc.body && parent !== doc.documentElement) {
+                        const candidate = containsOtherSections(parent) ? next : parent;
+                        if (settingsHeadingFor(doc, candidate)?.heading) return candidate;
+                    }
+                }
+                break;
+            }
+            const parent = branch.parentElement;
+            if (!parent || parent === doc.body || parent === doc.documentElement || !isAchievementHeading(parent)) break;
+            branch = parent;
+        }
     }
-    return undefined;
+    return withoutHeading;
 }
 
 const SIDEBAR_HEADINGS = new Set([
@@ -1553,8 +1605,10 @@ function updateFallbackUI(appid: number): void {
                 log("Steam's native Achievements section is mounted for appid", appid, "(fallback card not needed)");
             }
             nativeSeen.set(appid, Date.now());
-            attachNativeSettingsButton(doc, native, appid);
-            existing?.remove();
+            settingsDomUpdate(() => {
+                for (const fallback of Array.from(doc.querySelectorAll("[" + FALLBACK_ATTR + "]"))) fallback.remove();
+                attachNativeSettingsButton(doc, native, appid);
+            });
             continue;
         }
         if (!pageEntered.has(appid)) pageEntered.set(appid, Date.now());
@@ -1864,33 +1918,155 @@ async function openSettingsModal(doc: Document): Promise<void> {
     render();
 }
 
-function attachNativeSettingsButton(doc: Document, native: Element, appid: number): void {
-    let heading = findAchievementHeading(native);
-    let scope: Element = native;
-    let parent = native.parentElement;
-    for (let i = 0; !heading && i < 3 && parent; i++, parent = parent.parentElement) {
-        if (parent === doc.body || parent === doc.documentElement || containsOtherSections(parent)) break;
-        heading = findAchievementHeading(parent);
-        if (heading) scope = parent;
-    }
-    if (!heading) return;
+interface SettingsPlacement {
+    parent: Element;
+    next: Node | null;
+}
 
-    const header = heading.parentElement ?? heading;
-    const buttons = new Set<HTMLElement>(Array.from(scope.querySelectorAll<HTMLElement>("[" + SETTINGS_BTN_ATTR + "]")));
-    for (const btn of Array.from(header.querySelectorAll<HTMLElement>("[" + SETTINGS_BTN_ATTR + "]"))) buttons.add(btn);
-    const existing = Array.from(buttons);
-    if (existing.length > 0) {
-        existing[0].setAttribute("data-appid", String(appid));
-        for (const duplicate of existing.slice(1)) duplicate.remove();
-        return;
+const settingsAnchors = new WeakMap<Element, { heading: Element; native: Element; alternate: boolean }>();
+
+function nativeSettingsButtons(doc: Document): HTMLElement[] {
+    return Array.from(doc.querySelectorAll<HTMLElement>("[" + SETTINGS_BTN_ATTR + "]"))
+        .filter((btn) => !btn.closest("[" + FALLBACK_ATTR + "]"));
+}
+
+function removeNativeSettingsButtons(doc?: Document): void {
+    for (const d of doc ? [doc] : allDocuments()) {
+        for (const btn of nativeSettingsButtons(d)) btn.remove();
     }
+}
+
+function stackedLayout(el: Element): boolean {
+    const style = el.ownerDocument.defaultView?.getComputedStyle(el);
+    if (!style) return false;
+    return (style.display.includes("flex") && style.flexDirection.startsWith("column")) || style.display.includes("grid");
+}
+
+/** Keep the gear on the same line as the heading, including vertical flex and grid sections. */
+function settingsPlacement(heading: Element): SettingsPlacement {
+    let h = heading;
+    while (true) {
+        const child = Array.from(h.children).find((c) => isAchievementHeading(c) && isVisible(c));
+        if (!child) break;
+        const parent = h.parentElement;
+        const style = h.ownerDocument.defaultView?.getComputedStyle(h);
+        const block = !!style && ["block", "flex", "grid", "list-item", "flow-root"].includes(style.display);
+        if (!parent || block || stackedLayout(parent) || parent === h.ownerDocument.body) {
+            h = child;
+            continue;
+        }
+        break;
+    }
+
+    const parent = h.parentElement;
+    const view = h.ownerDocument.defaultView;
+    const style = view?.getComputedStyle(h);
+    const ownText = Array.from(h.childNodes).find((n) => n.nodeType === 3 && /achievements/i.test(n.nodeValue ?? ""));
+    if (ownText && (h.querySelector("img") || hasClassPart(h, "AchievementsSection") || hasClassPart(h, "AchievementList") || hasClassPart(h, "AchievementsContainer"))) {
+        let next = ownText.nextSibling;
+        while (next && next.nodeType === 1 && (next as Element).hasAttribute(SETTINGS_BTN_ATTR)) next = next.nextSibling;
+        return { parent: h, next };
+    }
+
+    // A block heading puts a following sibling on the next line. Put the gear inside
+    // that heading instead, directly after its label.
+    const blockHeading = !!style && ["block", "list-item", "flow-root"].includes(style.display);
+    const rowHeading = !!style && (style.display === "flex" || style.display === "inline-flex") && !style.flexDirection.startsWith("column");
+    if (!parent || parent === h.ownerDocument.body || parent === h.ownerDocument.documentElement ||
+        stackedLayout(parent) || blockHeading || rowHeading) {
+        if (!h.querySelector("img, [" + FALLBACK_ATTR + "]") && isAchievementHeading(h) && !stackedLayout(h)) {
+            return { parent: h, next: null };
+        }
+    }
+    if (!parent) return { parent: h, next: null };
+    let next = h.nextSibling;
+    while (next && next.nodeType === 1 && (next as Element).hasAttribute(SETTINGS_BTN_ATTR)) next = next.nextSibling;
+    return { parent, next };
+}
+
+function settingsButtonClipped(btn: HTMLElement, scope: Element): boolean {
+    const r = btn.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return true;
+    const view = btn.ownerDocument.defaultView;
+    let cur: Element | null = btn;
+    while (cur) {
+        const style = view?.getComputedStyle(cur);
+        if (style) {
+            if (style.display === "none" || style.visibility === "hidden" || style.visibility === "collapse") return true;
+            if (cur === btn && (style.opacity === "0" || btn.hidden)) return true;
+            // Scroll containers naturally clip content as the user scrolls; only fixed clipping
+            // inside the Achievements section should move the button.
+            if (cur !== btn && /(hidden|clip)/.test(style.overflowX + " " + style.overflowY)) {
+                const c = cur.getBoundingClientRect();
+                const overlapW = Math.min(r.right, c.right) - Math.max(r.left, c.left);
+                const overlapH = Math.min(r.bottom, c.bottom) - Math.max(r.top, c.top);
+                if (overlapW < Math.min(r.width, 4) || overlapH < Math.min(r.height, 4)) return true;
+            }
+        }
+        if (cur === scope) break;
+        cur = cur.parentElement;
+        if (cur && !scope.contains(cur)) break;
+    }
+    return false;
+}
+
+function placementContains(btn: HTMLElement, placement: SettingsPlacement): boolean {
+    if (btn.parentElement !== placement.parent) return false;
+    let next = btn.nextSibling;
+    while (next && next.nodeType === 1 && (next as Element).hasAttribute(SETTINGS_BTN_ATTR)) next = next.nextSibling;
+    if (placement.next === null) {
+        // Other Steam nodes may follow a button appended to a heading; it is still beside the label.
+        return true;
+    }
+    return next === placement.next;
+}
+
+function attachNativeSettingsButton(doc: Document, native: Element, appid: number): void {
+    settingsDomUpdate(() => attachNativeSettingsButtonNow(doc, native, appid));
+}
+
+function attachNativeSettingsButtonNow(doc: Document, native: Element, appid: number): void {
+    const found = settingsHeadingFor(doc, native);
+    if (!found) return;
+    const { heading, scope } = found;
+    const placement = settingsPlacement(heading);
+    const existing = nativeSettingsButtons(doc);
+
+    let keep: HTMLElement | undefined;
+    for (const btn of existing) {
+        const anchor = settingsAnchors.get(btn);
+        const usable = btn.isConnected && !!btn.querySelector("svg") && !btn.hidden &&
+            btn.style.display !== "none" && btn.style.visibility !== "hidden" && btn.style.opacity !== "0";
+        if (!usable) continue;
+        const alternate = !!anchor?.alternate && anchor.heading === heading &&
+            (scope.contains(btn) || heading.parentElement === btn.parentElement);
+        if (alternate || placementContains(btn, placement)) {
+            keep = btn;
+            break;
+        }
+    }
+
+    for (const btn of existing) if (btn !== keep) btn.remove();
+
+    if (keep) {
+        if (keep.getAttribute("data-appid") !== String(appid)) keep.setAttribute("data-appid", String(appid));
+        const previous = settingsAnchors.get(keep);
+        settingsAnchors.set(keep, { heading, native, alternate: !!previous?.alternate && previous.heading === heading });
+        if (!settingsButtonClipped(keep, scope)) return;
+        // Do not churn the DOM if this exact layout was already checked and had no better position.
+        const signature = clippingSignature(keep);
+        if (unresolvedClipping.get(keep) === signature) return;
+        keep.remove();
+    }
+
     const btn = doc.createElement("button");
     btn.type = "button";
     btn.setAttribute(SETTINGS_BTN_ATTR, "1");
     btn.setAttribute("data-appid", String(appid));
     btn.title = "LegacyAchievements Settings";
+    btn.setAttribute("aria-label", "LegacyAchievements Settings");
     btn.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;padding:0;border:none;border-radius:3px;background:rgba(102,192,244,.12);color:#66c0f4;cursor:pointer;vertical-align:middle;opacity:.85;";
+        "display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:22px;height:22px;margin-left:8px;padding:0;border:none;border-radius:3px;background:rgba(102,192,244,.12);color:#66c0f4;cursor:pointer;vertical-align:middle;opacity:.85;";
     btn.innerHTML = GEAR_SVG;
     btn.addEventListener("mouseenter", () => { btn.style.opacity = "1"; btn.style.background = "rgba(102,192,244,.24)"; });
     btn.addEventListener("mouseleave", () => { btn.style.opacity = ".85"; btn.style.background = "rgba(102,192,244,.12)"; });
@@ -1899,10 +2075,277 @@ function attachNativeSettingsButton(doc: Document, native: Element, appid: numbe
         ev.stopPropagation();
         void openSettingsModal(doc);
     });
-    let branch: Element = heading;
-    while (branch.parentElement && branch.parentElement !== header) branch = branch.parentElement;
-    if (branch.parentElement === header) header.insertBefore(btn, branch.nextSibling);
-    else header.appendChild(btn);
+    placement.parent.insertBefore(btn, placement.next);
+    settingsAnchors.set(btn, { heading, native, alternate: false });
+
+    if (settingsButtonClipped(btn, scope)) {
+        // Try progressively outer positions beside the heading without changing Steam's own styles.
+        let branch: Element = heading;
+        while (branch.parentElement && branch !== doc.body) {
+            const parent: Element = branch.parentElement;
+            if (parent === doc.body || parent === doc.documentElement) break;
+            if (parent !== placement.parent && !stackedLayout(parent)) {
+                parent.insertBefore(btn, branch.nextSibling);
+                if (!settingsButtonClipped(btn, scope.contains(parent) ? scope : parent)) {
+                    settingsAnchors.set(btn, { heading, native, alternate: true });
+                    return;
+                }
+            }
+            if (parent === scope || containsOtherSections(parent)) break;
+            branch = parent;
+        }
+        placement.parent.insertBefore(btn, placement.next);
+        unresolvedClipping.set(btn, clippingSignature(btn));
+    }
+}
+
+const unresolvedClipping = new WeakMap<Element, string>();
+
+function clippingSignature(btn: HTMLElement): string {
+    const parts: string[] = [];
+    let cur: Element | null = btn;
+    for (let i = 0; cur && i < 5; i++, cur = cur.parentElement) {
+        const r = cur.getBoundingClientRect();
+        parts.push(Math.round(r.width) + "x" + Math.round(r.height));
+    }
+    return parts.join(",");
+}
+
+// ------------------------------------------------------------------ settings button DOM watcher
+
+interface SettingsWatcher {
+    observer: MutationObserver;
+    listener: (ev: Event) => void;
+}
+
+const settingsWatchers = new Map<Document, SettingsWatcher>();
+let watchedSettingsApp: number | undefined;
+let settingsCheckTimer: ReturnType<typeof setTimeout> | undefined;
+let settingsDomDepth = 0;
+let settingsBurstStart = 0;
+let settingsBurstCount = 0;
+let settingsMonitor: ReturnType<typeof setInterval> | undefined;
+
+function settingsUiReady(appid: number): boolean {
+    return supported.has(appid) && data.has(appid) && applied.has(appid) && verdicts.get(appid) === "eligible";
+}
+
+function ownedSettingsNode(node: Node | null): boolean {
+    if (!node) return false;
+    const el = node.nodeType === 1 ? node as Element : node.parentElement;
+    return !!el?.closest("[" + SETTINGS_BTN_ATTR + "], [" + FALLBACK_ATTR + "], [" + SETTINGS_MODAL_ATTR + "]");
+}
+
+function relevantSettingsMutation(record: MutationRecord): boolean {
+    if (record.type === "attributes" && record.target.nodeType === 1 &&
+        (record.target as Element).hasAttribute(SETTINGS_BTN_ATTR) &&
+        !(record.target as Element).closest("[" + FALLBACK_ATTR + "]")) return true;
+    if (ownedSettingsNode(record.target)) return false;
+    return true;
+}
+
+/** Discard only records produced by our own synchronous DOM writes. */
+function settingsDomUpdate<T>(fn: () => T): T {
+    if (settingsDomDepth > 0) return fn();
+    let external = false;
+    for (const w of settingsWatchers.values()) {
+        if (w.observer.takeRecords().some(relevantSettingsMutation)) external = true;
+    }
+    settingsDomDepth++;
+    try {
+        return fn();
+    } finally {
+        settingsDomDepth--;
+        for (const w of settingsWatchers.values()) w.observer.takeRecords();
+        if (external) queueSettingsCheck(30);
+    }
+}
+
+function stopSettingsWatcher(removeButtons = true): void {
+    for (const [doc, w] of settingsWatchers) {
+        w.observer.disconnect();
+        for (const type of ["scroll", "animationend", "animationcancel", "transitionend", "load"]) {
+            doc.removeEventListener(type, w.listener, true);
+        }
+    }
+    settingsWatchers.clear();
+    if (settingsCheckTimer !== undefined) clearTimeout(settingsCheckTimer);
+    settingsCheckTimer = undefined;
+    watchedSettingsApp = undefined;
+    if (removeButtons) removeNativeSettingsButtons();
+}
+
+function queueSettingsCheck(delay = 0): void {
+    if (settingsCheckTimer !== undefined || watchedSettingsApp === undefined) return;
+    const now = Date.now();
+    if (now - settingsBurstStart >= 1000 || now < settingsBurstStart) {
+        settingsBurstStart = now;
+        settingsBurstCount = 0;
+    }
+    settingsBurstCount++;
+    const wait = settingsBurstCount > 15 ? Math.max(delay, 500) : delay;
+    settingsCheckTimer = setTimeout(() => {
+        settingsCheckTimer = undefined;
+        try {
+            monitorSettingsPage(false);
+        } catch (e) {
+            error("settings button check failed:", e);
+        }
+    }, wait);
+}
+
+function healthySettingsButton(doc: Document, appid: number): boolean {
+    const buttons = nativeSettingsButtons(doc);
+    if (buttons.length !== 1 || doc.querySelector("[" + FALLBACK_ATTR + "]")) return false;
+    const btn = buttons[0];
+    const anchor = settingsAnchors.get(btn);
+    if (!anchor || btn.getAttribute("data-appid") !== String(appid)) return false;
+    const { heading, native } = anchor;
+    if (!heading.isConnected || !native.isConnected || !isAchievementHeading(heading)) return false;
+    if (!btn.querySelector("svg") || btn.hidden || btn.style.display === "none" || btn.style.visibility === "hidden" || btn.style.opacity === "0") return false;
+    if (!isOnScreenVisible(heading, doc) || !isOnScreenVisible(native, doc)) return false;
+    if (!anchor.alternate && !placementContains(btn, settingsPlacement(heading))) return false;
+    if (!settingsButtonClipped(btn, settingsHeadingFor(doc, native)?.scope ?? native)) return true;
+    return unresolvedClipping.get(btn) === clippingSignature(btn);
+}
+
+function reconcileNativeSettings(appid: number, full = true): void {
+    if (appIdFromLocation() !== appid || !settingsUiReady(appid)) return;
+    for (const doc of allDocuments()) {
+        if (!doc.body) continue;
+        if (!full && healthySettingsButton(doc, appid)) continue;
+        const native = findNativeSection(doc);
+        if (!native) continue;
+        settingsDomUpdate(() => {
+            for (const fallback of Array.from(doc.querySelectorAll("[" + FALLBACK_ATTR + "]"))) fallback.remove();
+            attachNativeSettingsButton(doc, native, appid);
+        });
+        if (!nativeSeen.has(appid)) nativeSeen.set(appid, Date.now());
+    }
+}
+
+function syncSettingsWatcher(): void {
+    const current = appIdFromLocation();
+    const wanted = current !== undefined && supported.has(current) && verdicts.get(current) !== "steam-owned" ? current : undefined;
+    if (wanted !== watchedSettingsApp) {
+        stopSettingsWatcher(true);
+        watchedSettingsApp = wanted;
+    }
+    if (wanted === undefined) return;
+
+    const docs = allDocuments();
+    for (const [doc, w] of settingsWatchers) {
+        if (docs.includes(doc)) continue;
+        w.observer.disconnect();
+        for (const type of ["scroll", "animationend", "animationcancel", "transitionend", "load"]) {
+            doc.removeEventListener(type, w.listener, true);
+        }
+        settingsWatchers.delete(doc);
+    }
+    for (const doc of docs) {
+        if (settingsWatchers.has(doc)) continue;
+        const Observer = doc.defaultView?.MutationObserver ?? (typeof MutationObserver !== "undefined" ? MutationObserver : undefined);
+        if (!Observer || !doc.documentElement) continue;
+        const observer = new Observer((records) => {
+            try {
+                if (appIdFromLocation() !== watchedSettingsApp) {
+                    monitorSettingsPage(true);
+                    return;
+                }
+                if (!records.some(relevantSettingsMutation)) return;
+                const now = Date.now();
+                if (now - settingsBurstStart >= 1000 || now < settingsBurstStart) {
+                    settingsBurstStart = now;
+                    settingsBurstCount = 0;
+                }
+                // MutationObserver runs before paint: restore immediately to avoid flicker.
+                if (settingsBurstCount < 15) {
+                    settingsBurstCount++;
+                    monitorSettingsPage(false);
+                } else {
+                    queueSettingsCheck(30);
+                }
+            } catch (e) {
+                error("settings observer failed:", e);
+            }
+        });
+        const listener = (ev: Event): void => {
+            if (ownedSettingsNode(ev.target as Node | null)) return;
+            queueSettingsCheck(30);
+        };
+        observer.observe(doc.documentElement, {
+            childList: true,
+            subtree: true,
+            characterData: true,
+            attributes: true,
+            attributeFilter: ["class", "style", "hidden", "aria-hidden", "inert"],
+        });
+        for (const type of ["scroll", "animationend", "animationcancel", "transitionend", "load"]) {
+            doc.addEventListener(type, listener, { capture: true, passive: true });
+        }
+        settingsWatchers.set(doc, { observer, listener });
+    }
+}
+
+const settingsPreparing = new Set<number>();
+const settingsPrepareLast = new Map<number, number>();
+
+/** Prepare the visible game even if the main polling loop is waiting on backend requests. */
+async function prepareSettingsPage(appid: number): Promise<void> {
+    if (settingsPreparing.has(appid)) return;
+    const now = Date.now();
+    const previous = settingsPrepareLast.get(appid);
+    if (previous !== undefined && now >= previous && now - previous < 500) return;
+    settingsPreparing.add(appid);
+    settingsPrepareLast.set(appid, now);
+    try {
+        if (!data.has(appid)) {
+            // The running poll belongs to another page; load this page without waiting for it.
+            if (appid === lastApp) return;
+            const res = await parseBackend<LibraryData>(await callGetLibrary({ appid }));
+            if (!res || !res.ok || !Array.isArray(res.achievements)) return;
+            if (!data.has(appid)) {
+                data.set(appid, res);
+                // Leave revisions unset so the normal poll still applies and hydrates this data.
+            }
+        }
+        if (appIdFromLocation() !== appid || !supported.has(appid)) return;
+        if (eligibility(appid) !== "eligible") {
+            if (verdicts.get(appid) === "steam-owned") stopSettingsWatcher(true);
+            return;
+        }
+        if (!applied.has(appid)) applyApp(appid);
+        reconcileNativeSettings(appid);
+    } catch (e) {
+        error("could not prepare settings button for", appid, e);
+    } finally {
+        settingsPreparing.delete(appid);
+    }
+}
+
+function monitorSettingsPage(full = true): void {
+    syncSettingsWatcher();
+    const appid = watchedSettingsApp;
+    if (appid === undefined) return;
+    if (settingsUiReady(appid)) {
+        reconcileNativeSettings(appid, full);
+    } else if (!ticking && appid !== lastApp) {
+        // Navigation happened while the previous polling cycle was finishing.
+        void tick();
+    } else if (ticking) {
+        void prepareSettingsPage(appid);
+    }
+}
+
+function startSettingsMonitor(): void {
+    if (settingsMonitor !== undefined) return;
+    settingsMonitor = setInterval(() => {
+        try {
+            monitorSettingsPage(true);
+        } catch (e) {
+            error("settings monitor failed:", e);
+        }
+    }, 1000);
 }
 
 // Keep status helper reachable for console debugging
@@ -1969,6 +2412,15 @@ async function tick(): Promise<void> {
                 pageGeneration++;
             }
         }
+        // Keep the gear independent of slow backend refreshes and icon downloads.
+        syncSettingsWatcher();
+        if (appid !== undefined) {
+            try {
+                reconcileNativeSettings(appid);
+            } catch (e) {
+                error("settings button check failed:", e);
+            }
+        }
         // Update the visible game before refreshing previously visited games.
         const ids = appid !== undefined && supported.has(appid)
             ? [appid, ...Array.from(supported).filter((id) => id !== appid)]
@@ -1979,7 +2431,10 @@ async function tick(): Promise<void> {
             try {
                 const changed = await refreshData(id, true);
                 const v = eligibility(id);
-                if (v !== "eligible") continue;
+                if (v !== "eligible") {
+                    if (v === "steam-owned" && id === appIdFromLocation()) stopSettingsWatcher(true);
+                    continue;
+                }
                 try {
                     if (changed || !applied.has(id)) applyApp(id);
                     else repairApp(id);
@@ -2014,6 +2469,7 @@ async function start(): Promise<void> {
     for (const id of supported) await refreshData(id);
     hookIconUrls();
     setInterval(() => void tick(), 2000);
+    startSettingsMonitor();
     setInterval(() => { void loadSupported(); }, 10000);
     void tick();
 }

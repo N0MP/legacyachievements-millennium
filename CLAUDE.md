@@ -15,7 +15,7 @@ Read this file first, then read [`HANDOFF.md`](HANDOFF.md) for the current relea
 - The plugin updates itself from this repository's GitHub Releases on every Steam start (`watcher/plugin_updater.py`), verifying the SHA-256 checksum.
 - It is paired with the **LegacyAchievements website** (Next.js + Turso), served at `https://legacyachievements.net` and `https://legacyachievements.vercel.app`. The website is the source of truth for catalogs shown to players; the plugin syncs catalogs, icons, and unlock rules from it in the background (`watcher/live_sync.py`) and falls back to the bundled `data/<appid>.json` files.
 
-Current version: **0.49.1**. Supported games bundled in this repo: **37** (`data/<appid>.json`), **1,343** achievements in total, each game totaling exactly 1,000 points.
+Current version: **0.49.2**. Supported games bundled in this repo: **37** (`data/<appid>.json`), **1,343** achievements in total, each game totaling exactly 1,000 points.
 
 ## 2. Repository structure
 
@@ -105,7 +105,7 @@ Use an existing recent game as a template (e.g. `data/1238040.json` + `watcher/g
 Run from the repository root:
 
 ```bash
-pytest -q                          # full suite: 789 passed (+ subtests) at v0.49.1
+pytest -q                          # full suite: 790 passed (+ subtests) at v0.49.2
 node --test tests/test_frontend_sidebar.cjs   # frontend sidebar test
 npm run check                      # tsc --noEmit (or: npx tsc --noEmit)
 npm run build                      # millennium-ttc --build prod -> .millennium/Dist/index.js
@@ -152,7 +152,7 @@ Several assistants (Claude, Grok Bot, and others) may work on this project in tu
 1. **Start of session**: `git pull --rebase origin main`, then read `CLAUDE.md` and `HANDOFF.md` (including the session log) before changing anything.
 2. **Never force-push `main`.** Do not rewrite published history or move released tags.
 3. **Atomic commits**: one game or one fix per commit. Use the existing message style, e.g. `v0.49.1: Set F.E.A.R. Demolitions Expert to 25 kills and persist weapon kills across restarts`.
-4. **Sequential versions**: coordinate version bumps in order (`v0.49.1` -> next tag). Before bumping or tagging, fetch and check the latest tag and release (`git fetch --tags`, `gh release list`) so release tags and the website's `icon-manifest.json` never collide. If another assistant has an unreleased change in progress, note it in `HANDOFF.md` and pick the next free version.
+4. **Sequential versions**: coordinate version bumps in order (`v0.49.2` -> next tag). Before bumping or tagging, fetch and check the latest tag and release (`git fetch --tags`, `gh release list`) so release tags and the website's `icon-manifest.json` never collide. If another assistant has an unreleased change in progress, note it in `HANDOFF.md` and pick the next free version.
 5. **Push finished work** to `origin main` so the next assistant sees it. Do not leave finished work only in a local checkout.
 6. **End of session**: update `HANDOFF.md` (current release, open workstreams, and one new row in the session log with date, assistant, commit, release, and next steps), commit it, and push.
 7. **Respect the project rules** in section 3 regardless of which assistant made the previous change. If a previous change conflicts with a rule, record it in `HANDOFF.md` rather than silently reverting it.
