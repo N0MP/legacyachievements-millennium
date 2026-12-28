@@ -18,6 +18,123 @@ def _pid(obj):
     return None
 
 
+def _install_da2(g, appid, a):
+    """Baseline each DA2 profile account independently across loads and restarts."""
+    if getattr(g, "_da2_profile_guard", False):
+        return
+    g._da2_profile_guard = True
+    original = g.save
+    states = {}
+
+    def save(game_id, path, snap, parsed, result, current, cap=None):
+        if game_id != 1238040:
+            return original(game_id, path, snap, parsed, result, current, cap)
+        with g.lock:
+            key = (game_id, str(path))
+            accounts = {
+                account["name"]: set(account.get("unlocked", []))
+                for account in parsed.get("accounts", [])
+            }
+            active = parsed.get("current_profile")
+            process = getattr(g.w, "active_process", None)
+            previous = states.get(key)
+            tracked = g.files.get(key)
+            reset = (
+                previous is None
+                or tracked is None
+                or game_id not in g.scanned
+                or game_id in g.reload
+                or not g.save_writes_allowed(game_id)
+                or previous["active"] != active
+                or previous["process"] != process
+                or previous.get("generation") != getattr(g, "_da2_generation", 0)
+            )
+            if not reset:
+                before = previous["accounts"].get(active)
+                now = accounts.get(active, set())
+                if before is None:
+                    reset = True
+                else:
+                    added = now - before
+                    removed = before - now
+                    # A rollback or a large imported jump establishes a new baseline.
+                    if removed or len(added) >= 5:
+                        reset = True
+                    # Copying another discovered profile must not award its contents.
+                    digest = snap.get("sha256")
+                    if added and any(
+                        k != key and k[0] == game_id and v.get("digest") == digest
+                        for k, v in g.files.items()
+                    ):
+                        reset = True
+
+            # Let the central guard retain its normal bookkeeping, but force a
+            # baseline whenever DA2's account or process context changed.
+            if reset:
+                g.files.pop(key, None)
+                was_scanned = game_id in g.scanned
+                g.scanned.discard(game_id)
+                try:
+                    out = original(game_id, path, snap, parsed, result, current, cap)
+                finally:
+                    if was_scanned:
+                        g.scanned.add(game_id)
+                # Achievements absent from the new baseline can be earned later.
+                if previous is not None:
+                    earlier = set().union(*previous["accounts"].values()) if previous["accounts"] else set()
+                    g.suppressed[game_id].difference_update(earlier - set(current))
+                g.suppressed[game_id].update(current)
+            else:
+                before = previous["accounts"][active]
+                # DA2 compares against this account's own preceding snapshot.
+                g.files[key] = dict(tracked, slugs=set(before))
+                out = original(game_id, path, snap, parsed, result, current, cap)
+                allowed = set(current) - before
+                out = [(slug, reason) for slug, reason in out if slug in allowed]
+
+            states[key] = {
+                "accounts": accounts,
+                "active": active,
+                "process": process,
+                "generation": getattr(g, "_da2_generation", 0),
+            }
+            return out
+
+    original_begin = g.begin_saves
+
+    def begin_saves(game_id, files):
+        original_begin(game_id, files)
+        if game_id != 1238040:
+            return
+        import hashlib
+        with g.lock:
+            process = getattr(g.w, "active_process", None)
+            generation = getattr(g, "_da2_generation", 0)
+            for path in files:
+                key = (game_id, str(path))
+                state = states.get(key)
+                tracked = g.files.get(key)
+                if state is None or tracked is None:
+                    continue
+                if state["process"] == process and state["generation"] == generation:
+                    continue
+                # If the process changed but the profile did not, carry the
+                # existing baseline into the new session. A changed file still
+                # establishes a fresh baseline in save().
+                try:
+                    with Path(path).open("rb") as f:
+                        data = f.read(16 * 1024 * 1024 + 1)
+                    digest = hashlib.sha256(data).hexdigest()
+                except OSError:
+                    continue
+                if digest == tracked.get("digest") and g.save_writes_allowed(game_id):
+                    state["process"] = process
+                    state["generation"] = generation
+
+    g.save = save
+    g.begin_saves = begin_saves
+
+
 def install(g, appid, a):
     mod = module_of(a)
     # Only instrument real game adapters; tests may supply simple stand-ins.
@@ -70,6 +187,10 @@ def install(g, appid, a):
                 return original(*args, **kwargs)
             return wrapped
         g._hook(obj, name, factory)
+
+    if appid == 1238040:
+        _install_da2(g, appid, a)
+        return
 
     if appid == 47810:
         # Profile.dap is the persisted source. A different active account is

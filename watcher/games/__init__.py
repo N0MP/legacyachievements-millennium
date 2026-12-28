@@ -40,6 +40,7 @@ from .tomb_raider_underworld_8140 import TombRaiderUnderworldAdapter
 from .tomb_raider_anniversary_8000 import TombRaiderAnniversaryAdapter
 from .gothic_2_39510 import Gothic2Adapter
 from .dragon_age_origins_47810 import DragonAgeOriginsAdapter
+from .dragon_age_2_1238040 import DragonAge2Adapter
 from .morrowind_22320 import MorrowindAdapter
 from .tcs_32440 import LegoStarWarsTCSAdapter
 
@@ -80,9 +81,10 @@ ADAPTER_CLASSES: dict[int, type[GameAdapter]] = {
     8000: TombRaiderAnniversaryAdapter,
     39510: Gothic2Adapter,
     47810: DragonAgeOriginsAdapter,
+    1238040: DragonAge2Adapter,
 }
 
-DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670, 7000, 8140, 8000, 39510, 47810)
+DEFAULT_ACTIVE_APPIDS: tuple[int, ...] = (21000, 213330, 32440, 32330, 21090, 21110, 21120, 16450, 22320, 32370, 12200, 15700, 15710, 9480, 46500, 46510, 17410, 6860, 6850, 247430, 22370, 48190, 15100, 19680, 13520, 10090, 8400, 24880, 19900, 33230, 21670, 7000, 8140, 8000, 39510, 47810, 1238040)
 
 
 def create_adapters(appids: list[int] | tuple[int, ...] | None = None) -> dict[int, GameAdapter]:

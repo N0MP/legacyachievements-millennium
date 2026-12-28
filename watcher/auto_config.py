@@ -239,6 +239,13 @@ def initialize(primary: Path, fallback: Path, defaults: dict, explicit: Path | N
             result["games"].append(47810)
         result["dragon_age_origins_47810_added"] = True
 
+    if (saved and isinstance(result.get("games"), list) and result["games"]
+            and 1238040 in (defaults.get("games") or [])
+            and not result.get("dragon_age_2_1238040_added")):
+        if not any(str(g) == "1238040" for g in result["games"]):
+            result["games"].append(1238040)
+        result["dragon_age_2_1238040_added"] = True
+
     if result != saved or not target.exists():
         try:
             live_sync.write_json(target, result)

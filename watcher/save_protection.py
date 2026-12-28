@@ -127,6 +127,8 @@ class SaveProtection:
                     self.reset_live(current[0])
 
     def reset_live(self, appid: int) -> None:
+        if appid == 1238040:
+            self._da2_generation = getattr(self, "_da2_generation", 0) + 1
         # F.E.A.R. bridge documents are cumulative and adapters only process
         # changed files. Keep their baseline so the next event is not mistaken
         # for an initial sample after the process scanner notices the game.
