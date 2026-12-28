@@ -885,6 +885,20 @@ def install_fear(g, appid, a, tracker, scope, record, current_scope):
                 if s is None:
                     s = g.local.scopes = []
                 frame = {"appid": appid, "kind": kind, "slugs": set(), "reasons": {}}
+                migration_state = getattr(tracker, "state", None) if appid == 21090 else None
+                track_migration = isinstance(migration_state, dict)
+
+                def explosive_count(values):
+                    if not isinstance(values, dict):
+                        return 0
+                    return sum(
+                        int(values.get(k) or 0)
+                        for k in ("frag_grenade", "proximity_mine", "remote_bomb")
+                        if isinstance(values.get(k) or 0, int)
+                    )
+
+                before_explosives = explosive_count(migration_state.get("weapon_kills")) if track_migration else 0
+                pending_before = track_migration and migration_state.get("demolitions_threshold_v25") == "pending"
                 s.append(frame)
                 try:
                     result = original(*args, **kwargs)
@@ -893,6 +907,22 @@ def install_fear(g, appid, a, tracker, scope, record, current_scope):
                 reasons = dict(frame["reasons"])
                 reasons.update(pairs(result))
                 current = set(reasons)
+
+                def finish_demolitions_migration(live_kill, baseline):
+                    if migration_state.get("demolitions_threshold_v25") != "pending":
+                        return
+                    slug = "demolitions-expert"
+                    # A normal live transition may already have awarded it.
+                    if not pending_before and not baseline and slug in reasons:
+                        migration_state["demolitions_threshold_v25"] = "done"
+                        tracker.save_state()
+                        return
+                    if live_kill and explosive_count(migration_state.get("weapon_kills")) >= 25:
+                        g.queue(appid, {slug}, "F.E.A.R. live bridge" if kind == "bridge" else "F.E.A.R. RAM",
+                                {slug: "25 cumulative explosive kills"})
+                        migration_state["demolitions_threshold_v25"] = "done"
+                        tracker.save_state()
+
                 data = args[0] if args else kwargs.get("doc", kwargs.get("snap"))
 
                 if kind == "bridge":
@@ -932,6 +962,20 @@ def install_fear(g, appid, a, tracker, scope, record, current_scope):
                     g.observe(appid, "fear:bridge", cumulative, session=session, reset=reset,
                               source="F.E.A.R. live bridge", reasons=reasons)
                     ctx["fear_world"] = world
+                    if track_migration:
+                        baseline = prev is None or reset or prev.get("session") != session
+                        raw_weapons = doc.get("weapon_kills")
+                        previous_raw = ctx.get("fear_demolitions_raw")
+                        live_kill = False
+                        if isinstance(raw_weapons, dict):
+                            raw_now = {
+                                k: raw_weapons.get(k, 0) if isinstance(raw_weapons.get(k, 0), int) else 0
+                                for k in ("frag_grenade", "proximity_mine", "remote_bomb")
+                            }
+                            if not baseline and isinstance(previous_raw, dict):
+                                live_kill = any(raw_now[k] > previous_raw.get(k, 0) for k in raw_now)
+                            ctx["fear_demolitions_raw"] = raw_now
+                        finish_demolitions_migration(live_kill, baseline)
                 else:
                     snap = data
                     loading = bool(getattr(snap, "loading", False))
@@ -985,6 +1029,12 @@ def install_fear(g, appid, a, tracker, scope, record, current_scope):
                             prev["slugs"] = (prev["slugs"] | state_now)
                             if appid == 21110 and "achievement-boost" not in state_now:
                                 prev["slugs"].discard("achievement-boost")
+                    if track_migration:
+                        live_kill = (
+                            prev is not None and not reset
+                            and explosive_count(migration_state.get("weapon_kills")) > before_explosives
+                        )
+                        finish_demolitions_migration(live_kill, prev is None or reset)
                 return result
             return wrapped
         g._hook(tracker, name, factory)

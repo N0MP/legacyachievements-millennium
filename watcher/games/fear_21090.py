@@ -64,10 +64,15 @@ class FearAdapter(GameAdapter):
         self._ensure_bridges()
         path = self._live_path or fear_bridge.live_state_path()
         try:
-            st = path.stat()
-            key = (str(path), st.st_mtime_ns, st.st_ctime_ns, st.st_size, st.st_ino)
+            # Compare content as well: consecutive kills can produce same-sized
+            # files within one filesystem timestamp tick.
+            with path.open("rb") as f:
+                raw = f.read(fear_bridge.MAX_STATE_BYTES + 1)
+            if len(raw) > fear_bridge.MAX_STATE_BYTES:
+                return out
+            key = (str(path), raw)
             if key != self._live_cache_key:
-                doc = fear_bridge.read_live_state_doc(path)
+                doc = fear_bridge.parse_live_state_doc(raw)
                 if doc is not None:
                     out.extend(self.tracker.process_live_bridge_state(doc))
                     self._live_cache_key = key

@@ -315,13 +315,14 @@
     {
       "slug": "demolitions-expert",
       "title": "Demolitions Expert",
-      "description": "Kill 50 enemies with the N6A3, AT-S, or M77 in the campaign.",
+      "description": "Kill 25 enemies with the N6A3, AT-S, or M77 in the campaign.",
       "points": 25,
       "category": "Combat",
       "order": 28,
       "hidden": false,
       "icon": "icons/21090/demolitions-expert.png",
-      "lockedIcon": "icons/21090/locked/demolitions-expert.png"
+      "lockedIcon": "icons/21090/locked/demolitions-expert.png",
+      "trigger_rule": {"type":"ram_hook","executable":"FEAR.exe","condition":"weapon_kills:frag_grenade+proximity_mine+remote_bomb>=25","notes":"Tracks cumulative single-player kills with Frag, Proximity Mine, and Remote Bomb (m_pAmmo[6, 25, 26]) on MissionStats.dwNumEnemyKills (player+0x2468) increments, persisted in fear_state.json."}
     },
     {
       "slug": "explosives-expert",

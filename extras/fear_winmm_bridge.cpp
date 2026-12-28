@@ -1743,11 +1743,62 @@ static uint32_t ParseJsonU32(const std::string& text, const char* key) {
     return static_cast<uint32_t>(std::strtoul(text.c_str() + pos, nullptr, 10));
 }
 
+static bool g_stateLoadFailed = false;
+
+static std::map<std::string, uint32_t> ParseJsonCounters(const std::string& text, const char* key) {
+    std::map<std::string, uint32_t> result;
+    std::string needle = std::string("\"") + key + "\"";
+    size_t pos = text.find(needle);
+    if (pos == std::string::npos) return result;
+    pos += needle.size();
+    auto skipSpace = [&]() {
+        while (pos < text.size() && std::isspace(static_cast<unsigned char>(text[pos]))) ++pos;
+    };
+    skipSpace();
+    if (pos >= text.size() || text[pos++] != ':') return result;
+    skipSpace();
+    if (pos >= text.size() || text[pos++] != '{') return result;
+    while (pos < text.size()) {
+        skipSpace();
+        if (pos >= text.size() || text[pos] == '}') break;
+        if (text[pos++] != '"') break;
+        size_t q = text.find('"', pos);
+        if (q == std::string::npos) break;
+        std::string name = text.substr(pos, q - pos);
+        pos = q + 1;
+        skipSpace();
+        if (pos >= text.size() || text[pos++] != ':') break;
+        skipSpace();
+        size_t begin = pos;
+        while (pos < text.size() && std::isdigit(static_cast<unsigned char>(text[pos]))) ++pos;
+        if (pos > begin) {
+            unsigned long value = std::strtoul(text.substr(begin, pos - begin).c_str(), nullptr, 10);
+            if (!name.empty()) result[name] = static_cast<uint32_t>(std::min<unsigned long>(value, UINT32_MAX));
+        } else {
+            break;
+        }
+        skipSpace();
+        if (pos < text.size() && text[pos] == ',') { ++pos; continue; }
+        break;
+    }
+    return result;
+}
+
 static void LoadExistingState() {
     if (!g_state || g_statePath.empty()) return;
     HANDLE h = CreateFileW(g_statePath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
                            nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (h == INVALID_HANDLE_VALUE) return;
+    for (int attempt = 0; h == INVALID_HANDLE_VALUE && attempt < 5; ++attempt) {
+        DWORD err = GetLastError();
+        if (err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND) return;
+        Sleep(20);
+        h = CreateFileW(g_statePath.c_str(), GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
+                        nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    }
+    if (h == INVALID_HANDLE_VALUE) {
+        g_stateLoadFailed = true;
+        return;
+    }
     DWORD sz = GetFileSize(h, nullptr);
     if (sz > 0 && sz < 1024 * 1024) {
         std::string text(sz, '\0');
@@ -1780,6 +1831,57 @@ static void LoadExistingState() {
                     }
                 }
             }
+            // Weapon kills are lifetime counters, independent of the current campaign or save.
+            g_state->weapon_kills = ParseJsonCounters(text, "weapon_kills");
+        } else {
+            g_stateLoadFailed = true;
+        }
+    } else if (sz != 0) {
+        g_stateLoadFailed = true;
+    }
+    CloseHandle(h);
+}
+
+// Recover progress retained by the watcher if an older bridge restarted its weapon counters.
+static void RecoverWatcherProgress() {
+    if (!g_state || g_stateDir.empty()) return;
+    std::wstring watcherPath = g_stateDir + L"\\fear_state.json";
+    wchar_t custom[MAX_PATH] = {};
+    DWORD n = GetEnvironmentVariableW(L"LEGACYACHIEVEMENTS_DATA_DIR", custom, MAX_PATH);
+    if (n > 0 && n < MAX_PATH) {
+        wchar_t expanded[MAX_PATH] = {};
+        DWORD e = ExpandEnvironmentStringsW(custom, expanded, MAX_PATH);
+        if (e > 0 && e <= MAX_PATH) watcherPath = std::wstring(expanded) + L"\\fear_state.json";
+    }
+    HANDLE h = CreateFileW(watcherPath.c_str(), GENERIC_READ,
+                           FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+                           nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE) return;
+    DWORD sz = GetFileSize(h, nullptr);
+    if (sz > 0 && sz < 4 * 1024 * 1024) {
+        std::string text(sz, '\0');
+        DWORD got = 0;
+        if (ReadFile(h, &text[0], sz, &got, nullptr) && got == sz) {
+            for (const auto& kv : ParseJsonCounters(text, "weapon_kills")) {
+                uint32_t& current = g_state->weapon_kills[kv.first];
+                current = std::max(current, kv.second);
+            }
+            auto stats = ParseJsonCounters(text, "bridge_stats");
+            const std::pair<const char*, uint32_t*> fields[] = {
+                {"headshot_kills", &g_state->headshot_kills},
+                {"punch_melee_kills", &g_state->punch_melee_kills},
+                {"kick_melee_kills", &g_state->kick_melee_kills},
+                {"turret_kills", &g_state->turret_kills},
+                {"environmental_kills", &g_state->environmental_kills},
+                {"vermin_kills", &g_state->vermin_kills},
+                {"max_slowmo_kills", &g_state->max_slowmo_kills},
+                {"max_explosive_multikill", &g_state->max_explosive_multikill},
+                {"total_kills", &g_state->total_kills},
+            };
+            for (const auto& f : fields) {
+                auto it = stats.find(f.first);
+                if (it != stats.end()) *f.second = std::max(*f.second, it->second);
+            }
         }
     }
     CloseHandle(h);
@@ -1796,7 +1898,7 @@ static std::string EscapeJson(const std::string& s) {
 }
 
 static void FlushStateLocked(bool force = false) {
-    if (!g_state || g_statePath.empty()) return;
+    if (!g_state || g_statePath.empty() || g_stateLoadFailed) return;
     DWORD now = GetTickCount();
     if (!force && (!g_state->dirty || (now - g_state->last_flush_ms) < 250)) return;
     std::string json;
@@ -1805,6 +1907,7 @@ static void FlushStateLocked(bool force = false) {
     json += "  \"format\": \"legacyachievements-fear-live-v1\",\n";
     json += "  \"appid\": 21090,\n";
     json += "  \"bridge\": \"fear_winmm_bridge\",\n";
+    json += "  \"counter_version\": 2,\n";
     json += "  \"world\": \"" + EscapeJson(g_state->world) + "\",\n";
     json += "  \"unlocked\": [";
     bool first = true;
@@ -1846,14 +1949,18 @@ static void FlushStateLocked(bool force = false) {
     json += "}\n}\n";
 
     std::wstring tmpPath = g_statePath + L".tmp";
+    bool saved = false;
     HANDLE h = CreateFileW(tmpPath.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
     if (h != INVALID_HANDLE_VALUE) {
         DWORD written = 0;
-        WriteFile(h, json.data(), static_cast<DWORD>(json.size()), &written, nullptr);
+        BOOL wrote = WriteFile(h, json.data(), static_cast<DWORD>(json.size()), &written, nullptr);
         CloseHandle(h);
-        MoveFileExW(tmpPath.c_str(), g_statePath.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+        if (wrote && written == json.size()) {
+            saved = MoveFileExW(tmpPath.c_str(), g_statePath.c_str(), MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH) != 0;
+        }
     }
-    g_state->dirty = false;
+    // Retry on a later poll if the watcher or another process temporarily holds the file.
+    g_state->dirty = !saved;
     g_state->last_flush_ms = now;
 }
 
@@ -2120,7 +2227,8 @@ static void __fastcall Hook_HandleDestruction(void* self, void* /*edx*/, void* h
                 }
 
                 EvaluateAchievementsLocked();
-                FlushStateLocked(false);
+                // Persist every kill immediately so quitting right after a kill cannot lose it.
+                FlushStateLocked(true);
             }
         }
     }
@@ -2312,6 +2420,7 @@ static DWORD WINAPI Worker(void*) {
     LogLine("fear_winmm_bridge v1 started inside FEAR.exe.");
     g_state = new LiveState();
     LoadExistingState();
+    RecoverWatcherProgress();
     {
         Lock lock;
         FlushStateLocked(true);

@@ -351,7 +351,7 @@ ACHIEVEMENT_CATALOG: dict[str, dict[str, Any]] = {
     },
     'demolitions-expert': {
         'title': 'Demolitions Expert',
-        'description': 'Kill 50 enemies with the N6A3, AT-S, or M77 in the campaign.',
+        'description': 'Kill 25 enemies with the N6A3, AT-S, or M77 in the campaign.',
         'points': 25,
         'category': 'Combat',
         'hidden': False,
@@ -1024,6 +1024,15 @@ class FearAchievementTracker:
         if not isinstance(self.state.get("weapon_kills"), dict):
             self.state["weapon_kills"] = {}
 
+        # Players who already recorded 25-49 explosive kills before the threshold
+        # changed receive Demolitions Expert on their next live explosive kill.
+        if not self.state.get("demolitions_threshold_v25"):
+            explosive = sum(int(self.state["weapon_kills"].get(k) or 0) for k in BASE_THROWABLE_EXPLOSIVES)
+            if explosive >= 25 and "demolitions-expert" not in self.state.get("unlocked", []):
+                self.state["demolitions_threshold_v25"] = "pending"
+            else:
+                self.state["demolitions_threshold_v25"] = "check_bridge"
+
     def _load_state(self) -> None:
         if not self.state_path.is_file():
             return
@@ -1111,14 +1120,29 @@ class FearAchievementTracker:
                 self._mark_unlocked(out, "belly-gunner", "20 mounted turret kills")
 
         # 3. Exact weapon kills from bridge m_hDeathAmmo
-        wk = doc.get("weapon_kills") if isinstance(doc.get("weapon_kills"), dict) else {}
-        if wk:
-            cur_wk = self.state.setdefault("weapon_kills", {})
+        has_wk = isinstance(doc.get("weapon_kills"), dict)
+        wk = doc.get("weapon_kills") if has_wk else {}
+        if self.state.get("demolitions_threshold_v25") == "check_bridge" and (has_wk or stats):
+            combined = dict(self.state.get("weapon_kills") or {})
             for key, cnt in wk.items():
-                if isinstance(key, str) and isinstance(cnt, int) and cnt > int(cur_wk.get(key, 0) or 0):
-                    cur_wk[key] = cnt
-                    changed = True
+                if isinstance(key, str) and isinstance(cnt, int) and cnt > int(combined.get(key) or 0):
+                    combined[key] = cnt
+            explosive = sum(int(combined.get(k) or 0) for k in BASE_THROWABLE_EXPLOSIVES)
+            # The protected watcher decides whether this first document is a baseline.
+            self.state["demolitions_threshold_v25"] = (
+                "pending"
+                if explosive >= 25 and "demolitions-expert" not in self.state.get("unlocked", [])
+                else "done"
+            )
+            changed = True
+
+        if has_wk:
+            cur_wk = self.state.setdefault("weapon_kills", {})
+            if self._merge_bridge_weapon_kills(doc, wk, cur_wk):
+                changed = True
+        if has_wk or stats:
             unlocked = self.state.setdefault("unlocked", [])
+            cur_wk = self.state.setdefault("weapon_kills", {})
             for slug, key, target in BASE_WEAPON_KILL_TARGETS:
                 if key == "explosives":
                     count = sum(int(cur_wk.get(k) or 0) for k in BASE_THROWABLE_EXPLOSIVES)
@@ -1130,6 +1154,61 @@ class FearAchievementTracker:
         if changed or out:
             self.save_state()
         return out
+
+    def _merge_bridge_weapon_kills(
+        self, doc: dict[str, Any], wk: dict[str, Any], cur_wk: dict[str, Any]
+    ) -> bool:
+        """Merge lifetime bridge counters, retaining progress if an older bridge restarts at zero."""
+        changed = False
+        cursors = self.state.get("bridge_weapon_cursors")
+        if not isinstance(cursors, dict):
+            cursors = {}
+            self.state["bridge_weapon_cursors"] = cursors
+
+        incoming: dict[str, int] = {
+            key: cnt for key, cnt in wk.items()
+            if isinstance(key, str) and isinstance(cnt, int) and not isinstance(cnt, bool) and cnt >= 0
+        }
+        persistent = doc.get("counter_version") == 2
+        native = doc.get("bridge") == "fear_winmm_bridge"
+        if persistent:
+            # Updated bridges restore lifetime counters and recover the watcher's totals.
+            for cursor in cursors.values():
+                if isinstance(cursor, dict) and cursor.get("offset"):
+                    cursor["offset"] = 0
+                    changed = True
+        elif native:
+            # The bridge writes its complete map; keys missing after a restart are zero.
+            for key in cursors:
+                incoming.setdefault(key, 0)
+
+        for key, cnt in incoming.items():
+            total = int(cur_wk.get(key) or 0)
+            cursor = cursors.get(key)
+            if not isinstance(cursor, dict):
+                offset = 0
+                # Older bridges could have reset before this watcher version first saw them.
+                if not persistent and native and cnt < total:
+                    offset = total - cnt
+                cursor = {"last": cnt, "offset": offset}
+                cursors[key] = cursor
+                changed = True
+            else:
+                last = int(cursor.get("last") or 0)
+                offset = int(cursor.get("offset") or 0)
+                if cnt < last and not persistent:
+                    # Account for kills that the RAM fallback may already have added.
+                    offset = max(last + offset, total - cnt)
+                if cursor.get("last") != cnt or cursor.get("offset") != offset:
+                    cursor["last"] = cnt
+                    cursor["offset"] = offset
+                    changed = True
+
+            effective = cnt + int(cursor.get("offset") or 0)
+            if effective > total:
+                cur_wk[key] = effective
+                changed = True
+        return changed
 
     def process_ram_snapshot(self, snap: FearRamSnapshot) -> list[tuple[str, str]]:
         """Process one live RAM snapshot and return any newly triggered (slug, reason) unlocks."""
@@ -2100,5 +2179,5 @@ BASE_WEAPON_KILL_TARGETS: tuple[tuple[str, str, int], ...] = (
     ('grenadier', 'frag_grenade', 25),
     ('trap-layer', 'proximity_mine', 25),
     ('sapper', 'remote_bomb', 25),
-    ('demolitions-expert', 'explosives', 50),
+    ('demolitions-expert', 'explosives', 25),
 )
