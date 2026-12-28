@@ -71,6 +71,53 @@ def install(g, appid, a):
             return wrapped
         g._hook(obj, name, factory)
 
+    if appid == 47810:
+        # Profile.dap is the persisted source. A different active account is
+        # a new baseline, even if that account has only one additional unlock.
+        def dao_eval_factory(original):
+            def wrapped(parsed, *args, **kwargs):
+                cap = g._saving(appid)
+                if cap is not None and isinstance(parsed, dict):
+                    cap["dao"] = parsed
+                    cap["seen"] = True
+                    cap["slugs"] = set(pairs(original(parsed, *args, **kwargs)))
+                return original(parsed, *args, **kwargs)
+            return wrapped
+
+        g._hook(a, "evaluate_save_unlocks", dao_eval_factory)
+
+        if not getattr(g, "_dao_save_wrapped", False):
+            original_save = g.save
+
+            def dao_save(save_appid, path, snap, parsed, result, current, cap=None):
+                if save_appid != 47810:
+                    return original_save(save_appid, path, snap, parsed, result, current, cap)
+                with g.lock:
+                    key = (save_appid, str(path))
+                    contexts = getattr(g, "_dao_profiles", None)
+                    if contexts is None:
+                        contexts = g._dao_profiles = {}
+                    account = parsed.get("active_account") if isinstance(parsed, dict) else None
+                    prev = g.files.get(key)
+                    changed_account = prev is not None and key[1] in contexts and contexts[key[1]] != account
+                    invalid = not isinstance(parsed, dict) or parsed.get("source") != "profile_dap"
+                    if invalid:
+                        return []
+                    if changed_account:
+                        # Let the central guard record a baseline without awarding.
+                        g.files.pop(key, None)
+                    try:
+                        out = original_save(save_appid, path, snap, parsed, result, current, cap)
+                    finally:
+                        contexts[key[1]] = account
+                    if changed_account:
+                        g.suppressed[save_appid].update(current)
+                    return out
+
+            g.save = dao_save
+            g._dao_save_wrapped = True
+        return
+
     # Capture the unevaluated-by-cache input of adapters that merge and deduplicate.
     simple = {15100, 48190, 19680, 22370, 6850, 6860, 247430, 17410, 8140}
     if appid in simple or appid in (12200, 9480):
