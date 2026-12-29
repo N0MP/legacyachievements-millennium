@@ -6,11 +6,11 @@ Shared handoff notes for everyone working on the LegacyAchievements Millennium p
 
 ## Current release
 
-- **Release:** [`v0.49.2`](https://github.com/N0MP/legacyachievements-millennium/releases/tag/v0.49.2) (published 2026-12-28)
+- **Release:** [`v0.49.3`](https://github.com/N0MP/legacyachievements-millennium/releases/tag/v0.49.3) (published 2026-12-28)
 - **Commit:** (this commit) on `main`
 - **Supported games bundled:** 37 (`data/<appid>.json`), 1,343 achievements, each game exactly 1,000 points
-- **Tests:** `pytest -q` -> 790 passed (plus subtests); `npx tsc --noEmit` clean; `node --test tests/test_frontend_sidebar.cjs tests/test_frontend_settings.cjs` passes
-- **Next version:** `v0.49.3` or `v0.50.0` (check tags and releases before bumping)
+- **Tests:** `pytest -q` -> 790 passed (plus subtests); `npx tsc --noEmit` clean; `node --test tests/test_frontend_sidebar.cjs tests/test_frontend_settings.cjs` passes (39 browser cases)
+- **Next version:** `v0.49.4` or `v0.50.0` (check tags and releases before bumping)
 
 ### Recent releases
 
@@ -21,6 +21,7 @@ Shared handoff notes for everyone working on the LegacyAchievements Millennium p
 | `v0.49.0` | 2026-12-27 | Added Dragon Age II (`1238040`), 50 achievements, 1,000 points |
 | `v0.49.1` | 2026-12-28 | F.E.A.R. (`21090`): Demolitions Expert lowered to 25 kills; fixed weapon-kill counters not being reloaded on restart so they persist across playthroughs |
 | `v0.49.2` | 2026-12-28 | Fixed the intermittent missing settings gear on Steam's Achievements section |
+| `v0.49.3` | 2026-12-28 | Fixed missing fallback achievements cards on games without a native Achievements section, including LEGO Star Wars: The Complete Saga |
 
 ## Active / pending workstreams
 
@@ -40,3 +41,4 @@ Append one row per session. Newest at the bottom.
 |---|---|---|---|---|
 | 2026-12-28 | Grok Bot | (this commit) | v0.49.1 (no version bump) | Added `CLAUDE.md` and `HANDOFF.md` for multi-assistant collaboration. Next: continue Gothic 1/2/3 coverage expansion once Steam build info is available. |
 | 2026-12-28 | Grok Bot | (this commit) | v0.49.2 | Fixed intermittent missing settings gear in the Steam library Achievements section; added DOM observation and regression tests. |
+| 2026-12-28 | Grok Bot | (this commit) | v0.49.3 | Fixed fallback card suppression by friend activity and unrelated content, and restored hidden fallback cards; added regression tests. |

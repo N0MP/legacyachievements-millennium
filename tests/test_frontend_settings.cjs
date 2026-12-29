@@ -314,6 +314,45 @@ function browserTests() {
       eq(plugin.observers(), 0);
     });
 
+    await check("keeps native settings after friend sections and ignores friend activity", async () => {
+      const activity = '<div id="activity"><div>Achievements</div><div class="AchievementListItemBase"><img style="width:40px;height:40px" alt="">1 / 2</div></div>';
+      const friends = '<div class="section"><div class="heading">FRIENDS WHO PLAY</div><div class="content">2 friends have played previously</div></div>';
+      const variants = [
+        { main: '<div>Activity</div>' + activity, side: friends + steam() + section("NOTES"), expected: "ach" },
+        { main: "", side: friends + steam() + section("NOTES"), expected: "ach" },
+        { main: "", side: '<div>FRIENDS WHO PLAY</div><div>2 friends have played previously</div><div id="label">Achievements</div><div id="body">0/33</div><div>NOTES</div><div>Notes text</div>', expected: "body" },
+        { main: '<div>Activity</div>' + activity, side: '<div id="fear"><div><span>Achievements</span></div><div><div class="AchievementList"><img style="width:40px;height:40px" alt=""></div></div></div>' + friends + section("NOTES"), expected: "fear" },
+      ];
+      for (let i = 0; i < variants.length; i++) {
+        plugin.reset();
+        const v = variants[i];
+        layout({ main: v.main, side: v.side });
+        await enter();
+        plugin.advance(3000);
+        await plugin.tick();
+        eq(id(plugin.findNativeSection(document)), v.expected, "native variant " + i);
+        one("native variant " + i);
+        eq(card(), null, "no duplicate fallback " + i);
+        eq(document.querySelectorAll("#activity [data-la-settings-btn]").length, 0, "activity gear " + i);
+      }
+    });
+
+    await check("monitor restores a hidden fallback card without a polling tick", async () => {
+      plugin.setApp(32440);
+      layout();
+      await plugin.tick();
+      plugin.advance(3000);
+      await plugin.tick();
+      const old = card();
+      eq(!!old, true, "fallback mounted");
+      old.style.display = "none";
+      await flush();
+      eq(!!card(), true, "fallback restored");
+      if (card() === old) throw new Error("hidden fallback remained");
+      eq(getComputedStyle(card()).display === "none", false, "fallback visible");
+      eq(document.querySelectorAll("[data-legacyachievements-card]").length, 1, "single fallback");
+    });
+
   })();
   const finish = (value) => {
     const out = document.createElement("pre");
@@ -372,6 +411,7 @@ test("Steam native settings button", { timeout: 60000 }, async (t) => {
       "applyApp = function (id) { applied.add(id); };",
       "repairApp = function () {};",
       "window.__test = {",
+ "clearClassCache() { classTokenCache.clear(); },",
       "findRightColumn, findRightColumnByHeadings, findNativeSection, attachNativeSettingsButton, eligibility, tick, data, refreshData, calls, diags,",
       "version: VERSION,",
 "debug() { return {watchedSettingsApp, lastApp, ticking, supported:[...supported], data:[...data.keys()], applied:[...applied], verdicts:[...verdicts], calls}; },",,

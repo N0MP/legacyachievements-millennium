@@ -12,7 +12,7 @@ import { definePlugin, callable } from "@steambrew/client";
 import type { JSX } from "react";
 
 const TAG = "[LegacyAchievements]";
-const VERSION = "0.49.2";
+const VERSION = "0.49.3";
 
 const log = (...a: unknown[]) => console.log(TAG, ...a);
 const warn = (...a: unknown[]) => console.warn(TAG, ...a);
@@ -1163,7 +1163,6 @@ function isVisible(el: Element): boolean {
     return isOnScreenVisible(el);
 }
 
-const ACHIEVEMENT_PROGRESS = /\d+\s*\/\s*\d+|\d+\s*%/;
 
 function isAchievementHeading(el: Element): boolean {
     if (el.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]")) return false;
@@ -1217,26 +1216,6 @@ function enclosingAchievementSection(el: Element): Element {
     return el;
 }
 
-function hasAchievementContent(el: Element): boolean {
-    for (const img of Array.from(el.querySelectorAll("img"))) {
-        if (!img.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]") && isVisible(img)) return true;
-    }
-    const walker = el.ownerDocument.createTreeWalker(el, 4 /* NodeFilter.SHOW_TEXT */);
-    let node: Node | null;
-    while ((node = walker.nextNode())) {
-        if (!ACHIEVEMENT_PROGRESS.test(node.nodeValue ?? "")) continue;
-        const parent = node.parentElement;
-        if (parent && !parent.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]") && isVisible(parent)) return true;
-    }
-    // Progress counters can be split across adjacent elements, e.g. <span>0</span><span>/</span><span>50</span>.
-    for (const child of [el, ...Array.from(el.querySelectorAll("div, span"))]) {
-        if (child.closest("[" + FALLBACK_ATTR + "]")) continue;
-        const text = (child.textContent ?? "").trim();
-        if (text.length <= 40 && ACHIEVEMENT_PROGRESS.test(text) && isVisible(child)) return true;
-    }
-    return false;
-}
-
 /** Locate the heading belonging to this native section, including deeply nested Steam layouts. */
 function settingsHeadingFor(doc: Document, native: Element): { heading: Element; scope: Element } | undefined {
     const inside = findAchievementHeading(native);
@@ -1263,44 +1242,273 @@ function settingsHeadingFor(doc: Document, native: Element): { heading: Element;
     return undefined;
 }
 
+type SectionKind = "social" | "achievements" | "other";
+type SectionLabel = { el: Element; kind: SectionKind; text: string };
+const SOCIAL_HEADINGS = new Set([
+    "FRIENDS WHO PLAY", "ACTIVITY", "ACTIVITIES", "FRIEND ACTIVITY",
+    "FRIENDS ACTIVITY", "FRIENDS' ACTIVITY", "RECENT ACTIVITY", "YOUR ACTIVITY",
+    "COMMUNITY ACTIVITY", "COMMUNITY CONTENT",
+]);
+const SOCIAL_CLASS = /ActivityFeed|ActivityItem|ActivityEntry|ActivityList|ActivityContainer|ActivityStory|ActivityEvent|AppActivity|FriendsActivity|FriendActivity|FriendsWhoPlay|FeedItem|CommunityFeed|NewsFeed|FriendAchievementFooter/;
+const OWN_UI = "[" + FALLBACK_ATTR + "], [data-la-settings-btn]";
+
+function normalizedText(text: string | null | undefined): string {
+    return (text ?? "").split(" ").join(" ").replace(/\s+/g, " ").trim();
+}
+
+function sectionKind(text: string): SectionKind | undefined {
+    if (!text || text.length > 100) return undefined;
+    const normal = normalizedText(text).toUpperCase();
+    if (normal === "ACHIEVEMENTS") return "achievements";
+    const base = normal.replace(/[ ]*(?:[(][0-9]+[)]|[0-9]+|:)$/, "").trim();
+    if (SOCIAL_HEADINGS.has(normal) || SOCIAL_HEADINGS.has(base)) return "social";
+    if (SIDEBAR_HEADINGS.has(normal) || SIDEBAR_HEADINGS.has(base)) return "other";
+    return undefined;
+}
+
+function isAchievementClass(el: Element): boolean {
+    return hasClassPart(el, "AchievementList") || hasClassPart(el, "AchievementsSection") ||
+        hasClassPart(el, "AchievementsContainer");
+}
+
+/** Per-scan context keeps DOM detection free of stale state after Steam re-renders. */
+class NativeSectionContext {
+    private labelsCache = new Map<Element, SectionLabel[]>();
+    private socialClasses = new Set<string>();
+
+    constructor(private doc: Document) {
+        const maps = (globalThis as any).MILLENNIUM_API?.classMapList;
+        if (Array.isArray(maps)) {
+            for (const m of maps) {
+                if (!m || typeof m !== "object") continue;
+                for (const k of Object.keys(m)) {
+                    if (SOCIAL_CLASS.test(k) && typeof m[k] === "string") {
+                        for (const t of m[k].split(/\s+/)) if (t) this.socialClasses.add(t);
+                    }
+                }
+            }
+        }
+    }
+
+    labels(root: Element): SectionLabel[] {
+        const cached = this.labelsCache.get(root);
+        if (cached) return cached;
+        const labels: SectionLabel[] = [];
+        const walker = this.doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+            const el = node.parentElement;
+            if (!el || el.closest(OWN_UI + ", script, style, textarea, input, select, [contenteditable='true']")) continue;
+            const text = normalizedText(node.nodeValue);
+            if (!text) continue;
+            let kind = sectionKind(text);
+            let label = el;
+            if (!kind) {
+                const own = normalizedText(el.textContent);
+                kind = sectionKind(own);
+                const parent = el.parentElement;
+                if (!kind && parent && (parent === root || root.contains(parent)) && parent !== this.doc.body) {
+                    const combined = parent.textContent ?? "";
+                    if (combined.length <= 100) {
+                        kind = sectionKind(combined);
+                        if (kind) label = parent;
+                    }
+                }
+            }
+            if (kind && !labels.some((l) => l.el === label) && isVisible(label)) {
+                labels.push({ el: label, kind, text: normalizedText(label.textContent).toUpperCase() });
+            }
+        }
+        this.labelsCache.set(root, labels);
+        return labels;
+    }
+
+    private standalone(el: Element): SectionLabel | undefined {
+        const labels = this.labels(el);
+        if (labels.length !== 1) return undefined;
+        const label = labels[0];
+        const text = normalizedText(el.textContent).toUpperCase();
+        if (text === label.text || sectionKind(text) === label.kind) return label;
+        if (text.startsWith(label.text)) {
+            const rest = text.slice(label.text.length).trim();
+            if (/^(?:VIEW ALL|SEE ALL|SEE MORE|VIEW MORE|ALL|FILTER|[0-9]+|[0-9 ]+FRIENDS?)?$/.test(rest)) return label;
+        }
+        return undefined;
+    }
+
+    /** A wrapped section sits beside other complete sections in the same vertical column. */
+    private dedicated(container: Element): boolean {
+        const parent = container.parentElement;
+        if (!parent || parent === this.doc.body || parent === this.doc.documentElement) return false;
+        const r = container.getBoundingClientRect();
+        for (const sib of Array.from(parent.children)) {
+            if (sib === container || sib.closest(OWN_UI) || !isVisible(sib)) continue;
+            const labels = this.labels(sib);
+            if (!labels.length || this.standalone(sib)) continue;
+            const s = sib.getBoundingClientRect();
+            if (Math.abs(s.left - r.left) <= 48 && (s.top >= r.bottom - 8 || s.bottom <= r.top + 8)) return true;
+        }
+        return false;
+    }
+
+    private socialCache = new Map<Element, boolean>();
+
+    social(el: Element): boolean {
+        const cached = this.socialCache.get(el);
+        if (cached !== undefined) return cached;
+        const result = this.detectSocial(el);
+        this.socialCache.set(el, result);
+        return result;
+    }
+
+    private detectSocial(el: Element): boolean {
+        for (let cur: Element | null = el; cur && cur !== this.doc.body && cur !== this.doc.documentElement; cur = cur.parentElement) {
+            const cn = typeof cur.className === "string" ? cur.className : "";
+            if (cur.getAttribute("role") === "feed" || cn.split(/\s+/).some((t) => SOCIAL_CLASS.test(t) || this.socialClasses.has(t))) return true;
+        }
+        let branch = el;
+        let parent = branch.parentElement;
+        while (parent && parent !== this.doc.body && parent !== this.doc.documentElement) {
+            let previous: Element | undefined;
+            for (let sib = branch.previousElementSibling; sib; sib = sib.previousElementSibling) {
+                if (sib.closest(OWN_UI) || !isVisible(sib)) continue;
+                if (this.labels(sib).length) {
+                    previous = sib;
+                    break;
+                }
+            }
+            if (previous) {
+                const labels = this.labels(previous);
+                const last = labels[labels.length - 1];
+                if (last.kind === "social") {
+                    const header = this.standalone(previous);
+                    if (header) {
+                        // A new Achievements heading at the same level starts a flat native section,
+                        // unless the surrounding container is itself a dedicated social section.
+                        const startsAchievements = this.standalone(branch)?.kind === "achievements";
+                        if (!startsAchievements) return true;
+                    }
+                }
+                const own = this.labels(parent);
+                if (own.length && own[0].kind === "social" && this.dedicated(parent)) {
+                    const distinctSidebar = own.some((l) => l.kind === "other");
+                    if (!distinctSidebar) return true;
+                }
+            }
+            branch = parent;
+            parent = parent.parentElement;
+        }
+        return false;
+    }
+
+    heading(el: Element): boolean {
+        return isAchievementHeading(el) &&
+            !el.closest("[role='tab'], [role='tablist'], [data-la-settings-modal]") &&
+            !this.social(el);
+    }
+
+    /** The heading must precede the content, without another section between them. */
+    owns(heading: Element, content: Element): boolean {
+        if (heading.contains(content)) return true;
+        if (!(heading.compareDocumentPosition(content) & 4 /* DOCUMENT_POSITION_FOLLOWING */) && !content.contains(heading)) return false;
+        let branch = content;
+        while (branch.parentElement && !branch.parentElement.contains(heading)) {
+            for (let sib = branch.previousElementSibling; sib; sib = sib.previousElementSibling) {
+                if (sib.closest(OWN_UI) || !isVisible(sib)) continue;
+                if (this.labels(sib).length) return false;
+            }
+            branch = branch.parentElement;
+        }
+        if (content.contains(heading)) return true;
+        for (let sib = branch.previousElementSibling; sib; sib = sib.previousElementSibling) {
+            if (sib === heading || sib.contains(heading)) {
+                // The heading's branch may be a wrapper holding only that heading.
+                return true;
+            }
+            if (sib.closest(OWN_UI) || !isVisible(sib)) continue;
+            if (this.labels(sib).length) return false;
+        }
+        // Support a wrapped heading that shares a branch with preceding content only when
+        // both are inside the same container and no intervening section was found.
+        return !!branch.parentElement?.contains(heading);
+    }
+
+    /** Progress or a recognizable achievement list after the heading. */
+    content(root: Element, heading: Element, allowPlainIcons: boolean): boolean {
+        const usable = (el: Element): boolean =>
+            !el.closest(OWN_UI) && isVisible(el) && !this.social(el) &&
+            el !== heading && !el.contains(heading) && this.owns(heading, el);
+
+        // Root may itself be the icon-bearing content.
+        if (root.tagName === "IMG" && usable(root)) return allowPlainIcons;
+
+        for (const el of [root, ...Array.from(root.querySelectorAll("*"))]) {
+            if (el.closest(OWN_UI)) continue;
+            const tag = el.tagName;
+            if (tag === "IMG") {
+                if (allowPlainIcons && usable(el)) return true;
+                continue;
+            }
+            const listClass = isAchievementClass(el) || hasClassPart(el, "AchievementProgress");
+            const progressBar = tag === "PROGRESS" || el.getAttribute("role") === "progressbar";
+            const raw = el.textContent ?? "";
+            const text = raw.length <= 160 ? normalizedText(raw) : "";
+            const progress = !!text && (
+                /(?:^|[^0-9/])[0-9][0-9,]*[ ]*[/][ ]*[0-9][0-9,]*(?:$|[^0-9/])/.test(text) ||
+                /[0-9](?:[.,][0-9]+)?[ ]*%/.test(text) ||
+                /[0-9][0-9,]* of [0-9][0-9,]*/i.test(text) ||
+                /^(?:locked|unlocked|hidden|recent|recently unlocked|all|your) achievements$/i.test(text)
+            );
+            if ((progress || progressBar) && usable(el)) return true;
+            if (listClass && usable(el)) {
+                for (const img of Array.from(el.querySelectorAll("img"))) {
+                    if (usable(img)) return true;
+                }
+            }
+        }
+        return false;
+    }
+}
+
 /** Steam's own Achievements section on the page (not our fallback card). */
 function findNativeSection(doc: Document): Element | undefined {
-    let withoutHeading: Element | undefined;
+    const ctx = new NativeSectionContext(doc);
     for (const el of Array.from(doc.querySelectorAll("div, section"))) {
         if (el.closest("[" + FALLBACK_ATTR + "]")) continue;
-        if (hasClassPart(el, "AchievementList") || hasClassPart(el, "AchievementsSection") || hasClassPart(el, "AchievementsContainer")) {
+        if (isAchievementClass(el)) {
             if (!isOnScreenVisible(el, doc)) continue;
             const section = enclosingAchievementSection(el);
-            if (isOnScreenVisible(section, doc) && hasAchievementContent(section)) {
-                // An earlier activity item can match the same classes. Prefer the section
-                // that actually belongs to an Achievements heading.
-                if (settingsHeadingFor(doc, section)) return section;
-                if (!withoutHeading) withoutHeading = section;
-            }
+            if (!isOnScreenVisible(section, doc)) continue;
+            const found = settingsHeadingFor(doc, section);
+            if (!found || !ctx.heading(found.heading)) continue;
+            if (ctx.social(el) || !ctx.owns(found.heading, el)) continue;
+            if (ctx.content(section, found.heading, true)) return section;
         }
     }
     // Heading text fallback: a visible "Achievements" heading with achievement content near it.
     for (const el of Array.from(doc.querySelectorAll("div, span, h1, h2, h3, h4, h5, h6"))) {
-        if (el.closest("[" + FALLBACK_ATTR + "], [data-la-settings-btn]")) continue;
+        if (el.closest(OWN_UI)) continue;
         if (Array.from(el.children).filter((c) => !c.hasAttribute("data-la-settings-btn")).length > 2) continue;
-        if (!isAchievementHeading(el) || !isOnScreenVisible(el, doc)) continue;
+        if (!isAchievementHeading(el) || !isOnScreenVisible(el, doc) || !ctx.heading(el)) continue;
         let box: Element | null = el.parentElement;
         for (let i = 0; i < 4 && box; i++, box = box.parentElement) {
             if (box === doc.body || box === doc.documentElement || containsOtherSections(box)) break;
-            if (isOnScreenVisible(box, doc) && hasAchievementContent(box)) return box;
+            if (isOnScreenVisible(box, doc) && ctx.content(box, el, true)) return box;
         }
         // Flat layouts render the heading and its card as siblings within the sidebar.
         let branch: Element = el;
         for (let i = 0; i < 3; i++) {
             let next = branch.nextElementSibling;
-            while (next && next.hasAttribute("data-la-settings-btn")) next = next.nextElementSibling;
+            while (next && (next.hasAttribute("data-la-settings-btn") || !isVisible(next))) next = next.nextElementSibling;
             if (next) {
                 if (!next.closest("[" + FALLBACK_ATTR + "]") && isOnScreenVisible(next, doc) &&
-                    !containsOtherSections(next) && !findAchievementHeading(next) && hasAchievementContent(next)) {
+                    !containsOtherSections(next) && !findAchievementHeading(next) &&
+                    ctx.owns(el, next) && ctx.content(next, el, false)) {
                     const parent = branch.parentElement;
                     if (parent && parent !== doc.body && parent !== doc.documentElement) {
                         const candidate = containsOtherSections(parent) ? next : parent;
-                        if (settingsHeadingFor(doc, candidate)?.heading) return candidate;
+                        const found = settingsHeadingFor(doc, candidate);
+                        if (found && ctx.heading(found.heading)) return candidate;
                     }
                 }
                 break;
@@ -1310,7 +1518,7 @@ function findNativeSection(doc: Document): Element | undefined {
             branch = parent;
         }
     }
-    return withoutHeading;
+    return undefined;
 }
 
 const SIDEBAR_HEADINGS = new Set([
@@ -1596,8 +1804,11 @@ function updateFallbackUI(appid: number): void {
     for (const doc of allDocuments()) {
         const native = findNativeSection(doc);
         let existing = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]') as HTMLElement | null;
-        if (existing?.parentElement && !isOnScreenVisible(existing.parentElement, doc)) {
-            existing.remove();
+        let restoreExpanded = false;
+        if (existing && (!existing.isConnected || !isOnScreenVisible(existing, doc))) {
+            const hiddenCard = existing;
+            restoreExpanded = hiddenCard.getAttribute("data-expanded") === "1";
+            settingsDomUpdate(() => hiddenCard.remove());
             existing = null;
         }
         if (native) {
@@ -1638,7 +1849,7 @@ function updateFallbackUI(appid: number): void {
         const card = doc.createElement("div");
         card.setAttribute(FALLBACK_ATTR, String(appid));
         card.setAttribute("data-rev", rev);
-        card.setAttribute("data-expanded", "0");
+        card.setAttribute("data-expanded", restoreExpanded ? "1" : "0");
         card.style.cssText = "background:rgba(0,0,0,.2);padding:14px 16px;margin:0 0 16px 0;border-radius:3px;font-family:inherit;";
         renderFallback(card, appid, d);
         column.insertBefore(card, column.firstChild);
@@ -2140,6 +2351,8 @@ function relevantSettingsMutation(record: MutationRecord): boolean {
     if (record.type === "attributes" && record.target.nodeType === 1 &&
         (record.target as Element).hasAttribute(SETTINGS_BTN_ATTR) &&
         !(record.target as Element).closest("[" + FALLBACK_ATTR + "]")) return true;
+    if (record.type === "attributes" && record.target.nodeType === 1 &&
+        (record.target as Element).hasAttribute(FALLBACK_ATTR)) return true;
     if (ownedSettingsNode(record.target)) return false;
     return true;
 }
@@ -2211,17 +2424,23 @@ function healthySettingsButton(doc: Document, appid: number): boolean {
 
 function reconcileNativeSettings(appid: number, full = true): void {
     if (appIdFromLocation() !== appid || !settingsUiReady(appid)) return;
+    let hiddenFallback = false;
     for (const doc of allDocuments()) {
         if (!doc.body) continue;
         if (!full && healthySettingsButton(doc, appid)) continue;
         const native = findNativeSection(doc);
-        if (!native) continue;
+        if (!native) {
+            const fallback = doc.querySelector("[" + FALLBACK_ATTR + '="' + appid + '"]');
+            if (fallback && !isOnScreenVisible(fallback, doc)) hiddenFallback = true;
+            continue;
+        }
         settingsDomUpdate(() => {
             for (const fallback of Array.from(doc.querySelectorAll("[" + FALLBACK_ATTR + "]"))) fallback.remove();
             attachNativeSettingsButton(doc, native, appid);
         });
         if (!nativeSeen.has(appid)) nativeSeen.set(appid, Date.now());
     }
+    if (hiddenFallback) updateFallback(appid);
 }
 
 function syncSettingsWatcher(): void {

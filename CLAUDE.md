@@ -15,7 +15,7 @@ Read this file first, then read [`HANDOFF.md`](HANDOFF.md) for the current relea
 - The plugin updates itself from this repository's GitHub Releases on every Steam start (`watcher/plugin_updater.py`), verifying the SHA-256 checksum.
 - It is paired with the **LegacyAchievements website** (Next.js + Turso), served at `https://legacyachievements.net` and `https://legacyachievements.vercel.app`. The website is the source of truth for catalogs shown to players; the plugin syncs catalogs, icons, and unlock rules from it in the background (`watcher/live_sync.py`) and falls back to the bundled `data/<appid>.json` files.
 
-Current version: **0.49.2**. Supported games bundled in this repo: **37** (`data/<appid>.json`), **1,343** achievements in total, each game totaling exactly 1,000 points.
+Current version: **0.49.3**. Supported games bundled in this repo: **37** (`data/<appid>.json`), **1,343** achievements in total, each game totaling exactly 1,000 points.
 
 ## 2. Repository structure
 
@@ -105,7 +105,7 @@ Use an existing recent game as a template (e.g. `data/1238040.json` + `watcher/g
 Run from the repository root:
 
 ```bash
-pytest -q                          # full suite: 790 passed (+ subtests) at v0.49.2
+pytest -q                          # full suite: 790 passed (+ subtests) at v0.49.3
 node --test tests/test_frontend_sidebar.cjs   # frontend sidebar test
 npm run check                      # tsc --noEmit (or: npx tsc --noEmit)
 npm run build                      # millennium-ttc --build prod -> .millennium/Dist/index.js

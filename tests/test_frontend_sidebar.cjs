@@ -363,6 +363,133 @@ function browserTests() {
       eq(id(card()?.parentElement), "sidebar");
     });
 
+    const legoSide = (extra = "") =>
+      '<div class="section"><div class="heading">CONTROLLER</div><div class="content">Controller support</div></div>' +
+      '<div class="section" id="friends"><div class="heading">FRIENDS WHO PLAY</div><div class="content">2 friends have played previously' + extra + '</div></div>' +
+      '<div class="section"><div class="heading">ADDITIONAL CONTENT</div><div class="content">Manual</div></div>' +
+      section("NOTES") + section("RECORDINGS AND SCREENSHOTS");
+    const friendItem = '<div id="friend-achievement" class="hashedActivityItem"><img style="width:40px;height:40px" alt="">Friend unlocked an achievement</div>';
+    async function enterLego(appid = 32440) {
+      plugin.setApp(appid);
+      await plugin.tick();
+      plugin.advance(3000);
+      await plugin.tick();
+    }
+    function expectLegoFallback(message = "") {
+      eq(plugin.findNativeSection(document), undefined, message + " native section");
+      eq(document.querySelectorAll("[data-legacyachievements-card]").length, 1, message + " fallback count");
+      eq(id(card()?.parentElement), "sidebar", message + " fallback parent");
+      eq(card()?.getAttribute("data-legacyachievements-card"), "32440", message + " fallback app");
+      if (!card() || card().getBoundingClientRect().height <= 0 || getComputedStyle(card()).display === "none" ||
+          getComputedStyle(card()).visibility === "hidden" || card().hidden) throw new Error(message + " fallback is not visible");
+      eq(card().querySelectorAll("[data-la-settings-btn]").length, 1, message + " fallback settings");
+    }
+
+    await check("LEGO Star Wars TCS shows fallback despite mapped friend achievement activity", async () => {
+      try {
+        window.MILLENNIUM_API = { classMapList: [{ AchievementListItemBase: "hashedActivityItem", ActivityFeed: "hashedFeed" }] };
+        plugin.clearClassCache();
+        const variants = [
+          { main: '<div>Activity</div>' + friendItem },
+          { main: friendItem },
+          { friends: friendItem },
+          { main: '<div class="hashedFeed"><div><div>Achievements</div><div class="hashedActivityItem">1 / 2</div></div></div>' },
+          { main: '<div>Activity</div><div><div>Achievements</div>' + friendItem + '<div>1 / 2</div></div>' },
+          { friends: '<div><div>Achievements</div>' + friendItem + '<div>1 / 2</div></div>' },
+          { flat: true },
+        ];
+        for (let i = 0; i < variants.length; i++) {
+          plugin.reset();
+          const v = variants[i];
+          const side = v.flat
+            ? '<div>CONTROLLER</div><div>Controller support</div><div>FRIENDS WHO PLAY</div>' +
+              '<div><div>Achievements</div>' + friendItem + '<div>1 / 2</div></div>' +
+              '<div>NOTES</div><div>My notes</div>'
+            : legoSide(v.friends || "");
+          layout({ main: v.main || "", side });
+          await enterLego();
+          expectLegoFallback("variant " + i);
+          eq(document.querySelectorAll("#main [data-la-settings-btn], #friends [data-la-settings-btn]").length, 0, "no gear in friend activity");
+        }
+        for (const appid of [22320, 21090]) {
+          plugin.reset();
+          layout({ main: friendItem.replace("hashedActivityItem", "AchievementListItemBase"), side: legoSide() });
+          await enterLego(appid);
+          eq(plugin.findNativeSection(document), undefined, "other game " + appid);
+          eq(id(card()?.parentElement), "sidebar", "other game fallback " + appid);
+        }
+        plugin.reset();
+        layout({ main: '<div>Activity</div>' });
+        document.getElementById("sidebar").innerHTML = legoSide();
+        await enterLego();
+        document.getElementById("main").insertAdjacentHTML("beforeend", friendItem);
+        await plugin.tick();
+        expectLegoFallback("late friend activity");
+      } finally {
+        delete window.MILLENNIUM_API;
+        plugin.clearClassCache();
+      }
+    });
+
+    await check("Achievements labels followed by unrelated content do not suppress the fallback", async () => {
+      const variants = [
+        { main: '<div id="tabs"><div><div style="display:inline-block">Activity</div></div><div><div>Achievements</div></div><div><img style="width:40px;height:40px" alt="">Friend activity</div></div>' },
+        { main: '<div><div role="tablist"><span role="tab">Achievements</span></div><div>1 / 2</div></div>' },
+        { side: '<div>Achievements</div><div class="section"><img style="width:40px;height:40px" alt="">Manual</div>' },
+        { side: '<div>Achievements</div><div class="section">Controller settings</div>' },
+        { side: '<div>Achievements</div><div class="section">Manual</div><div class="section">1 / 2</div>' },
+      ];
+      for (let i = 0; i < variants.length; i++) {
+        plugin.reset();
+        layout({ main: variants[i].main || "", side: (variants[i].side || "") + legoSide() });
+        await enterLego();
+        expectLegoFallback("unrelated variant " + i);
+      }
+    });
+
+    await check("restores a fallback card hidden inside a visible sidebar", async () => {
+      const changes = [
+        (c) => { c.style.display = "none"; },
+        (c) => { c.style.visibility = "hidden"; },
+        (c) => { c.hidden = true; },
+        (c) => { c.style.opacity = "0"; },
+        (c) => { c.setAttribute("aria-hidden", "true"); },
+      ];
+      for (const change of changes) {
+        plugin.reset();
+        layout({ side: legoSide() });
+        await enterLego();
+        const old = card();
+        old.querySelector("[data-la-toggle]").click();
+        change(old);
+        await plugin.tick();
+        expectLegoFallback(String(change));
+        if (card() === old) throw new Error("hidden fallback was retained");
+        eq(card().getAttribute("data-expanded"), "1", "expanded state preserved");
+      }
+    });
+
+    await check("zero Steam achievement details and replaced retained sidebars keep a visible fallback", async () => {
+      try {
+        window.appDetailsStore = { m_mapAppData: new Map([[32440, { details: { achievements: { nTotal: 0 }, dlc: [{ name: "Manual" }] } }]]) };
+        layout({ side: legoSide() });
+        await enterLego();
+        eq(plugin.eligibility(32440), "eligible");
+        expectLegoFallback("zero details");
+
+        const old = document.getElementById("wrapper");
+        layout({ side: legoSide() });
+        old.id = "old";
+        old.style.left = "-5000px";
+        document.body.prepend(old);
+        await plugin.tick();
+        expectLegoFallback("retained sidebar");
+        eq(old.querySelectorAll("[data-legacyachievements-card]").length, 0, "old sidebar cleaned");
+      } finally {
+        delete window.appDetailsStore;
+      }
+    });
+
   })();
   const finish = (value) => {
     const out = document.createElement("pre");
@@ -419,6 +546,7 @@ test("Steam sidebar fallback and eligibility", { timeout: 60000 }, async (t) => 
       "applyApp = function (id) { applied.add(id); };",
       "repairApp = function () {};",
       "window.__test = {",
+ "clearClassCache() { classTokenCache.clear(); },",
       "findRightColumn, findRightColumnByHeadings, findNativeSection, attachNativeSettingsButton, eligibility, tick, data, refreshData, calls, diags,",
       "version: VERSION,",
       "setApp(id) { supported = new Set([id]); location.pathname = '/library/app/' + id; },",

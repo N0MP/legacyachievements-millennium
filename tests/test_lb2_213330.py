@@ -364,8 +364,8 @@ class LegoBatman2Tests(unittest.TestCase):
                 self.assertLess(row["max_batch"], limit)
 
     def test_version(self):
-        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.49.2")
-        self.assertEqual(watcher.WATCHER_VERSION, "0.49.2")
+        self.assertEqual(json.loads((PLUGIN / "plugin.json").read_text())["version"], "0.49.3")
+        self.assertEqual(watcher.WATCHER_VERSION, "0.49.3")
 
 
 def bridge_pe(data):
